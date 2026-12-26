@@ -61,9 +61,7 @@ Planned:
   71.9 KB; the original is 77.3 KB).  Status:  on the test image (original GEMVDI) the new `GEM.EXE` starts, takes the
   interrupts, creates its 12 processes, runs the dispatcher and event loop
   (ctlmgr and the null managers wait in `ev_multi`), loads GEM.RSC, switches to the
-  graphics screen (hourglass) and reaches `sh_main`/`sh_ldacc`;  it then stops
-  when the first accessory is started (`pr_run` ->  `ap_sendmsg`) before the
-  desktop appears;  being debugged.  Debug aid:  `-DTRACE=1` (`XMTRACE.H`, macro
+  graphics screen and starts the original DESKTOP.APP:  the desktop with menu bar, file windows, icons and mouse works (first accessory start and multitasking not tested yet).  Debug aid:  `-DTRACE=1` (`XMTRACE.H`, macro
   `MK('x')`) writes progress letters to QEMU's debug port 0xE9
   (`-debugcon file:...`).  Pitfalls found so far:  Lattice callers restored SP
   from BP, so asm routines popped their own arguments (`xmabi.h` marks them
