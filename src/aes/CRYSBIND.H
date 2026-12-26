@@ -85,6 +85,7 @@
 #define SCRP_PUT 82
 				/* File Selector Manager		*/
 #define FSEL_INPUT 90
+#define FSEL_EXINPUT 91
 				/* Window Manager			*/
 #define WIND_CREATE 100
 #define WIND_OPEN 101
@@ -168,6 +169,14 @@
 #define AP_TLENGTH int_in[0]
 #define AP_TSCALE int_in[1]
 
+#define APPL_BVEXT 18		/* [JCE] backported from GEM/4 */
+#define AP_XBVMODE  int_in[0]
+#define AP_XBVDISK  addr_in[0]
+#define AP_XBVHARD  addr_in[1]
+#define AP_XBVDISKH int_out[2]
+#define AP_XBVDISKL int_out[1]
+#define AP_XBVHARDH int_out[4]
+#define AP_XBVHARDL int_out[3]
 #define AP_BVDISK int_in[0]
 #define AP_BVHARD int_in[1]
 

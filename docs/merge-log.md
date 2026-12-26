@@ -21,3 +21,11 @@ Open (rated in the reports):  drive/CD-ROM detection (3.2.3), Show contents view
 attribute editing, language strings via `ini_str` (needs new resource strings), 3D look (needs AES),
 ViewMAX/EmuTOS ideas, AES keyboard/menu/window extras, `menu_click`, idle call (INT 2Fh/1680h), VDI
 core fixes, drivers.
+
+## AES (from John Elliott's OpenGEM AES / ViewMAX)
+- `GEMDISP.C`, `GEMDOSIF.ASM`: `idle()` = INT 2Fh AX=1680h when the dispatcher has nothing to run (no more 100% CPU).
+- `GEMINIT.C`, `GEMGRLIB.C`, `GEMDOS.C`: `ini_timer`, `gl_boxtick`, `dos_getticks`:  zoom boxes wait a calibrated time.
+- `APPL_BVEXT` (18):  32 drive bit vectors (`gl_bvdisk`/`gl_bvhard` are 32 bit, bit 31 = A:, the old word is the upper half);
+  the file selector lists drives up to Z:;  `DESKTOP.INF` `#M` lines with drive letters above P: are accepted.
+- `FSEL_EXINPUT` (91) as `FSEL_INPUT` (caption ignored:  needs a resource object).
+- build:  header changes now regenerate the lower-case include directories (AES and Desktop).

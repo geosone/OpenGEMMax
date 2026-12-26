@@ -7,9 +7,11 @@ set(AES_OK ${AES_C})
 list(REMOVE_ITEM AES_OK ${XM_AES_TODO} FOO.C)
 
 set(INCDIR ${CMAKE_CURRENT_BINARY_DIR}/inc)
+file(GLOB AES_H CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.H ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
 add_custom_command(OUTPUT ${INCDIR}/.done
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/cmake/mkincdir.py ${INCDIR} ${CMAKE_CURRENT_SOURCE_DIR}
   COMMAND ${CMAKE_COMMAND} -E touch ${INCDIR}/.done
+  DEPENDS ${AES_H}
   COMMENT "lower-case header directory" VERBATIM)
 add_custom_target(aes_inc DEPENDS ${INCDIR}/.done)
 

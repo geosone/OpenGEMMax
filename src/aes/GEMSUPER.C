@@ -69,8 +69,8 @@ EXTERN WORD	gl_mnpds[NUM_PDS];
 
 EXTERN THEGLO	D;
 
-GLOBAL WORD	gl_bvdisk;
-GLOBAL WORD	gl_bvhard;
+GLOBAL ULONG	gl_bvdisk;		/* bit 31 = A: ... bit 0 = Z: (old word value in the upper half) */
+GLOBAL ULONG	gl_bvhard;
 GLOBAL WORD	gl_dspcnt;
 MLOCAL LONG	ad_rso;
 
@@ -122,8 +122,8 @@ dbg("AES CALL, PID = %d, OPCODE = %d\r\n", rlr->p_pid, opcode);
 		sh_desk(0, pglobal+6);
 		LWSET(pglobal+20, gl_nplanes);
 		LLSET(pglobal+22, ADDR(&D));
-		LWSET(pglobal+26, gl_bvdisk);
-		LWSET(pglobal+28, gl_bvhard);
+		LWSET(pglobal+26, (UWORD)(gl_bvdisk >> 16));	/* A: to P: as before */
+		LWSET(pglobal+28, (UWORD)(gl_bvhard >> 16));
 						/* reset dispatcher 	*/
 						/*  count to let the app*/
 						/*  run a while.	*/
@@ -145,8 +145,23 @@ dbg("AES CALL, PID = %d, OPCODE = %d\r\n", rlr->p_pid, opcode);
 		ret = ap_trecd(AP_TBUFFER, AP_TLENGTH);
 		break;
 	  case APPL_BVSET:
-		gl_bvdisk = AP_BVDISK;
-		gl_bvhard = AP_BVHARD;
+		gl_bvdisk = ((ULONG)(UWORD)AP_BVDISK) << 16;
+		gl_bvhard = ((ULONG)(UWORD)AP_BVHARD) << 16;
+		break;
+	  case APPL_BVEXT:			/* 32 drive version (GEM/4, OpenGEM) */
+		switch (AP_XBVMODE)
+		{
+		  case 0:
+			AP_XBVDISKL = LLOWD(gl_bvdisk);
+			AP_XBVDISKH = LHIWD(gl_bvdisk);
+			AP_XBVHARDL = LLOWD(gl_bvhard);
+			AP_XBVHARDH = LHIWD(gl_bvhard);
+			break;
+		  case 1:
+			gl_bvdisk = (ULONG) AP_XBVDISK;
+			gl_bvhard = (ULONG) AP_XBVHARD;
+			break;
+		}
 		break;
 	  case APPL_YIELD:
 		dsptch();
@@ -398,6 +413,8 @@ dbg("ev_multi for pid %x, ret=%x\r\n", rlr->p_pid, ret);
 	  	break;
 				/* File Selector Manager		*/
 	  case FSEL_INPUT:
+	  case FSEL_EXINPUT:			/* the caption (addr_in[2]) is ignored:  needs a   */
+						/* resource object our GEM.RSC does not have     */
 		ret = fs_input(FS_IPATH, FS_ISEL, &FS_BUTTON);
 		break;
 				/* Window Manager			*/

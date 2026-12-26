@@ -101,8 +101,8 @@ EXTERN LONG	dos_avail();
 						/* in GEMRSLIB.C	*/
 EXTERN BYTE	*rs_str();
 
-EXTERN WORD	gl_bvdisk;
-EXTERN WORD	gl_bvhard;
+EXTERN ULONG	gl_bvdisk;
+EXTERN ULONG	gl_bvhard;
 
 EXTERN WORD	gl_recd;
 EXTERN WORD	gl_rlen;
@@ -984,7 +984,7 @@ sh_rdinf()
 {
 	WORD		fh, size, ishdisk;
 	LONG		pcurr;
-	WORD		bvdisk, bvhard, bvect;
+	ULONG		bvdisk, bvhard, bvect;
 	LONG		pfile;
 	BYTE		tmp;
 #if MULTIAPP
@@ -1002,7 +1002,7 @@ sh_rdinf()
 	if (DOS_ERR)
 	  return;
 	pcurr = ad_ssave;
-	bvdisk = bvhard = 0x0;
+	bvdisk = bvhard = 0x0L;
 #if MULTIAPP
 	gl_numaccs = 0x0;
 #endif
@@ -1017,7 +1017,7 @@ sh_rdinf()
 	    pcurr += 5;			/* convert the icon number	*/
 	    scan_2(pcurr, &ishdisk);
 	    pcurr += 5;			/* get the disk letter		*/
-	    bvect = ((UWORD) 0x8000) >> ((UWORD) ( LBGET(pcurr) - 'A'));
+	    bvect = 0x80000000L >> ((UWORD) ( LBGET(pcurr) - 'A'));
 	    bvdisk |= bvect;
 	    if (ishdisk == IG_HARD)
 	      bvhard |= bvect;

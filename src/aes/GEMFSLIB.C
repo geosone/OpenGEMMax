@@ -56,7 +56,7 @@ EXTERN LONG	ad_dta;
 EXTERN LONG	ad_path;
 EXTERN BYTE	gl_dta[128];
 
-EXTERN UWORD	gl_bvdisk;
+EXTERN ULONG	gl_bvdisk;
 
 EXTERN THEGLO	D;
 
@@ -182,11 +182,11 @@ fs_active(ppath, pspec, pcount)
 	if (gl_shdrive)
 	{
 	  strcpy("\007 A:", &gl_dta[29]);
-	  for(i=0; i<16; i++)
+	  for(i=0; i<32; i++)
 	  {
-	    if ( (gl_bvdisk >> i) & 0x0001 )
+	    if ( (gl_bvdisk >> i) & 0x0001L )
 	    {
-	      gl_dta[31] = 'A' + (15 - i);
+	      gl_dta[31] = 'A' + (31 - i);
 	      fs_index = fs_add(thefile, fs_index);
 	      thefile++;
 	    }

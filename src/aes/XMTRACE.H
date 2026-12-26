@@ -7,4 +7,5 @@ extern VOID xmark(BYTE c);
 extern VOID xhex(WORD v);
 #else
 #define MK(c)
+#define xhex(v)
 #endif
