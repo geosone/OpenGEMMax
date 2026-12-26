@@ -56,3 +56,6 @@ Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtub
   Dropping files from a window on a desktop disk icon copies them there, on the Wastebasket deletes them (`fun_drag`, written, **not yet tested by mouse**: QEMU pointer is too imprecise).
 - Open from the Atari comparison (report in the session scratchpad): drag outline (live `gr_bwait`), WM_SIZED redraw after shrink, rubber band to the left/up, keyboard (arrows, PgUp/PgDn, ^A, ^N, ^W), Move (Ctrl-drag), drop document on program,
   hidden files, 32 drive letters in the Desktop, more than 2 windows, new RSC items (Search, mask, close folder) -- rsctool cannot add objects yet.
+- Desktop keys ^A (select all), ^W (close window = go up one level), rubber band left/up, redraw after WM_SIZED: done, ^A/^W checked in QEMU.
+- **Known bug (found, not yet fixed):** `^Q` / File > Exit to DOS in the QEMU test prints "Unable to free memory. Execution terminated." and the Desktop stays up (DOS memory-free error in the exit path, probably the MULTIAPP shell/memory handling).  Present with and without the new desktop-background code.
+- The `apps-bin/GEMSYS/DESKTOP.RSC` (FreeGEM 3.2.3) is only a reference copy:  our build ships the xm-3.0beta4 RSC whose item ids match `DESKTOP.H`, so there is no id mismatch.
