@@ -168,7 +168,8 @@ win_free(thewin)
 	  pw->w_vnrow = 0x0;
 /* BugFix	*/
 					/* 0x1000 = hot closer button	*/
-	  pw->w_id = wind_create(0x11C7, G.g_xfull, G.g_yfull, 
+					/* 0x0028 = MOVER and SIZER (restored)	*/
+	  pw->w_id = wind_create(0x11EF, G.g_xfull, G.g_yfull, 
 	  			 G.g_wfull, G.g_hfull);
 /* */
 	  if (pw->w_id != -1)

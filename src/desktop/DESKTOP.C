@@ -1022,6 +1022,7 @@ hndl_msg()
 	WORD		done;
 	WNODE		*pw;
 	WORD		change, menu;
+	GRECT		gr;
 	
 	done = change = menu = FALSE;
 	if ( G.g_rmsg[0] == WM_CLOSED && ig_close )
@@ -1036,6 +1037,8 @@ hndl_msg()
 	  case WM_FULLED:
 	  case WM_ARROWED:
 	  case WM_VSLID:
+	  case WM_MOVED:
+	  case WM_SIZED:
 		desk_clear(G.g_cwin);
 		break;
 	}
@@ -1094,6 +1097,24 @@ hndl_msg()
 		  desk_verify(G.g_rmsg[3], TRUE);
 		}
 		change = TRUE;
+		break;
+	  case WM_MOVED:			/* windows can be moved and sized again:  */
+	  case WM_SIZED:			/*   (taken out of the PC GEM in the Apple */
+		pw = win_find(G.g_rmsg[3]);	/*   settlement, still in the Atari ST)    */
+		if (pw)
+		{
+		  rc_copy(&G.g_rmsg[4], &gr);
+		  do_xyfix(&gr.g_x, &gr.g_y);
+		  wind_set(G.g_rmsg[3], WF_CXYWH, gr.g_x, gr.g_y, gr.g_w, gr.g_h);
+		  if (G.g_rmsg[0] == WM_SIZED)
+		    desk_verify(G.g_rmsg[3], TRUE);
+		  else
+		  {
+		    wind_get(G.g_rmsg[3], WF_WXYWH, &gr.g_x, &gr.g_y, &gr.g_w, &gr.g_h);
+		    rc_copy(&gr, &G.g_screen[pw->w_root].ob_x);
+		  }
+		  change = TRUE;
+		}
 		break;
 	  case WM_ARROWED:
 		win_arrow(G.g_rmsg[3], G.g_rmsg[4]);
@@ -1347,6 +1368,14 @@ dbg("PR_TOPMEM = %X\r\n", pr_topmem);
 						/* initialize desktop	*/
 						/*   and its objects	*/
 	gl_defdrv = app_blddesk();
+						/* take over the desktop:  the icons	*/
+						/*   (disks, trash) are shown on the	*/
+						/*   desktop background again	*/
+	{
+	  LONG		dsk;
+	  dsk = ADDR(&G.g_screen[0]);
+	  wind_set(0, WF_NEWDESK, LLOWD(dsk), LHIWD(dsk), DROOT, 0);
+	}
 						/* fix up subwindows	*/
 	for (ii = 0; ii < NUM_WNODES; ii++)
 	{
@@ -1418,6 +1447,8 @@ dbg("PR_TOPMEM = %X\r\n", pr_topmem);
 						/*   back to the desktop*/
 	cnx_put();
 	app_save(FALSE);
+						/* give up the desktop	*/
+	wind_set(0, WF_NEWDESK, 0, 0, 0, 0);
 						/* turn off the menu bar*/
 	menu_bar(0x0L, FALSE);
 						/* close gsx virtual ws	*/

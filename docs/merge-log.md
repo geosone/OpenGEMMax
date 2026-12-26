@@ -45,3 +45,10 @@ Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtub
   Desktop code, only the INF entry and its parsing were gone.  Restored:  `#T` line in `DESKTOP.INF` (`app_parse`, INF reader, `app_save`),
   menu items disabled for the trash (`ILL_TRSH`).  A ready INF is `src/desktop/DESKTOP.INF` (`#T000203FF   Wastebasket@ @`).
   Not yet verified on screen:  the two Desktop windows cover the whole desktop (move/size them to see the icons).
+
+## Desktop like the Atari ST (drive and trash icons on the desktop, movable windows)
+- Desktop takes over the background (`wind_set(0, WF_NEWDESK, ..., DROOT)`), so the disk and trash icons are drawn on the desktop; given back on exit.
+- INF icon positions (`#M`/`#T` x y) are icon cells and are now converted to pixels at load (as the Atari `app_start`).  `src/desktop/DESKTOP.INF` puts them in the right column.
+- Windows are created with MOVER and SIZER again (0x11EF);  `WM_MOVED`/`WM_SIZED` handled like the Atari `hndl_msg`.
+- Verified in QEMU: icons on the desktop, window moved by dragging its title bar.
+- Still open:  dragging icons on the desktop (`fun_desk2desk`), dropping files on the trash on the desktop (only tested the code path exists).

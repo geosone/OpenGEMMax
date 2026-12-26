@@ -733,6 +733,13 @@ app_start()
 	G.g_ich = G.g_hicon + MIN_HINT;
 	ycnt = ((gl_height-gl_hbox) / G.g_ich);
 	G.g_ich += ((gl_height-gl_hbox) % G.g_ich) / ycnt;
+						/* INF spots are icon cells:  pixels */
+	for (pa = G.g_ahead; pa; pa = pa->a_next)
+	  if (pa->a_flags & AF_ISDESK)
+	  {
+	    pa->a_xspot *= G.g_icw;
+	    pa->a_yspot = pa->a_yspot * G.g_ich + gl_hbox;
+	  }
 
 	xcent = (G.g_wicon - G.g_idlist[0].ib_wicon) / 2;
 	G.g_nmicon = 9;
