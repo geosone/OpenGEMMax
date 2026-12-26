@@ -53,6 +53,7 @@ ti_hinum dw	0
 	PUBLIC	far_mcha
 	PUBLIC	drawrat
 	PUBLIC  justretf
+	PUBLIC	idle
 	EXTRN	dsptch:near
 	EXTRN	forkq:near
 	EXTRN	super:near
@@ -828,6 +829,15 @@ drawrat:
 ;
 justretf:
 	retf
+;
+;	VOID idle(VOID):  tell the host (DESQview, Windows, DOSBox, QEMU ...) that
+;	the AES has nothing to run, so that it does not burn the CPU in the
+;	dispatcher loop.  INT 2Fh AX=1680h;  without a handler this is a no-op.
+;	(idea from John Elliott's OpenGEM AES)
+idle:
+	mov	ax,1680h
+	int	2Fh
+	ret
 ;
 ;
 	.data

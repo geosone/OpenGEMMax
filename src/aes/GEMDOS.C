@@ -27,6 +27,15 @@ GLOBAL UWORD	DOS_AX;
 GLOBAL UWORD	DOS_BX;
 GLOBAL UWORD	DOS_CX;
 GLOBAL UWORD	DOS_DX;
+
+/* seconds (high byte) and centiseconds (low byte) from the DOS clock */
+	WORD
+dos_getticks()
+{
+	dos_func(0x2C00, 0x0L);
+	return (DOS_DX);
+}
+
 GLOBAL UWORD	DOS_DS;
 GLOBAL UWORD	DOS_ES;
 GLOBAL UWORD	DOS_SI;

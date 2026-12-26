@@ -114,6 +114,9 @@ gr_stepcalc(orgw, orgh, pt, pcx, pcy, pcnt, pxstep, pystep)
 }
 
 
+GLOBAL LONG	gl_boxtick;		/* busy-wait to slow the zoom boxes down (ini_timer) */
+EXTERN WORD	dos_getticks();
+
 	VOID
 gr_xor(clipped, cnt, cx, cy, cw, ch, xstep, ystep, dowdht)
 	WORD		clipped;
@@ -124,6 +127,12 @@ gr_xor(clipped, cnt, cx, cy, cw, ch, xstep, ystep, dowdht)
 {
 	do
 	{
+	  LONG		waste;
+						/* busy-wait a little:  otherwise the box
+						   is too fast to see on modern PCs
+						   (idea:  John Elliott's OpenGEM AES) */
+	  for (waste = 0; waste < gl_boxtick; ++waste)
+	    dos_getticks();
 	  if (clipped)
 	    gsx_xcbox(&cx);
 	  else

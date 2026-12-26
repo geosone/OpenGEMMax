@@ -149,6 +149,8 @@ EXTERN BITBLK	bi;
 EXTERN ICONBLK	ib;
 
 EXTERN WORD	gl_bclick;
+EXTERN LONG	gl_boxtick;
+EXTERN WORD	dos_getticks();
 EXTERN WORD	gl_bdesired;
 EXTERN WORD	gl_btrue;
 EXTERN WORD	gl_bdely;
@@ -644,6 +646,37 @@ ldaccs()
 
 
 
+/*
+*	Calibrate the busy-wait of the zoom boxes (gr_xor):  count how often
+*	the DOS clock can be read in 10/182 s.  Some DOS versions return 0
+*	centiseconds;  then the seconds are used.  (idea:  John Elliott)
+*/
+	VOID
+ini_timer()
+{
+	UWORD		nc, centis;
+
+	gl_boxtick = 0;
+	centis = dos_getticks() & 0xFF;
+	if (centis)
+	{
+	  while ((nc = (dos_getticks() & 0xFF)) == centis)
+	    ;
+	  while (nc == (dos_getticks() & 0xFF))
+	    gl_boxtick++;
+	  gl_boxtick /= 5;
+	}
+	else
+	{
+	  centis = dos_getticks() >> 8;
+	  while ((nc = (dos_getticks() >> 8)) == centis)
+	    ;
+	  while (nc == (dos_getticks() >> 8))
+	    gl_boxtick++;
+	  gl_boxtick /= 91;
+	}
+}
+
 #ifdef TRACE
 extern VOID xmark(BYTE c);
 #pragma aux xmark = "out 0e9h,al" parm [al];
@@ -782,6 +815,7 @@ main()
 	  rs_gaddr(ad_sysglo, R_BIPDATA, 3 + HGLASS, &ad_hgmice);
 	  ad_hgmice = LLGET(ad_hgmice);
 						/* init button stuff	*/
+	  ini_timer();				/* speed of graf_growbox etc.	*/
 	  gl_btrue = 0x0;
 	  gl_bdesired = 0x0;
 	  gl_bdely = 0x0;

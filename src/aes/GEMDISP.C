@@ -23,6 +23,7 @@
 
 #define KEYSTOP 0x00002b1cL			/* control backslash	*/
 						/* in INPUT88.C		*/
+EXTERN VOID	idle();
 EXTERN WORD	tchange();
 EXTERN WORD	kchange();
 						/* in DISPA88.A86	*/
@@ -219,6 +220,8 @@ schedule()
 	    drl = (p = drl) -> p_link;
 	    disp_act(p);
 	  }
+	  if ( !rlr && !fpcnt )
+	    idle();				/* nothing to run:  idle the host */
 						/* check if there is	*/
 						/*   something to run	*/
 	} while ( !rlr && !fpcnt );
