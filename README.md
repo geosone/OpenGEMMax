@@ -1,0 +1,63 @@
+# Open GEM Max
+
+GEM desktop for DOS with task switching (FreeGEM/XM), brought up to date,
+built with CMake and Open Watcom, and made to work with
+[Open 386MAX](https://github.com/geosone/Open386MAX) and
+[Open MaxView](https://github.com/geosone/OpenMaxView).
+
+Working name of the repository so far: FreeGEM-XM (fork of niutech/FreeGEM-XM,
+FreeGEM/XM 3.0beta4 by Ben A L Jemmett, from the Digital Research / Caldera
+GEM/XM sources).  Licence: GNU General Public License (see LICENSE.TXT and the
+notices in the sources).
+
+## What GEM/XM does
+
+GEM/XM (Digital Research, 1986/87) is GEM 3 with a task switcher:  up to ten
+GEM and DOS programs at once, swapped out to expanded memory (XM).  The `+`
+key of the keypad opens the DOS menu to switch to another program or copy and
+paste between DOS programs.
+
+## Layout
+
+| path | content |
+|---|---|
+| `src/aes`, `src/desktop`, `src/gdos` | the XM sources (AES, Desktop, GDOS with the task switcher) |
+| `vendor/opengem` | sources taken from OpenGEM 7 (VDI, display, sound and printer drivers, Output, RCS 3D, Desktop 3.2.3, editors, CPI), see its README |
+| `reference/xm-3.0beta4` | the 3.0beta4 release as it was:  finished binaries (`binaries/`, a complete GEM/XM install), objects and executables of the original build, objects without source, DRI's original documents |
+| `cmake`, `CMakeLists.txt` | the build:  Open Watcom toolchain file, helpers |
+| `tests` | compatibility tests (QEMU, the harness of Open 386MAX) |
+
+## The Open GEM Max project:  changes against FreeGEM/XM 3.0beta4
+
+Done:
+
+- Sources of OpenGEM 7 RC3 imported (`vendor/opengem`); GPL sources only, no
+  binaries, no third-party tools.
+- Source tree sorted: sources in `src/`, the old release in `reference/`.
+- Ctrl-Z end-of-file bytes removed from the DOS sources (Open Watcom stops at
+  them).
+- CMake build with an Open Watcom toolchain file; 21 of 33 AES C modules
+  compile unchanged.
+- Compatibility, measured with the original binaries (QEMU, MS-DOS 6.22):  the
+  desktop starts without a memory manager and with Open 386MAX 9.00
+  (`DOS=HIGH,UMB`).
+
+Planned:
+
+- The other 12 AES C modules (prototype and pointer type fixes).
+- The A86 modules to JWasm or C (`LARGE.A86` as C with far pointers); AES linked
+  and compared with the finished `GEM.EXE`.
+- GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
+  the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
+  recovered.
+- Desktop 3.2.3, Output, RCS 3D, drivers of OpenGEM on top of the XM AES.
+- Tests with Open 386MAX (EMS swap, task switching) and Open MaxView
+  (running under DESQview-compatible multitasking, `+` hot key).
+- Start files after SegHaxx/FreeGEM (`GEM.BAT`, `GEMAPPS` layout).
+
+## Build
+
+    cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=cmake/watcom-dos.cmake
+    cmake --build build
+
+Open Watcom is expected in `/opt/watcom` (`-DWATCOM=` to change).

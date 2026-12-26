@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
-project(FreeGEM-XM NONE)
+project(OpenGEMMax NONE)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-# FreeGEM/XM -- GEM with task switching, built with Open Watcom (16-bit DOS)
+# Open GEM Max (from FreeGEM/XM) -- GEM with task switching, built with Open Watcom (16-bit DOS)
 # and JWasm.  See README.md.
 #
 #   cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=cmake/watcom-dos.cmake
@@ -13,4 +13,4 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 include(cmake/xm.cmake)
 
-add_subdirectory(SOURCE/AES)
+add_subdirectory(src/aes)
