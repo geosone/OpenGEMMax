@@ -284,14 +284,14 @@ move_dskicons(tree, root, sobj, mx, my, dx, dy)
 }
 
 	VOID
-gr_drgplns(in_mx, in_my, pc, pdulx, pduly, pdwh, pdobj)
+gr_drgplns(in_mx, in_my, pc, numpts, xylnpts, numobs, xyobpts,
+		 pdulx, pduly, pdwh, pdobj)
 	WORD		in_mx, in_my;
 	GRECT		*pc;
-/*	WORD		numpts;
+	WORD		numpts;
 	WORD		*xylnpts;
 	WORD		numobs;
 	WORD		*xyobpts;
-*/
 	WORD		*pdulx, *pduly;
 	WORD		*pdwh, *pdobj;
 {
@@ -299,10 +299,10 @@ gr_drgplns(in_mx, in_my, pc, pdulx, pduly, pdwh, pdobj)
 	WNODE		*pw;
 	WORD		root, state, curr_wh, curr_root, curr_sel, dst_wh;
 	WORD		overwhite, l_mx, l_my;
-/*	WORD		i, j, offx, offy;*/
+	WORD		i, j, offx, offy;
 	WORD		down, button, keystate, junk, ret[4];
 	FNODE		*pf;
-/*	GRECT		o, ln;*/
+	GRECT		o, ln;
 	ANODE		*pa;
 
 	gsx_sclip(&gl_rscreen);
@@ -310,43 +310,35 @@ gr_drgplns(in_mx, in_my, pc, pdulx, pduly, pdwh, pdobj)
 /* BugFix	*/
 	l_mx = in_mx;
 	l_my = in_my;
-/*
 	gsx_attr(FALSE, MD_XOR, BLACK);
-*/
 						/* figure out extent of	*/
 						/*   single polygon	*/
-/*	gr_extent(numpts, &xylnpts[0], &ln);*/
+	gr_extent(numpts, &xylnpts[0], &ln);
 						/* calc overall extent	*/
 						/*   for use as bounds	*/
 						/*   of motion		*/
-/*	gr_extent(numobs, &xyobpts[0], &o);
+	gr_extent(numobs, &xyobpts[0], &o);
 	o.g_w += ln.g_w;
 	o.g_h += ln.g_h;
-*/
-/*	for (i = 0; i < numobs; i++)
+	for (i = 0; i < numobs; i++)
 	{
 	  j = i * 2;
 	  xyobpts[j] -= o.g_x;
 	  xyobpts[j+1] -= o.g_y;
 	}
-*/
-/*	offx = l_mx - o.g_x;
+	offx = l_mx - o.g_x;
 	offy = l_my - o.g_y;
-*/
 	curr_wh = 0x0;
 	curr_tree = 0x0L; 
 	curr_root = 0; 
 	curr_sel = 0;
 	do
 	{
-/*	  o.g_x = l_mx - offx;
+	  o.g_x = l_mx - offx;
 	  o.g_y = l_my - offy;
 	  rc_constrain(pc, &o);
 	  down = gr_bwait(&o, l_mx, l_my,numpts, &xylnpts[0],
 	  		  numobs, &xyobpts[0]);
-*/
-	  down = gr_isdown(TRUE, l_mx, l_my, 2, 2, 
-				&ret[0], &ret[1], &ret[2], &ret[3]);
 	  graf_mkstate(&l_mx, &l_my, &button, &keystate);
 	  dst_wh = wind_find(l_mx, l_my);
 	  tree = G.a_screen;
@@ -724,7 +716,8 @@ act_bdown(wh, tree, root, in_mx, in_my, keystate, pc, pdobj)
 	        numpts = G.g_nmtext;
 		pxypts = &G.g_xytext[0];
 	      }
-	      gr_drgplns(l_mx, l_my, &gl_rfull, &dulx, &duly, &dst_wh, pdobj);
+	      gr_drgplns(l_mx, l_my, &gl_rfull, numpts, pxypts, numobs,
+			&G.g_xyobpts[0], &dulx, &duly, &dst_wh, pdobj);
 	      if (dst_wh) 
 	      {
 						/* cancel drag if it	*/
