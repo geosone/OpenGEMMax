@@ -56,7 +56,10 @@ Planned:
   `GEMDOSIF.ASM` (DOS interface, interrupt handlers; made with `cmake/a86conv.py`,
   instruction by instruction as the original, `tests/cmpasm.py`), `GEMOBJOP.ASM`,
   `GSX2.ASM` and `OPTIMOPT.ASM` (all three instruction by instruction as the
-  original).  Left: `GEMSTART`/`GEMGMAIN`/`PROEND` (start-up and segment layout).
+  original), `GEMSTART.ASM`, `GEMGMAIN.ASM`, `PROEND.ASM` (start-up; `PROGEND` in its
+  own last segment).  The AES now links to `GEM.EXE` (`cmake --build build`, wlink,
+  71.8 KB; the original is 77.3 KB).  Not yet working:  on the test image
+  (original GEMVDI) the new `GEM.EXE` starts and then hangs; being debugged.
 - GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
   the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
   recovered.

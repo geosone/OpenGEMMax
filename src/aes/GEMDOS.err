@@ -1,6 +1,0 @@
-GEMDOS.C(46): Warning! W107: Missing return value for function 'dos_func'
-GEMDOS.C(54): Warning! W107: Missing return value for function 'dos_chdir'
-GEMDOS.C(101): Warning! W107: Missing return value for function 'dos_term'
-GEMDOS.C(110): Warning! W107: Missing return value for function 'dos_sdta'
-GEMDOS.C(252): Warning! W107: Missing return value for function 'dos_exec'
-GEMDOS.C(472): Warning! W138: No newline at end of file
