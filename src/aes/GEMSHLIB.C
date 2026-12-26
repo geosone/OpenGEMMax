@@ -1106,7 +1106,6 @@ sh_ldapp()
 	    if ( sh_find(ad_scmd, sh_show) )
 	    {
 	      p_nameit(rlr, sh_name(&D.s_cmd[0]));
-	      MK('F'); xhex(psh->sh_fullstep);
 	      if (psh->sh_fullstep == 0)
 	      {
 #if GEMDOS
