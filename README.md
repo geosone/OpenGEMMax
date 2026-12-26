@@ -80,3 +80,15 @@ Planned:
     cmake --build build
 
 Open Watcom is expected in `/opt/watcom` (`-DWATCOM=` to change).
+
+
+## Pascal parts (Free Pascal is a build dependency)
+
+The sound drivers (`src/sound`, Turbo/Borland Pascal) are part of the system, so
+`fpc` is required.  FPC has no 16-bit DOS compiler in its packages, so CMake builds
+the `i8086-msdos` cross compiler and RTL once from the installed FPC sources
+(`cmake/build-fpc-i8086.sh`, needs `fpc`, `make`, `nasm`, Open Watcom `wlink`) into
+`build/fpc8086`;  `-DFPC8086=/path/to/ppc8086` uses an existing one.
+`cmake --build . --target sound` builds the drivers;  they are being ported
+(Turbo Pascal `inline(...)` machine code to `asm` blocks, pointer types), so the
+target is not in the default build yet.

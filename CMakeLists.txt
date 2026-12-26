@@ -12,5 +12,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # in lower case too (include/ links made by cmake/mkincdir.py).
 
 include(cmake/xm.cmake)
+include(cmake/fpc-msdos.cmake)
 
 add_subdirectory(src/aes)
+add_subdirectory(src/sound)

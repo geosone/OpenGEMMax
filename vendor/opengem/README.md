@@ -16,7 +16,7 @@ the documentation PDFs.
 |---|---|---|
 | vdi | GEM 3 VDI source | GEM VDI AND SOURCE CODE |
 | drivers-video | display drivers (source) | VIDEO AND SOUND DRIVERS.../Display (source code) |
-| drivers-sound | sound drivers | .../Sound Drivers for GEM |
+| (sound drivers moved to src/sound) | sound drivers | .../Sound Drivers for GEM |
 | cpi | GEM CPI | .../GEM CPI SOURCE CODE |
 | drivers-printer | printer drivers | PRINTER DRIVERS AND SOURCE CODE |
 | output | FreeGEM Output | GEM OUTPUT AND SOURCE CODE |
