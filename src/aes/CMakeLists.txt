@@ -4,6 +4,12 @@
 file(GLOB AES_C RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS *.C)
 set(XM_AES_TODO)
 set(AES_OK ${AES_C})
+option(XM_AES_DEBUG "link the AES debug output (GEMDBG.C); GEM.EXE then no longer fits 64K code" OFF)
+if(XM_AES_DEBUG)
+  list(REMOVE_ITEM AES_OK GEMDBGS.C)
+else()
+  list(REMOVE_ITEM AES_OK GEMDBG.C)
+endif()
 list(REMOVE_ITEM AES_OK ${XM_AES_TODO} FOO.C)
 
 set(INCDIR ${CMAKE_CURRENT_BINARY_DIR}/inc)

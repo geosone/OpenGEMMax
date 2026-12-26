@@ -288,6 +288,31 @@ doelev:		message = (cpt == W_HELEV) ? WM_HSLID : WM_VSLID;
 			x, y, w, h);
 }
 
+/*
+*	PgUp, PgDn, Ctrl-PgUp, Ctrl-PgDn page the top window when it has
+*	the matching slider (ViewMAX/OpenGEM).  Returns the WA_ code or -1.
+*/
+	WORD
+win_pagekey(key)
+	UWORD		key;
+{
+	WORD		wa, kind;
+
+	if ( (gl_wtop <= 0) || !(D.w_win[gl_wtop].w_owner) )
+	  return(-1);
+	kind = D.w_win[gl_wtop].w_kind;
+	switch (key)
+	{
+	  case 0x4900:	wa = WA_UPPAGE;  kind &= VSLIDE;  break;
+	  case 0x5100:	wa = WA_DNPAGE;  kind &= VSLIDE;  break;
+	  case 0x8400:	wa = WA_LFPAGE;  kind &= HSLIDE;  break;
+	  case 0x7600:	wa = WA_RTPAGE;  kind &= HSLIDE;  break;
+	  default:	return(-1);
+	}
+	return( kind ? wa : -1 );
+}
+
+
 	WORD
 hctl_rect(key)
 	WORD		key;
@@ -482,7 +507,10 @@ ctlmgr()
 						/* window keys (ViewMAX):
 						   ALT-F4 closes, ALT-F5 fulls
 						   the top window */
-	  if ( (ev_which & MU_KEYBD) && (gl_wtop > 0) &&
+	  if ( (ev_which & MU_KEYBD) && ((wh = win_pagekey(rets[4])) >= 0) )
+	    ap_sendmsg(appl_msg, WM_ARROWED, D.w_win[gl_wtop].w_owner,
+		       gl_wtop, wh, 0, 0, 0);
+	  else if ( (ev_which & MU_KEYBD) && (gl_wtop > 0) &&
 	       (D.w_win[gl_wtop].w_owner) )
 	  {
 	    wh = D.w_win[gl_wtop].w_kind;

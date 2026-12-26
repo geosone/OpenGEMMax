@@ -69,3 +69,7 @@ Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtub
 - Checked in QEMU:  F10 drops the first menu (Desktop), Enter selects "Desktop info...", ESC closes, mouse menus work as before.
   **Not checkable here:** the arrow keys; in this QEMU/GEMVDI setup the arrow keys move the mouse pointer (even without a menu) so they never reach the AES.  The arrow branches are the OpenGEM code unchanged.
 - Underlined shortcut letters (`_` in menu text drawn underlined) are not ported;  our RSC has no `_` in the menu text yet, so the only shortcut is F10.
+
+## AES window page keys, code size
+- PgUp/PgDn/Ctrl-PgUp/Ctrl-PgDn page the top window when it has the matching slider (`win_pagekey` in `GEMCTRL.C`, forwarded by `chkkbd`, sent as `WM_ARROWED` with `WA_UPPAGE`..`WA_RTPAGE`).  Built and boots;  not visible in the QEMU test (the windows fit their content, and the arrow/page keys do not arrive there, see above).
+- **GEM.EXE hit the 64K code limit of the small model** (+109 bytes).  `GEMDBG.C` (debug output, ~1.8K) is now replaced by the stub `GEMDBGS.C` unless `-DXM_AES_DEBUG=ON`.  `_TEXT` is now 0xF98F = about 1.6K free.  Every further AES merge has to fit into that, or the AES must move to the medium model / have code moved out (the A86 modules to C/JWasm may help).

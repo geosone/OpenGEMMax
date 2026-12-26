@@ -52,6 +52,7 @@ EXTERN WORD	 	gl_ldpid;
 EXTERN SHELL		sh[];
 EXTERN LONG		gl_mntree;
 EXTERN WORD		find_shortcut();
+EXTERN WORD		win_pagekey();
 EXTERN WORD		gl_mnkeys;
 EXTERN PD		*ctl_pd;
 EXTERN PD		*gl_mnppd;
@@ -193,6 +194,12 @@ chkkbd()
 	  kstat = gsx_kstate();
 	  achar = (gl_mowner->p_cda->c_q.c_cnt < KBD_SIZE) ? gsx_char() : 0x0;
 					/* F10 and ALT-<menu letter> go to the menu bar	*/
+	  if ( achar && gl_mntree && ctl_pd && !gl_mnkeys && (win_pagekey(achar) >= 0) )
+	  {
+	    kstate = kstat;
+	    post_keybd(ctl_pd->p_cda, achar);
+	    return;
+	  }
 	  if ( achar && gl_mntree && ctl_pd &&
 	       ( gl_mnkeys || (achar == 0x4400) ||
 		 (!(achar & 0x00FF) && find_shortcut(achar) != NIL) ) )
