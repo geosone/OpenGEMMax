@@ -19,6 +19,7 @@
 #include <basepage.h>
 #include <obdefs.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 						/* in PD88.C		*/
 EXTERN PD	*fpdnm();
 
@@ -111,6 +112,7 @@ aqueue(isqwrite, e, lm)
 	else
 	  qready = ( p->p_qindex > 0 );
 
+	MK('W'); MK('0'+isqwrite); MK('0'+(qready&1)); MK('0'+(p->p_qindex&15)); MK('0'+(m->qpb_cnt&15));
 	ppe = (isqwrite ^ qready) ? &p->p_qnq : &p->p_qdq;
 						/* room for message	*/
 						/*  or messages in q	*/

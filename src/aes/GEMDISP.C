@@ -263,14 +263,18 @@ disp2()
 	  mwait_act(p);
 	else
 	  disp_act(p);
+	MK('k');
 						/* run through and 	*/
 						/*   execute all the	*/
 						/*   fork processes	*/
 	do 
 	{
+	MK('l');
 	  if (fpcnt)
 	    forker();
+	MK('m');
 	  schedule();
+	MK('n');
 	} while (fpcnt);
 	MK('i');
 

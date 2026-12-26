@@ -16,7 +16,7 @@ function(xm_c_objects var incdirs)
     add_custom_command(OUTPUT ${o}
       COMMAND ${CMAKE_COMMAND} -E env WATCOM=${WATCOM} ${XM_WCC} ${XM_CFLAGS} ${inc}
               -fo=${o} ${CMAKE_CURRENT_SOURCE_DIR}/${src}
-      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${src}
+      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${src} ${CMAKE_SOURCE_DIR}/src/aes/xmabi.h
       COMMENT "wcc ${src}" VERBATIM)
     list(APPEND objs ${o})
   endforeach()

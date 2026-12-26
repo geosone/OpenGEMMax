@@ -1221,9 +1221,13 @@ sh_ldacc()
 
 	for(ii = 0; ii < gl_numaccs; ii++)
 	{
+	MK('a'+gl_numaccs);
 	  prc_create(gl_endaes, 0x00010000L, FALSE, TRUE, &id);
+	MK('c');
+	MK('0'+id);
 	  ret = pr_run(id, TRUE, SH_ACC, ADDR(&gl_caccs[ii].acc_name[0]),
 	  	       ad_stail);
+	MK('r'); MK('0'+(ret&15));
 	  if (ret)
 	  {
 	    pr_info(id, &junk, &junk, &caddr, &csize, &endmem, 

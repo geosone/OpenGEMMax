@@ -37,7 +37,7 @@ VOID	_prtl16();
 GLOBAL	WORD	gl_int = 0;
 
 
-GLOBAL  WORD	gl_dbgprt = 0;
+GLOBAL  WORD	gl_dbgprt = 2;		/* 2 = debug output off (the port is chosen by dbg_setport) */
 
 
 EXTERN	WORD	DOS_AX;

@@ -20,6 +20,8 @@
 #include <struct.h>
 #include <basepage.h>
 #include <gemlib.h>
+#include <xmtrace.h>
+extern WORD totpds;
 #include <crysbind.h>
 
 EXTERN WORD		contrl[];
@@ -208,9 +210,14 @@ dbg("isgraf=%x, isover=%x\r\n", isgraf, isover);
 						/* then make all gemapps     */
 						/* CONTINUOUS		     */
 	LBCOPY(ad_scmd, pcmd, 128);
+	MK('1');
 	LBCOPY(ad_stail, ptail, 128);
+	MK('2');
 
 	nulpd = fpdnm(NULLPTR, prnum);
+	MK('3');
+	MK('i'); MK('0'+(isover&15)); MK('g'); MK('0'+(isgraf&15));
+	MK('t'); MK('0'+(totpds&15)); MK('p'); MK('0'+(prnum&15)); MK(nulpd?'Y':'N');
 	if ( !nulpd)
 	  return(FALSE);
 
@@ -238,6 +245,7 @@ dbg("isgraf=%x, isover=%x\r\n", isgraf, isover);
 
 	ap_sendmsg(&nulp_msg[0], NP_RUNIT, 
 		   nulpd, 0, 0, 0, 0, 0);
+	MK('Q');
 		   				/* only acc's can be	*/
 						/*  shrunk.		*/
 	if (psh->sh_isacc)
@@ -298,7 +306,9 @@ pr_info(prnum, isswap, isgem, caddr, csize, endmem, cssize, intaddr)
 {
 	contrl[5] = 16;
 	intin[0] = prnum;
+	MK('5');
 	gsx_ncode(-1, 0, 1);
+	MK('6');
 	*isswap = intout[4];
 	*isgem = intout[5];
 	*caddr = HW(intout[1]) + LW(intout[0]);

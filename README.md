@@ -58,22 +58,21 @@ Planned:
   `GSX2.ASM` and `OPTIMOPT.ASM` (all three instruction by instruction as the
   original), `GEMSTART.ASM`, `GEMGMAIN.ASM`, `PROEND.ASM` (start-up; `PROGEND` in its
   own last segment).  The AES now links to `GEM.EXE` (`cmake --build build`, wlink,
-  71.9 KB; the original is 77.3 KB).  Status:  on the test image (original GEMVDI)
-  the new `GEM.EXE` starts, takes the interrupts, creates its processes, loads
-  GEM.RSC and switches to the graphics screen (hourglass), then stops before the
-  desktop appears; being debugged.  Debug aid:  `-DTRACE=1` writes progress
-  letters to QEMU's debug port 0xE9 (`-debugcon file:...`) from the start-up code,
-  `main` and `wm_start`.  Pitfalls found so far:  Lattice callers restored SP
+  71.9 KB; the original is 77.3 KB).  Status:  on the test image (original GEMVDI) the new `GEM.EXE` starts, takes the
+  interrupts, creates its 12 processes, runs the dispatcher and event loop
+  (ctlmgr and the null managers wait in `ev_multi`), loads GEM.RSC, switches to the
+  graphics screen (hourglass) and reaches `sh_main`/`sh_ldacc`;  it then stops
+  when the first accessory is started (`pr_run` ->  `ap_sendmsg`) before the
+  desktop appears;  being debugged.  Debug aid:  `-DTRACE=1` (`XMTRACE.H`, macro
+  `MK('x')`) writes progress letters to QEMU's debug port 0xE9
+  (`-debugcon file:...`).  Pitfalls found so far:  Lattice callers restored SP
   from BP, so asm routines popped their own arguments (`xmabi.h` marks them
-  callee-cleaning);  `D`, the global structure, lives behind the program image
-  (`PROEND.ASM`) and must be the last data of the group.
-- GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
-  the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
-  recovered.
-- Desktop 3.2.3, Output, RCS 3D, drivers of OpenGEM on top of the XM AES.
-- Tests with Open 386MAX (EMS swap, task switching) and Open MaxView
-  (running under DESQview-compatible multitasking, `+` hot key).
-- Start files after SegHaxx/FreeGEM (`GEM.BAT`, `GEMAPPS` layout).
+  callee-cleaning);  the asm routines (`inside`, `rc_copy`, ...) trash SI/DI, so
+  the default calling convention declares them modified;  `D`, the global
+  structure, lives behind the program image (`PROEND.ASM`) and must be the last
+  data of the group;  `disp()` needs the Lattice stack frame for `savestat`
+  (now in `GEMASM.ASM`, the rest is `disp2()`);  `xmabi.h` is a build dependency
+  of every C module (it is force-included).
 
 ## Build
 

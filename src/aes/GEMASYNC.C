@@ -166,6 +166,7 @@ iasync(afunc, aparm)
 	rlr->p_evbits |= e->e_mask;
 	MK('G');
 
+	MK('<'); MK('0'+(afunc&15)); MK('0'+((afunc>>4)&15)); MK('>');
 	switch(afunc)
 	{
 	  case MU_KEYBD: akbin(e,aparm);	break;
