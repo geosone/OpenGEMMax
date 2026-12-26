@@ -1,0 +1,81 @@
+;*****************************************************************************
+;*   Copyright 1999, Caldera Thin Client Systems, Inc.                       *
+;*   This software is licensed under the GNU Public License.                 *
+;*   See LICENSE.TXT for further information.                                *
+;*                                                                           *
+;*   Historical Copyright                                                    *
+;*                                                                           *
+;*   Copyright (c) 1985,1991  Digital Research Inc.  All rights reserved.    *
+;*   The Software Code contained in this listing is proprietary to Digital   *
+;*   Research Inc., Monterey, California, and is covered by U.S. and other   *
+;*   copyright protection.  Unauthorized copying, adaption, distribution,    *
+;*   use or display is prohibited and may be subject to civil and criminal   *
+;*   penalties.  Disclosure to others is prohibited.  For the terms and      *
+;*   conditions of software code use, refer to the appropriate Digital       *
+;*   Research License Agreement.					     *
+;*****************************************************************************
+;*		      U.S. GOVERNMENT RESTRICTED RIGHTS			     *
+;*                    ---------------------------------                      *
+;*  This software product is provided with RESTRICTED RIGHTS.  Use, 	     *
+;*  duplication or disclosure by the Government is subject to restrictions   *
+;*  as set forth in FAR 52.227-19 (c) (2) (June, 1987) when applicable or    *
+;*  the applicable provisions of the DOD FAR supplement 252.227-7013 	     *
+;*  subdivision (b)(3)(ii) (May 1981) or subdivision (c)(1)(ii) (May 1987).  *
+;*  Contractor/manufacturer is Digital Research Inc. / 70 Garden Court /     *
+;*  BOX DRI / Monterey, CA 93940.					     *
+;*****************************************************************************
+; $Header: m:/davinci/users//groups/panther/dsk/rcs/longasm.a86 3.1 91/08/19 16:29:04 system Exp $
+; $Log:	longasm.a86 $
+; Revision 3.1  91/08/19  16:29:04  system
+; ViewMAX 2 sources
+; 
+; Revision 3.2  91/06/04  13:09:54  sbc
+; misc housekeeping and other ravings...
+; 
+; Revision 3.1  91/05/16  14:46:55  fontes
+; Separate branch for Beta bug fixes, separate from split-mode windows
+; 
+; Revision 2.1.1.3  91/04/08  12:21:31  fontes
+; File Find/Listboxes et. al.
+; 
+; Revision 2.1.1.2  91/03/25  14:47:53  anderson
+; Converted to medium model, prototyped, and generally cleaned up.
+; 
+; 910322 RSF	Re-instated lstrlen, used by exobj stuff.
+;*****************************************************************************
+
+;*****************************************************************************
+;* File:	longasm.a86
+;*
+;* Description:	
+;*
+;* Build Info:	ndmake -f vm2.mak
+;*
+;* Overview:	2/3/84 - 10/09/84	Lee Jay Lorenzen
+;*
+;*****************************************************************************
+
+
+_TEXT	cseg	'CODE'
+
+	PUBLIC	_llds
+
+;****************************************************************
+;	LONG LLDS()
+;  Return the address DS:0.
+;****************************************************************
+_llds:
+	push bp
+	mov bp,sp
+	sub ax,ax
+	mov dx,ds
+	pop bp
+	cld
+	retf
+
+	end
+
+
+;
+;	EOF:	longasm.a86
+;

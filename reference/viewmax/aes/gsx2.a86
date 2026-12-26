@@ -1,0 +1,95 @@
+;/*	GSX2.A86	6/26/84 - 10/16/84	Don Heiskell	*/
+;
+;
+;/*
+;*	-------------------------------------------------------------
+;*	GEM Application Environment Services		  Version 2.3
+;*	Serial No.  XXXX-0000-654321		  All Rights Reserved
+;*	Copyright (C) 1986			Digital Research Inc.
+;*	-------------------------------------------------------------
+;*/
+;
+;$Header: m:/davinci/users//groups/panther/aes/rcs/gsx2.a86 4.2 92/02/27 15:24:05 rsf Exp $
+;
+GSXENTRY equ	0efh
+;
+public	_gsx2
+public	_mul_div
+public	_i_lptr1
+public	_m_lptr2
+
+	cseg
+_gsx2:
+	mov	cx,473h
+	mov	dx,offset	_pblock		;point at the parm block
+	int	GSXENTRY
+	retf
+
+;
+;***************************************************************************
+;
+; MUL_DIV (m1,m2,d1)
+;
+;	 ( ( ( m1 * 2 * m2 ) / d1 ) + 1 ) / 2	
+;	m1 = signed 16 bit integer
+;	m2 = unsigned 15 bit integer
+;	d1 = signed 16 bit integer
+;
+;***************************************************************************
+_mul_div:
+	push	bp		;save the callers bp
+	mov	bp,sp
+	mov	ax,08[bp]
+	shl	ax,1		; m2 * 2
+	mov	bx,06[bp]
+	imul	bx		; m2 * 2 * m1
+	mov	bx,10[bp]
+	idiv	bx		; m2 * 2 * m1 / d1
+	and	ax,ax		; set flags
+	js	mul_div_neg
+	inc	ax
+	shr	ax,1		; m2 * 2 * m1 / d1 +1 / 2
+	pop	bp
+	retf
+mul_div_neg:
+	add	ax,-1
+	neg	ax
+	shr	ax,1
+	neg	ax		; m2 * 2 * m1 / d1 -1 / 2
+	pop	bp
+	retf
+
+
+_i_lptr1:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	_contrl+14,ax
+	mov	ax,08[bp]
+	and	ax,ax
+	jnz	i_lptr11
+	mov	ax,cs
+i_lptr11:
+	mov	_contrl+16,ax
+	pop	bp
+	retf
+
+_m_lptr2:
+	push	bp
+	mov	bp,sp
+	mov	bx,06[bp]
+	mov	ax,_contrl+18
+	mov	[bx],ax
+	inc	bx
+	inc	bx
+	mov	ax,_contrl+20
+	mov	[bx],ax
+	pop	bp
+	retf
+
+	dseg
+	extrn	_contrl:word
+	extrn	_pblock:word
+
+	end
+	

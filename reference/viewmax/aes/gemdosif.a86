@@ -1,0 +1,795 @@
+;/*	GEMDOSIF.A86	4/18/84 - 08/14/85	Lee Jay Lorenzen	*/
+;	for 2.3		9/23/87			mdf
+; 910319 WHF	Changed for Turbo C
+; 910515 RSF	Increase eintstk size from 254 to 318  SPR 806071
+;
+; $Header: m:/davinci/users//groups/panther/aes/rcs/gemdosif.a86 3.2 92/02/27 15:24:19 rsf Exp $
+;
+;/*
+;*	-------------------------------------------------------------
+;*	GEM Application Environment Services		  Version 3.0
+;*	Serial No.  XXXX-0000-654321		  All Rights Reserved
+;*	Copyright (C) 1987			Digital Research Inc.
+;*	-------------------------------------------------------------
+;*/
+;
+;
+	dseg
+;
+GEMENTRY equ	0efh
+;
+indos	db	0
+achar	db	0
+save_ss	dw	0
+save_sp	dw	0
+_CMP_TICK dw	0
+ti_hicmp dw	0
+_NUM_TICK dw	0
+ti_hinum dw	0
+;
+;
+	cseg
+	PUBLIC	cpmcod
+	PUBLIC	___DOS, ___EXEC
+	PUBLIC	_cli, _sti
+	PUBLIC	_takeerr, _giveerr
+	PUBLIC	_takecpm, _givecpm
+	PUBLIC	_retake
+	PUBLIC	_setdsss
+	PUBLIC	_supret
+	PUBLIC	_far_call
+	PUBLIC	_far_bcha
+	PUBLIC	_far_mcha
+	PUBLIC	_drawrat
+	PUBLIC  _justretf
+	EXTRN	dsptch:far
+	EXTRN	_forkq:far
+	EXTRN	_m_forkq:far
+	EXTRN	_super:far
+	EXTRN	_nsuper:far
+	EXTRN	_tchange:far
+	EXTRN	_mchange:far
+	EXTRN	_b_delay:far
+	EXTRN	_b_click:far
+	EXTRN	_eralert:far
+;
+;
+	dseg
+	public eintstk
+	PUBLIC	_CMP_TICK, _NUM_TICK
+	PUBLIC	_drwaddr
+	PUBLIC	_tikaddr
+	PUBLIC	_tiksav
+	EXTRN	xrat:word, yrat:word
+	EXTRN	_rlr:word
+	EXTRN	_gl_bdely:word
+	EXTRN	_gl_play:word
+	EXTRN	_DOS_AX:WORD, _DOS_BX:WORD, _DOS_CX:WORD, _DOS_DX:WORD
+	EXTRN	_DOS_DS:WORD, _DOS_ES:WORD, _DOS_SI:WORD, _DOS_ERR:WORD
+	EXTRN	_DOS_DI:WORD
+	EXTRN	gintstk:word
+	extrn	ad_psp:dword
+;
+;
+rparmblk	dw	0,0	; for load overlay function
+rhdrbuf		rb	20h
+;
+;
+	cseg
+;
+;
+inxif	db	0
+blank	db	0
+errsav	dw	0	; TRO 9/18/84  Add DOS error trapping
+	dw 	0
+cpmsav	dw	0	
+	dw	0	
+savax	dw	0
+savds	dw	0
+axtmp	dw	0
+sstmp	dw	0
+sptmp	dw	0
+;
+;
+;
+;	for all dos calls except exec
+;
+;
+___DOS:
+	push	bp
+	mov	bp,sp
+	push	es
+	push	si
+	push	di
+	mov	ax,_DOS_DI
+	mov	di,ax
+	mov	ax,_DOS_SI
+	mov	si,ax
+	mov	ax,_DOS_ES
+	mov	es,ax
+	mov	ax,_DOS_AX
+	mov	bx,_DOS_BX
+	mov	cx,_DOS_CX
+	mov	dx,_DOS_DX
+	mov	savax,ax
+	push	ds
+	mov	ax,_DOS_DS
+	mov	ds,ax
+	mov	ax,savax
+	int	21h
+	mov	savax,ax
+	mov	ax,ds
+	mov	savds,ax
+	pop	ds
+	mov	ax,savax
+	jc	d_error
+	mov	_DOS_ERR,0
+	jmps	d_exit
+d_error:
+	mov	_DOS_ERR,1
+d_exit:
+	mov	_DOS_AX,ax
+	mov	_DOS_BX,bx
+	mov	_DOS_CX,cx
+	mov	_DOS_DX,dx
+	mov	ax,savds
+	mov	_DOS_DS,ax
+	mov	ax,es
+	mov	_DOS_ES,ax
+	mov	ax,si
+	mov	_DOS_SI,ax
+	mov	ax,di
+	mov	_DOS_DI,ax
+	pop	di
+	pop	si
+	pop	es
+	pop	bp
+	retf
+;
+;
+;
+___EXEC:
+	push	bp
+	mov	bp,sp
+	push di ! push si
+	push	es
+	push	ds
+					; update ss,sp in uda in case this
+					;   is execing a crystal application
+	mov	bx,_rlr			; bx = rlr
+	mov	bx,4[bx]		; bx = uda address
+	mov	ax,sp
+					;
+	sub	ax,6			;910319 WHF: make room for IRET info
+					;
+	mov	2[bx],ax		; new saved sp = sp
+	mov	ax,ss
+	mov	4[bx],ax		; new saved ss = ss
+	mov	ax, 28[bx]		; save away ss, sp for restoring later
+	inc	ax			; increment exec level
+	mov	28[bx], ax		; store back next exec level
+	dec	ax
+	shl	ax, 1
+	shl	ax, 1
+	add	bx, ax			; index past other restoring ss,sp's
+	mov	ax,sp
+	mov	30[bx],ax		; restore sp = sp
+	mov	ax,ss
+	mov	32[bx],ax		; restore ss = ss
+	mov	ax,_DOS_ES		; establish calling registers
+	mov	es,ax
+	mov	ax,_DOS_AX
+	mov	bx,_DOS_BX
+	mov	cx,_DOS_CX
+	mov	dx,_DOS_DX
+	mov	savax,ax
+	mov	ax,_DOS_DS
+	mov	ds,ax
+	mov	ax,savax
+	int	21h
+	jc	de_error
+	mov	_DOS_ERR,0
+	jmps	de_exit
+de_error:
+	mov	_DOS_ERR,1
+de_exit:
+	cli
+	mov	savax,ax
+	mov	ax, seg _rlr
+	mov	ds, ax
+	mov	bx,_rlr			; bx = rlr
+	mov	bx,4[bx]		; bx = uda address
+	mov	ax, 28[bx]		; ax = exec level
+	dec	ax			; decrement exec level
+	mov	28[bx], ax		; save it back
+	shl	ax, 1			; index to proper restore ss,sp
+	shl	ax, 1			; index to proper restore ss,sp
+	add	bx, ax
+	mov	ax, 30[bx]		; sp = restore sp
+	mov	sp, ax
+	mov	ax, 32[bx]		; ss = restore ss
+	mov	ss, ax
+	mov	ax, savax
+	sti
+	pop	ds
+
+	mov	_DOS_AX,ax
+	pop	es
+	pop si ! pop di 
+	pop	bp
+	retf
+;
+;
+_cli:
+	cli
+	retf
+;
+;
+_sti:
+	sti
+	retf
+;
+; DOS error trapping code. TRO 9/18/84
+; called with interrupts disabled (from geminit.c)
+_takeerr:
+	push	bp
+	mov	al,024h
+	mov	bp,offset errsav
+	mov	dx,cs:offset err_trap
+	call	inttake
+	pop	bp
+	retf
+
+_giveerr:
+	push	bp
+	mov	al,024h
+	mov	bp,offset errsav
+	call	intgive
+	pop	bp
+	retf
+
+inttake:
+	push	es
+	mov	ah,035h		; set fn # (int# passed in al)
+	int 	021h		; get current vector
+	mov	cs:word ptr 2[bp],es	; saving current values
+	mov	cs:word ptr 0[bp],bx
+	pop	es
+intset:
+	push	ds
+	mov	bx,cs		; new vector seg is current cseg
+	mov	ds,bx	
+	mov	ah,025h		; new vector offset already in dx
+	int	021h
+	pop	ds
+	ret
+
+intgive:
+	push	ds
+	mov	dx,cs:word ptr 0[bp]	; set up old offset
+	mov	ds,cs:word ptr 2[bp]	; and segbase
+	mov	ah,025h			; int # already in al
+	int	021h
+	pop	ds
+	ret
+
+; A DOS error will trap to here (err_trap) after takeerr is called.
+; For a description of the register state, see PCDOS 2.1 Technical
+; Ref. Manual, pp. 5-5 to 5-10
+
+err_trap:
+	push 	es	; save the DOS environment
+	push	ds
+	push	bp
+	push	di
+	push	si
+	push	dx
+	push	cx
+	push	bx
+	push	ax
+	mov	bx,ss
+	mov	eintss,bx
+	mov	bx,sp
+	mov	eintsp,bx
+	mov	bx,seg eintstk
+	mov	ss,bx
+	mov	ds,bx
+	mov	es,bx
+	mov	sp,offset eintstk
+	sti
+	or	ah,ah		; device or disk?
+	js	dev_trap	; trap device
+	xor	ah,ah		; clear MSB
+	push 	ax
+	and	di,0FFH		; isolate err#
+	mov	al,byte ptr err_tbl[di] ; translate to alert #
+	push	ax
+	jmp	err_x
+
+err_tbl:
+	db	0,5,1,5,2,5,2,2,2,4,3,3,3 ; 13 entries
+
+dev_trap:
+	mov	ax,0FFFFH	; drive := -1 for device
+	push	ax
+	mov	ax,4
+	push	ax
+
+err_x:
+	mov	bx,_rlr		; get the REAL Crystal 
+	mov	bx,4[bx]	; sp & ss out of the way
+	mov	ax,2[bx]
+	mov	envsp,ax
+	mov	ax,4[bx]
+	mov	envss,ax 
+	callf	_eralert		; return Z (abort) or not-Z (retry)
+	mov	bx,_rlr
+	mov	bx,4[bx]	; and remember, Lee, when this finally
+	mov	cx,envsp	; blows up - I TOLD YOU SO!
+	mov	2[bx],cx	; TRO - 9/24/84
+	mov	cx,envss
+	mov	4[bx],cx
+	cli
+	or	ax,ax		; make sure z flag is set up
+	pop	ax		; get back err #
+	mov	bx,eintss
+	mov	ss,bx		; reload saved stack regs 
+	mov	bx,eintsp
+	mov	sp,bx
+	jz	err_abort
+
+err_retry:
+	pop	ax		; restore DOS environment
+	pop	bx
+	pop	cx
+	pop	dx
+	pop	si
+	pop	di
+	pop	bp
+	pop	ds
+	pop	es
+	mov	al,1		; set retry flag for DOS
+	iret
+
+err_abort:
+	add	ax,64		; make into pseudo-DOS error #
+	mov	cx,14
+poploop:
+	pop	bx		; toss 13: 12 DOSregs, 1 userreg (ax)
+	loop	poploop		; keep #14 (bx)
+	pop	cx
+	pop	dx
+	pop	si
+	pop	di
+	mov	bp,sp
+	or	ss:byte ptr 10[bp],1	; set stacked carry flag
+	pop	bp
+	pop	ds
+	pop	es
+	stc			; set error flag
+	iret			; return to caller
+
+;
+;	use DOS 2.0's tick
+;
+tikcod:
+	push ds
+	push ax
+	push bx
+ 	push cx
+	push dx
+	mov ax, seg indos		; get this ds
+	mov ds,ax
+chk_time:	
+	mov	ax,_CMP_TICK		; sub off 1 ticks worth
+	mov	bx,ti_hicmp
+	or 	ax,bx			; do we have time to tick off
+	jz	tpollmb			; no time to do skip over
+	mov	cx,_NUM_TICK		; add 1 to # of ticks we've waited
+	mov	dx,ti_hinum
+	add	cx,1			; add 1 tick to NUM_TICK	
+	adc	dx,0
+	mov	_NUM_TICK,cx
+	mov	ti_hinum,dx
+	sub	ax,1			; sub off 1 ticks worth from CMP_TICK
+	sbb	bx,0
+	mov	_CMP_TICK,ax
+	mov	ti_hicmp,bx
+	or	ax,bx
+	jnz	tpollmb			; more to do so go on
+;updt_time:
+	mov save_ss, ss
+	mov save_sp, sp
+	mov sp, offset gintstk
+	mov ax, ds
+	mov ss, ax
+	push si ! push di ! push bp
+	push es
+	push	dx			; push high number of ticks
+	push	cx			; push low number of ticks
+	mov	ax,seg _tchange		; push address of tchange (segment)
+	push	ax
+	mov	ax,offset _tchange	; push address of tchange (offset)
+	push	ax
+	callf	_forkq			; set up forkq
+	add	sp,8
+;chk_delay:
+	cmp	_gl_bdely, 0
+	je	offstk
+	jmps	do_delay
+tpollmb:
+	cmp	_gl_bdely, 0
+	je	all_done
+	mov save_ss, ss
+	mov save_sp, sp
+	mov sp, offset gintstk
+	mov ax, ds
+	mov ss, ax
+	push si ! push di ! push bp
+	push es
+do_delay:
+	mov	ax,1
+	push	ax
+	callf	_b_delay			; decrement button delay time
+	add	sp,2
+offstk:					; get off our stack
+ 	pop es
+	pop bp ! pop di ! pop si
+	mov sp, save_sp
+	mov ss, save_ss
+all_done:
+	pop dx
+	pop cx
+	pop bx
+	pop ax
+nxt_int:				; chain to next interrupt
+	pushf
+	callf	dword ptr _tiksav
+	pop ds
+	iret
+;
+;
+;
+;	interrupts should be off
+;
+_takecpm:
+	push	bp
+	mov	al,GEMENTRY
+	mov	bp,offset cpmsav
+	mov	dx,cs:offset cpmcod
+	call	inttake
+	pop	bp
+	retf
+;
+;
+;
+_retake:
+	push	bp
+	mov	al,GEMENTRY
+	mov	dx,cs:offset cpmcod
+	call 	intset
+	mov	al,024h
+	mov	dx,cs:offset err_trap
+	call 	intset
+	pop	bp
+	retf
+;
+;	interrupts should be off
+;
+_givecpm:
+	push	bp
+	mov	al,GEMENTRY
+	mov	bp,offset cpmsav
+	call	intgive
+	pop	bp
+	retf
+;
+;
+cpmcod:
+	jmps	gemchk
+	db	'GEMAES20', 0			; id message
+gemchk:
+	cmp	cx,200
+	jz	gemcod
+	cmp	cx,201
+	jz	gemcod
+	push	bp
+	mov	bp, cs:offset invdi
+	mov	cs:word ptr 0[bp],1
+	mov	bp,sp
+	mov	bp,6[bp]
+	push	bp
+	callf	dword ptr cpmsav		; chain to VDI
+	mov	bp, cs:offset invdi
+	mov	cs:word ptr 0[bp],0
+	pop	bp
+	iret
+invdi	dw	0
+;
+; gem filter entry
+; for external gem calls
+;
+gemcod:
+	sti					; turn interrupts on
+	push	bx
+	push	cx
+	push	dx
+	push	si
+	push	di
+	push	bp
+	push	es
+	push	ds
+	mov	di,ds
+	mov	ax,seg _rlr
+	mov	ds,ax
+	mov	ax,bx			; save bx
+	mov	bx,_rlr
+	mov	bx,04h[bx]		; uda address
+	cli
+	mov	word ptr [bx],1		; in super
+	mov	6[bx],sp
+	mov	8[bx],ss
+	mov	sp,2[bx]		; load super stack
+	mov	ss,4[bx]	
+	sti
+	mov	bx,ax			; restore bx
+; whew !
+	push	es			; user es
+	push	bx			; user bx
+	cmp	cx, 200
+	jne	newsuper
+	callf	_super			; super( es:bx)
+newsuper:
+	callf	_nsuper
+;
+; return from gementry by calling supret
+;
+; stack is:
+;	temp space (word)
+;	bp (word)
+;	retadd to gementry (above)
+;	es:bx parm (long)
+; a6->  olda6		(super's link instruction)
+;	super automatic
+;	result (long) from function (to go in d0, axbx,esbx,or ax)
+;	p->err (word) from function (to go to d1, cx)
+; sp->	super retadd
+;
+_supret: 
+	mov	di,bp			; play that shell game
+	mov	bp,sp
+	mov	ax,6[bp]
+	mov	sp,di
+	add	sp,10			; skip retadd and parms
+;
+	mov	bx,_rlr
+	mov	bx,04h[bx]		; uda
+	cli
+	mov	word ptr [bx],0		; not in super
+	mov	2[bx],sp
+	mov	4[bx],ss
+	mov	sp,6[bx]
+	mov	ss,8[bx]
+	sti
+	pop	ds
+	pop	es
+	pop	bp
+	pop	di
+	pop	si
+	pop	dx
+	pop	cx
+	pop	bx
+	iret
+;
+;
+;
+;
+_setdsss:
+	push	bp
+	mov	bp,sp
+	mov	bx,6[bp]
+	mov	ax,ds
+	mov	10[bx],ax
+	mov	4[bx],ax
+	mov	word ptr [bx],1		; insuper = true
+	pop	bp
+	retf
+;
+;
+;	routine to call far into a user supplied routine with
+;	the parameters from an object.  The object's new state
+;	should be returned for any remaining state changes that
+;	need to occurr
+;	
+;	far_call(code, data)
+;		LONG		code
+;		LONG		data
+;
+;	data points at the following block:
+;		PARMBLK
+;		{
+;			LONG	pb_tree;
+;			WORD	pb_obj;
+;			WORD	pb_prevstate;
+;			WORD	pb_currstate;
+;			WORD	pb_x, pb_y, pb_w, pb_h;
+;			WORD	pb_xc, pb_yc, pb_wc, pb_hc;
+;			LONG	pb_parm;
+;		}
+;
+;
+_far_call:
+	push	bp
+	mov	bp,sp
+	push si ! push di	;910329 WHF
+	mov	ax,6[bp]
+	mov	calloff,ax
+	mov	ax,8[bp]
+	mov	callseg,ax
+	mov	bx,10[bp]
+	mov	ax,12[bp]
+
+	callf	dword ptr calloff
+
+	pop di ! pop si		;910329 WHF
+	pop	bp
+	retf
+;
+;	called far with ax = button state
+;	interrupts should be off
+;
+_far_bcha:
+	push	bp
+	pushf
+	cli
+	push	ds
+	push si ! push di	;910329 WHF
+	push	es
+	push	ax			; this is the button state
+	mov	bx,ax
+
+	mov	ax,ss
+	mov	gintss,ax
+	mov	ax,sp
+	mov	gintsp,ax
+
+	mov	ax,seg gintstk
+;	mov	ss,ax
+	mov	ds,ax
+	mov	es,ax
+
+	mov	ss,ax
+	mov	sp,offset gintstk
+
+	cmp	_gl_play, 0
+	jne	nobchg
+	push	bx
+	callf	_b_click			; call the button click code
+;	add	sp,2			; changing stacks, not needed
+nobchg:
+	mov	ax,gintss
+	mov dx, gintsp
+	mov	ss,ax
+	mov sp, dx
+;	mov	ax,gintsp
+;	mov	sp,ax
+	pop	ax
+	pop	es
+	pop di ! pop si		;910329 WHF
+	pop	ds
+	popf
+	pop	bp
+	retf
+;
+;	bx = xrat, cx = yrat
+;	interrupts should be off
+_far_mcha:
+;	push	bp		; saved at "m_forkq()"
+;	pushf			; caller enabled ints, not needed
+;	cli			; 5/18/88 interrupts are really on when
+				;   this code executes - contrary to the
+				;   vdi doc pg 7-32
+	push	ds
+	push si ! push di	;910329 WHF
+;	push	es
+;	push	bx
+;	push	cx
+	mov	ax,ss
+	mov	gintss,ax
+	mov	ax,sp
+	mov	gintsp,ax
+	mov	ax,seg gintstk
+;	mov	ss,ax
+	mov	ds,ax
+;	mov	es,ax
+
+	mov	ss,ax
+	mov	sp,offset mintstk
+
+	cmp	_gl_play, 0
+	jne	nomchg
+	push	cx
+	push	bx
+	mov	ax,seg _mchange
+	push	ax
+	mov	ax,offset _mchange
+	push	ax
+	mov invdi, 1
+	callf	_m_forkq
+	mov invdi, 0
+;	add	sp,6
+	pop ax
+	pop bx
+	pop cx
+nomchg:
+	mov	ax,gintss
+	mov dx, gintsp
+
+	mov	ss,ax
+	mov sp, dx
+
+;	mov	ax,gintsp
+;	mov	sp,ax
+;	pop	cx
+;	pop	bx
+;	pop	es
+	pop di! pop si		;910329 WHF
+	pop	ds
+;	popf
+;	pop	bp
+	retf
+;
+;	drawrat(newx, newy)
+;
+_drawrat:
+;	mov	bx, offset invdi
+;	mov	ax, cs:[bx]
+	mov ax, invdi
+	cmp	ax, 1
+	jnz	drawok
+	retf
+drawok:
+	push	bp
+	mov	bp,sp
+	push si ! push di	;910329 WHF
+	mov	bx,6[bp]
+	mov	cx,8[bp]
+	push	ax
+	callf	dword ptr _drwaddr
+	pop	ax
+	pop di ! pop si		;910329 WHF 
+	pop	bp
+	retf
+;
+;
+_justretf:
+	retf
+;
+;
+	dseg
+calloff	dw	offset _justretf
+callseg	dw	seg _justretf
+_drwaddr	dw	offset _justretf
+drwseg	dw	seg _justretf
+_tikaddr	dw	offset tikcod
+tikseg	dw	seg tikcod
+_tiksav	dw	0
+	dw	0
+	rw	318		;/* (RSF/WHF) increase from 254 */
+public eintstk
+eintstk	dw	0
+	rw	78
+public mintstk
+mintstk	dw	0
+;
+;
+	cseg
+gintsp	dw	0
+gintss	dw	0
+eintsp	dw	0
+eintss	dw	0
+envsp	dw	0
+envss	dw	0
+;
+;
+	end

@@ -1,0 +1,329 @@
+;/*	LDISPA88.A86	1/28/84 - 01/18/85	Lee Jay Lorenzen	*/
+;/*	for Lattice C		*/
+;910315 WHF	Converted to TurboC
+;
+; $Header: m:/davinci/users//groups/panther/aes/rcs/gemasm.a86 3.2 92/02/27 15:23:45 rsf Exp $
+;
+; $Log:	gemasm.a86 $
+; Revision 3.2  92/02/27  15:23:45  rsf
+; Conversion to medium model. Replace GEM.H with VIEWRUN.H
+; 
+; Revision 3.3  92/02/11  10:56:34  Fontes
+; Fix to gotopgm() so accessories work with new medium model AES
+; 
+;/*
+;*	-------------------------------------------------------------
+;*	GEM Application Environment Services		  Version 2.3
+;*	Serial No.  XXXX-0000-654321		  All Rights Reserved
+;*	Copyright (C) 1986			Digital Research Inc.
+;*	-------------------------------------------------------------
+;*/
+;
+;
+; 910319 WHF: 1 and only 1 of these should be 1, the rest 0
+Lattice	equ 0
+Metaware equ 0
+TurboC equ 1
+;
+
+	cseg
+	PUBLIC	_savestat
+	PUBLIC	_switchto
+	PUBLIC	_gotopgm
+	PUBLIC	_dsptch
+;	PUBLIC	usergo
+	PUBLIC	_psetup
+	EXTRN	_dispx:far
+
+;	What the UDA_save_context data structure looks like
+UDA_SP	equ	2
+UDA_SS	equ	4
+UDA_DS	equ	10
+UDA_ES	equ	12
+UDA_AX	equ	14
+UDA_BX	equ	16
+UDA_CX	equ	18
+UDA_DX	equ	20
+UDA_SI	equ	22
+UDA_DI	equ	24
+UDA_BP	equ	26
+
+
+	dseg
+	EXTRN	_rlr:word, _indisp:byte
+	cseg
+;
+;	Push flags and far code pointer onto a processes stack in preparation
+;	for an IRET that will start this process executing
+;
+;	--->	ip
+;		cs
+;		flags
+;	       =======
+;
+;		VOID
+;	psetup(p, codevalue)
+;		PD		*p;
+;		CODE far	*codevalue;
+;
+_psetup:
+	push	bp
+	mov	bp,sp
+	mov	bx,6[bp]		; bx = *pd
+	mov	bx,04h[bx]		; ds:bx = pd->uda
+	mov	bx,2[bx]		; ds:bx = uda->SUPSTK
+	sub	bx,2			; predecrement
+	pushf				; use current flags
+	pop	ax			; push flags first
+	mov	[bx],ax			; store word on stack
+	sub	bx,2			; predecrement
+	mov	ax,10[bp]		; push code segment next
+	mov	[bx],ax			; store hi-word on stack
+	sub	bx,2			; predecrecment
+	mov	ax,8[bp]		; push code offset last
+	mov	[bx],ax			; store lo-word on stack
+	mov	ax,bx
+	mov	bx,6[bp]	
+	mov	bx,04h[bx]
+	mov	2[bx],ax 		; restore stack pointer
+	pop	bp
+	retf
+
+
+_gotopgm:
+;	push	bp
+;	mov	bp,sp
+	mov	bx,seg _rlr
+	mov	es,bx
+	mov	bx,es:_rlr
+	mov	bx,es:04h[bx]		; uda
+	cli
+	mov	es:word ptr [bx],0	; resume user stack
+	mov	es:2[bx],sp
+	mov	es:4[bx],ss
+	sti
+	mov	bx,es:_rlr
+;	pop	bp
+	push	es:word ptr 18[bx]	; p_ldaddr segment 
+	push	es:word ptr 16[bx]	; p_ldaddr offset
+	retf
+;
+;
+; 910315 WHF comments
+; dsptch() - called from within the AES to simulate an interrupt and
+;	context switch.  Hereafter, INT_PROC refers to the process 
+;	calling the dsptch() routine.
+;
+_dsptch:
+	test	_indisp,0ffh	; is another process already in dispatcher?
+	jz	dsp1
+	retf			; dispatcher in use, let current process cont.
+dsp1:	sub	sp,2		; make room for IRET info. Need 6 bytes, have
+				; 4 already from existing far return addr.
+	push	bp
+	pushf
+	mov	bp,sp
+	push	ax
+				; build IRET info on stack
+	mov	ax,6[bp]
+	mov	4[bp],ax		; ret addr offset
+	mov	ax,8[bp]
+	mov	6[bp],ax		; ret seg
+	mov	ax,[bp]
+	mov	8[bp],ax		; flags
+
+	pop	ax		; restore these to INT_PROC's vals
+	popf
+	pop	bp
+				; from here on, any return must be IRET
+	push	ds
+	push	es
+	push	bx		; dispatch code will crunch these regs
+	push	si
+	jmpf	_dispx		; continue the dispatch work in C
+;
+;
+; this routine is entered by a call from dsptch, 
+;       which is entered from an interrupt
+; 	handler whose regs have all been restored after processing.
+;
+; therefore, the stack has the following items (after the link instruction):
+;
+;			+18	flags of interrupted code (short)
+;	saved sp->	+14	return address of interrupted code (long)
+;			+12     ds of interrupted code
+;			+8	es:bx of interrupted code
+;			+6	si
+; 	 		+4	bp of interrupted code (push bp/sub sp,4)
+;			+2	/* dispatcher local storage */
+;	dbp->		+0	/* dispatcher local storage */
+;
+;			+4	uda address to store regs
+;			+2	return address in dispatcher
+; 	bp->		+0	dispatcher bp (dbp)
+;
+; the dispatcher will run on the current super stack,
+; 	at context switch, it will call switchto which will end with an rte
+;
+;
+; but for metaware, the stack has different arrangement:
+;
+;			+14	flags of interrupted code (short)
+;	saved sp->	+10	return address of interrupted code (long)
+;			+8      ds of interrupted code
+;			+4	es:bx of interrupted code
+;			+2	si
+; 	dbp-> 		+0	bp of interrupted code (push bp/sub sp,4)
+;
+;			+6	/* dispatcher local storage */
+;			+4	uda address to store regs
+;			+2	return address in dispatcher
+; 	bp->		+0	dispatcher bp (dbp)
+;
+;910315 WHF additions
+; dsptch() is called from many places within the AES to allow other processes
+;	to be dispatched.  The sequence of calls for a complete dispatch:
+;	dsptch() ->  dispx() -> savestat() -> more dispx() -> switchto()
+; savestat() must know what the stack looks like from the call of dsptch()
+;	to the current state, in order to save the context so that it can be
+;	restored by a subsequent dispatch in the switchto() routine.
+; TurboC optimizes the stack frame differently than Lattice or Metaware.
+;	NOTE: TurboC 2.0 optimized dispx() routine only does PUSH SI, it doesn't
+;	do the normal procedure prolog PUSH BP/MOV BP,SP.
+; Therefore after the link instruction the stack should look like:
+;			
+;			+18	INT_PROC IRET info (IP,CS,Flags)
+;			+16	INT_PROC ds
+;			+14	INT_PROC es
+; 	 		+12	INT_PROC bx
+;			+10	INT_PROC si 
+;			+8	dispx() SI save
+;			+6	uda address to store regs
+;			+4	far return address in dispx()
+; 	bp->		+0	INT_PROC bp
+;
+;910318 WHF	Turn off TC optimization; use MW stack frame
+; Lattice C stack frame
+	IF Lattice
+DSP_RGS	equ	8
+SF_IRETI	equ	14
+SF_DS		equ	12
+SF_ES		equ	10
+SF_BP		equ	4
+SF_BX		equ	8
+SF_SI		equ	6
+	ENDIF
+	IF Metaware
+; Metaware C stack frame
+DSP_RGS	equ	8
+SF_IRETI	equ	10
+SF_DS		equ	8
+SF_ES		equ	6
+SF_BP		equ	0
+SF_BX		equ	4
+SF_SI		equ	2
+	ENDIF
+	IF TurboC
+; Optimized Turbo C stack frame
+DSP_RGS	equ	16
+SF_IRETI	equ	18
+SF_DS		equ	16
+SF_ES		equ	14
+SF_BP		equ	0
+SF_BX		equ	12
+SF_SI		equ	10
+	ENDIF
+
+_savestat:
+	cli				; disable ints (blech)
+	test	_indisp,0ffh		; no TAS anymore
+	jz	okgo			; no one's inside, go for it
+	mov	sp,bp			; 
+	pop	bp
+	add	sp,DSP_RGS		; (before the "link" instruction)
+	iret
+;
+;
+okgo:
+	inc	_indisp			; TAS (sortof): we're inside
+	sti
+	push	bp			;  > the "link" instruction
+	mov	bp,sp			; /
+				; here's where the above stack map applies
+	push	ds
+	mov	bx,6[bp]		; uda address
+	mov	UDA_SS[bx],ss		; save all the registers
+	mov	UDA_DI[bx],di
+	mov	UDA_AX[bx],ax
+	mov	UDA_CX[bx],cx
+	mov	UDA_DX[bx],dx
+
+    IF TurboC
+	mov	si,bp			; Tc
+    ELSE
+	mov	si,[bp]			; Ltc/Mw
+    ENDIF
+
+	mov	di,ss
+	mov	es,di			; es:si now stack map relative
+	lea	di,SF_IRETI[si]		; addr of IRET Info
+	mov	UDA_SP[bx],di		; saved sp
+
+	mov	ax,es:SF_DS[si]		; where DS reg was stored
+	mov	UDA_DS[bx],ax	; ds
+
+	mov	ax,es:SF_ES[si]		; where ES reg was stored
+	mov	UDA_ES[bx],ax	; es
+
+	mov	ax,es:SF_BP[si]		; where BP reg was stored
+	mov	UDA_BP[bx],ax	; bp
+
+	mov	ax,es:SF_BX[si]		; where BX reg was stored
+	mov	UDA_BX[bx],ax	; bx
+
+	mov	ax,es:SF_SI[si]		; where SI reg was stored
+	mov	UDA_SI[bx],ax	; si
+;
+	lea	si,[bp]			; remember ss:bp
+;
+; change to a big dispatcher stack (for forks, etc.)
+	cli
+	mov	ax,seg dspstk
+	mov	ss,ax
+	mov	sp,offset dspstk - 4 	; 4 bytes for local storage and
+	mov	bp,offset dspstk 	;   uda address
+	sti
+					; dispx() SI was trashed, 
+					;	probably don't care
+	push	es: word ptr 4[si]	; return address		
+	push	es: word ptr 2[si]	; return address		
+	retf
+;
+;
+_switchto:
+	add	sp,4		; trash the ret. add
+	cli
+	dec	_indisp		; we're leaving dispatcher
+	pop	si		; get uda address to restore context
+	mov	ax,UDA_AX[si]
+	mov	cx,UDA_CX[si]
+	mov	dx,UDA_DX[si]
+	mov	bx,UDA_BX[si]
+	mov	bp,UDA_BP[si]
+	mov	di,UDA_DI[si]
+	mov	es,UDA_ES[si]
+	mov	sp,UDA_SP[si]
+	mov	ss,UDA_SS[si]
+	sti
+	push	word ptr UDA_DS[si]		; ds
+	mov	si,UDA_SI[si]
+	pop	ds
+	iret			; no, really ???
+;
+	dseg
+	public	dspstk
+	rw	192
+dspstk	dw	0
+;
+	end
+

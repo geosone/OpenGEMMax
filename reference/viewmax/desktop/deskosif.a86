@@ -1,0 +1,733 @@
+;*****************************************************************************
+;*   Copyright 1999, Caldera Thin Client Systems, Inc.                       *
+;*   This software is licensed under the GNU Public License.                 *
+;*   See LICENSE.TXT for further information.                                *
+;*                                                                           *
+;*   Historical Copyright                                                    *
+;*                                                                           *
+;*   Copyright (c) 1985,1991  Digital Research Inc.  All rights reserved.    *
+;*   The Software Code contained in this listing is proprietary to Digital   *
+;*   Research Inc., Monterey, California, and is covered by U.S. and other   *
+;*   copyright protection.  Unauthorized copying, adaption, distribution,    *
+;*   use or display is prohibited and may be subject to civil and criminal   *
+;*   penalties.  Disclosure to others is prohibited.  For the terms and      *
+;*   conditions of software code use, refer to the appropriate Digital       *
+;*   Research License Agreement.					     *
+;*****************************************************************************
+;*		      U.S. GOVERNMENT RESTRICTED RIGHTS			     *
+;*                    ---------------------------------                      *
+;*  This software product is provided with RESTRICTED RIGHTS.  Use, 	     *
+;*  duplication or disclosure by the Government is subject to restrictions   *
+;*  as set forth in FAR 52.227-19 (c) (2) (June, 1987) when applicable or    *
+;*  the applicable provisions of the DOD FAR supplement 252.227-7013 	     *
+;*  subdivision (b)(3)(ii) (May 1981) or subdivision (c)(1)(ii) (May 1987).  *
+;*  Contractor/manufacturer is Digital Research Inc. / 70 Garden Court /     *
+;*  BOX DRI / Monterey, CA 93940.					     *
+;*****************************************************************************
+; $Header: m:/davinci/users//groups/panther/dsk/rcs/deskosif.a86 4.2 92/03/23 12:56:33 sbc Exp $
+; $Log:	deskosif.a86 $
+; Revision 4.2  92/03/23  12:56:33  sbc
+; remove code to support dos in a window.
+; 
+; Revision 4.1  91/09/17  13:55:55  system
+; Initial work for DOS window, screen saver, etc.
+; 
+; Revision 3.1  91/08/19  16:29:08  system
+; ViewMAX 2 sources
+; 
+;*****************************************************************************
+
+
+VIDENTRY	equ	010h
+
+
+_TEXT	cseg	'CODE'
+
+
+	PUBLIC	___DOS, _dos_exec
+	PUBLIC	___TM, ___LIM, _do_create_task
+	PUBLIC  _takevid, _givevid
+;	PUBLIC	_take_dosw_vid, _give_dosw_vid
+	PUBLIC	_far_draw
+
+	EXTRN	_dr_code:far	; (hca)
+	EXTRN	_vid_dial:far	; (hca)	; INT10 redirect dialogue
+;	EXTRN	_vid_dos_win:far	; (rsf)
+
+;*****************************************************************************
+_DATA	dseg	'DATA'
+	PUBLIC	_drawaddr
+	EXTRN	_DOS_AX:WORD, _DOS_BX:WORD, _DOS_CX:WORD, _DOS_DX:WORD
+	EXTRN	_DOS_DS:WORD, _DOS_ES:WORD, _DOS_SI:WORD, _DOS_DI:WORD
+	EXTRN	_DOS_ERR:WORD
+
+;*****************************************************************************
+_TEXT	cseg	'CODE'
+
+
+vidsav	dw	0	
+	dw	0	
+dosw_vidsav	dw	0	
+	dw	0	
+savax	dw	0
+savds	dw	0
+;;(hca: unused) savss	dw	0
+;;(hca: unused) savsp	dw	0
+
+;; Data for dos_exec
+save_ss		dw	0
+save_sp		dw	0
+
+; parameter_blk
+env_seg		dw	0
+cmd_offs	dw	0
+cmd_seg		dw	0
+fcb1_offs	dw	0
+fcb1_seg	dw	0
+fcb2_offs	dw	0
+fcb2_seg	dw	0
+
+;****************************************************************
+;  dos_exec()
+;
+;  Invokes the MS-DOS EXEC function to execute a program.
+;
+;	history
+;	 14-Mar-90 jfl  Taken from Appslib at EDC
+;
+; WORD dos_exec(BYTE *progpath, BYTE *parm_str, BYTE *fcb_area);
+;
+; Entry parameters...
+; BYTE *progpath	program name;
+; BYTE *parm_str	parameter line;
+; BYTE *fcb_area	area for exec to use for fcbs
+;
+; Exit parameters...
+; WORD		Return code
+;		 +ve return code: code returned from exec'd program (in al -
+;				  ah zeroed)
+;		 -ve return code: negated error code if exec function failed
+;		  
+;
+; eg: 	BYTE prog_path="C:\FORMAT.COM";
+;	BYTE param_string="\05A: /4\r";
+;	BYTE fcb_area[37];
+;	WORD ret;
+;
+;	ret = dos_exec(prog_path, param_string, fcb_area);
+;****************************************************************
+_dos_exec:
+	push	bp
+	mov	bp, sp
+	
+	push	es
+	push	ds
+	push	si
+	push	di
+	
+	push	ds
+	pop	es
+	mov	bx, cs:offset env_seg		; ES:BX -> parameter blk
+	mov	es:word ptr env_seg, 0		; use parents' environment
+	mov	ax, 8[bp]			; parameter string
+	mov	es:cmd_offs, ax
+	mov	dx, ds
+	mov	es:cmd_seg, dx
+	mov	ax, 10[bp]			; fcb offs
+	mov	es:fcb1_offs, ax
+	mov	es:fcb2_offs, ax
+	mov	es:fcb1_seg, dx
+	mov	es:fcb2_seg, dx
+	
+	mov	dx, 6[bp]			; DS:DX -> progname
+	
+	mov	cs:save_ss, ss
+	mov	cs:save_sp, sp
+	
+	mov	ah, 4bh
+	mov	al, 0
+	int	21h
+	
+	cli					; disable ints for certain
+	mov	ss, cs:save_ss			; machines
+	mov	sp, cs:save_sp
+	sti
+	
+	jnc	exec_ok				; carry code set if error
+						; performing exec
+	
+	neg	ax				; return negative int21 error
+	jmps	exec_exit
+	
+exec_ok:
+	sub	ah, ah				; clear out top byte, which
+						; may be -ve, and return +ve
+						; program exit code, in a word
+exec_exit:
+	pop	di
+	pop	si
+	pop	ds
+	pop	es
+	pop	bp
+	retf
+
+;****************************************************************
+;  VOID __DOS(VOID);
+;	for all dos calls except exec
+;
+;****************************************************************
+___DOS:
+	push	bp
+	mov	bp,sp
+	push	es
+	push	si
+	push	di
+	push	bx
+	push	cx
+	push	dx
+	mov	ax,_DOS_DI
+	mov	di,ax
+	mov	ax,_DOS_SI
+	mov	si,ax
+	mov	ax,_DOS_ES
+	mov	es,ax
+	mov	ax,_DOS_AX
+	mov	bx,_DOS_BX
+	mov	cx,_DOS_CX
+	mov	dx,_DOS_DX
+	mov	savax,ax
+	push	ds
+	mov	ax,_DOS_DS
+	mov	ds,ax
+	mov	ax,savax
+	int	21h
+	mov	savax,ax
+	mov	ax,ds
+	mov	savds,ax
+	pop	ds
+	mov	ax,savax
+	jc	d_error
+	mov	_DOS_ERR,0
+	jmps	d_exit
+d_error:
+	mov	_DOS_ERR,1
+d_exit:
+	mov	_DOS_AX,ax
+	mov	_DOS_BX,bx
+	mov	_DOS_CX,cx
+	mov	_DOS_DX,dx
+	mov	ax,savds
+	mov	_DOS_DS,ax
+	mov	ax,es
+	mov	_DOS_ES,ax
+	mov	ax,si
+	mov	_DOS_SI,ax
+	mov	ax,di
+	mov	_DOS_DI,ax
+	pop	dx
+	pop	cx
+	pop	bx
+	pop	di
+	pop	si
+	pop	es
+	pop	bp
+	retf
+
+;****************************************************************
+;  VOID __TM(VOID);
+;	TaskMAX API entry.
+;
+;****************************************************************
+___TM:
+	push	bp
+	mov	bp,sp
+	push	es
+	push	si
+	push	di
+	push	bx
+	push	cx
+	push	dx
+	mov	ax,_DOS_DI
+	mov	di,ax
+	mov	ax,_DOS_SI
+	mov	si,ax
+	mov	ax,_DOS_ES
+	mov	es,ax
+	mov	ax,_DOS_AX
+	mov	bx,_DOS_BX
+	mov	cx,_DOS_CX
+	mov	dx,_DOS_DX
+	mov	savax,ax
+	push	ds
+	mov	ax,_DOS_DS
+	mov	ds,ax
+	mov	ax,savax
+	int	2Fh
+	mov	savax,ax
+	mov	ax,ds
+	mov	savds,ax
+	pop	ds
+	mov	ax,savax
+	mov	_DOS_AX,ax
+	mov	_DOS_BX,bx
+	mov	_DOS_CX,cx
+	mov	_DOS_DX,dx
+	mov	ax,savds
+	mov	_DOS_DS,ax
+	mov	ax,es
+	mov	_DOS_ES,ax
+	mov	ax,si
+	mov	_DOS_SI,ax
+	mov	ax,di
+	mov	_DOS_DI,ax
+	pop	dx
+	pop	cx
+	pop	bx
+	pop	di
+	pop	si
+	pop	es
+	pop	bp
+	retf
+
+;****************************************************************
+;  VOID __LIM(VOID);
+;	EMS entry.
+;
+;****************************************************************
+___LIM:
+	push	bp
+	mov	bp,sp
+	push	es
+	push	si
+	push	di
+	push	bx
+	push	cx
+	push	dx
+	mov	ax,_DOS_DI
+	mov	di,ax
+	mov	ax,_DOS_SI
+	mov	si,ax
+	mov	ax,_DOS_ES
+	mov	es,ax
+	mov	ax,_DOS_AX
+	mov	bx,_DOS_BX
+	mov	cx,_DOS_CX
+	mov	dx,_DOS_DX
+	mov	savax,ax
+	push	ds
+	mov	ax,_DOS_DS
+	mov	ds,ax
+	mov	ax,savax
+	int	67h
+	mov	savax,ax
+	mov	ax,ds
+	mov	savds,ax
+	pop	ds
+	mov	ax,savax
+	mov	_DOS_AX,ax
+	mov	_DOS_BX,bx
+	mov	_DOS_CX,cx
+	mov	_DOS_DX,dx
+	mov	ax,savds
+	mov	_DOS_DS,ax
+	mov	ax,es
+	mov	_DOS_ES,ax
+	mov	ax,si
+	mov	_DOS_SI,ax
+	mov	ax,di
+	mov	_DOS_DI,ax
+	pop	dx
+	pop	cx
+	pop	bx
+	pop	di
+	pop	si
+	pop	es
+	pop	bp
+	retf
+
+;****************************************************************
+;  do_create_task()
+;
+;  Invokes TaskMAX to execute a program.
+;
+; WORD do_create_task(BYTE *progpath, BYTE *parm_str, BYTE *fcb_area);
+;
+; Entry parameters...
+; BYTE *progpath	program name;
+; BYTE *parm_str	parameter line;
+; BYTE *fcb_area	area to use for fcbs
+;
+; Exit parameters...
+; WORD		Return code
+;		 task index of new task (0xFFFF if dead).
+;
+; eg: 	BYTE prog_path="C:\FORMAT.COM";
+;	BYTE param_string="\05A: /4\r";
+;	BYTE fcb_area[37];
+;	WORD ret;
+;
+;	ret = do_create_task(prog_path, param_string, fcb_area);
+;****************************************************************
+_do_create_task:
+	push	bp
+	mov	bp, sp
+	
+	push	es
+	push	ds
+	push	si
+	push	di
+	
+	push	ds
+	pop	es
+	mov	bx, cs:offset env_seg		; ES:BX -> parameter blk
+	mov	es:word ptr env_seg, 0		; use parents' environment
+	mov	ax, 8[bp]			; parameter string
+	mov	es:cmd_offs, ax
+	mov	dx, ds
+	mov	es:cmd_seg, dx
+	mov	ax, 10[bp]			; fcb offs
+	mov	es:fcb1_offs, ax
+	mov	es:fcb2_offs, ax
+	mov	es:fcb1_seg, dx
+	mov	es:fcb2_seg, dx
+	
+	mov	dx, 6[bp]			; DS:DX -> progname
+	
+	mov	cs:save_ss, ss
+	mov	cs:save_sp, sp
+	mov	cx, 0				; CX -> tick count none
+
+	mov	ax, 2707h
+	int	2Fh
+	
+	cli					; disable ints for certain
+	mov	ss, cs:save_ss			; machines
+	mov	sp, cs:save_sp
+	sti
+	mov	ax, dx				; return task index
+	
+	pop	di
+	pop	si
+	pop	ds
+	pop	es
+	pop	bp
+	retf
+
+;****************************************************************
+;*  inttake()
+;*  INTERNAL subroutine!!
+;****************************************************************
+inttake:
+	push	es
+	mov	ah,035h		; set fn # (int# passed in al)
+	int 	021h		; get current vector
+	mov	cs:word ptr 2[bp],es	; saving current values
+	mov	cs:word ptr 0[bp],bx
+	pop	es
+;;intset:		(hca: unused)
+	push	ds
+	mov	bx,cs		; new vector seg is current cseg
+	mov	ds,bx	
+	mov	ah,025h		; new vector offset already in dx
+	int	021h
+	pop	ds
+	ret
+
+;****************************************************************
+;*  intgive()
+;*  INTERNAL subroutine!!
+;****************************************************************
+intgive:
+	push	ds
+	mov	dx,cs:word ptr 0[bp]	; set up old offset
+	mov	ds,cs:word ptr 2[bp]	; and segbase
+	mov	ah,025h			; int # already in al
+	int	021h
+	pop	ds
+	ret
+
+;****************************************************************
+;*  vidcod()
+;*  Video interrupt handler used for INT 10h
+;****************************************************************
+vidcod:
+	sti
+	cmp	ah,14		; Trap write TTY calls
+	je	vidtrap
+	cmp	ah,09		; Trap also write char
+	je	vidtrap
+	cmp	ah,06		; Fake linefeed for scroll
+	je	vidtrap
+	cmp	ah,02		; Fake linefeed for cursor reposition
+	jne	ignorecod
+vidtrap:
+	push	cx
+	push	es
+	push	ds
+; Switch to our own stack
+	mov	_vidss,ss
+	mov	_vidsp,sp
+	mov	cx,seg _vidstk
+	cli
+	mov	ss,cx
+	mov	sp,offset _vidstk
+	sti
+	mov	ds,cx
+	mov	es,cx
+
+	push	bp
+	push	ax
+	push	bx
+	push	dx
+	push	si
+	push	di
+
+	cmp	ah,06		; Fake a linefeed for a scroll
+	je	fake_lf
+	cmp	ah,02		; Set cursor?
+	jne	do_dialogue
+	cmp	dh,last_row	; Has row moved on?
+	je	no_dialogue
+	mov	last_row,dh
+fake_lf:
+	mov	ax,0E0Ah	; If so fake a linefeed
+			
+do_dialogue:
+	push	ax
+	callf	_vid_dial	; Call the dialogue to redirect INT10's
+	pop	ax		; to a dialogue box.
+no_dialogue:			
+	pop	di
+	pop	si
+	pop	dx
+	pop	bx
+	pop	ax
+	pop	bp
+; Switch back to user stack
+	mov	cx,_vidss
+	cli
+	mov	ss,cx
+	mov	sp,_vidsp
+	sti
+	pop	ds
+	pop	es
+	pop	cx
+ignorecod:
+	cmp	ah,02
+	je	passcod	
+	cmp	ax,0E0Dh
+	je	passcod
+	iret
+passcod:
+	jmpf	dword ptr vidsav
+
+
+;****************************************************************
+;*  vidcod_dosw()
+;*  Video interrupt handler used for INT 10h in DOS Window
+;****************************************************************
+;vidcod_dosw:
+;	sti
+;	cmp	ah,14		; Trap write TTY calls
+;	je	d_vidtrap
+;	cmp	ah,09		; Trap also write char
+;	je	d_vidtrap
+;	cmp	ah,06		; Fake linefeed for scroll
+;	je	d_vidtrap
+;	cmp	ah,02		; Fake linefeed for cursor reposition
+;	jne	d_passcod
+;d_vidtrap:
+;	push	cx
+;	push	es
+;	push	ds
+;; Switch to our own stack
+;	mov	_vidss,ss
+;	mov	_vidsp,sp
+;	mov	cx,seg _vidstk
+;	cli
+;	mov	ss,cx
+;	mov	sp,offset _vidstk
+;	sti
+;	mov	ds,cx
+;	mov	es,cx
+;
+;	push	bp
+;	push	ax
+;	push	bx
+;	push	dx
+;	push	si
+;	push	di
+;
+;	cmp	ah,06		; Fake a linefeed for a scroll
+;	je	d_fake_lf
+;	cmp	ah,02		; Set cursor?
+;	jne	do_window
+;	cmp	dh,last_row	; Has row moved on?
+;	je	no_window
+;	mov	last_row,dh
+;d_fake_lf:
+;	mov	ax,0E0Ah	; If so fake a linefeed
+;			
+;do_window:
+;	push	ax
+;	callf	_vid_dos_win	; Call the window to redirect INT10's
+;	pop	ax		; to a window.
+;no_window:			
+;	pop	di
+;	pop	si
+;	pop	dx
+;	pop	bx
+;	pop	ax
+;	pop	bp
+;; Switch back to user stack
+;	mov	cx,_vidss
+;	cli
+;	mov	ss,cx
+;	mov	sp,_vidsp
+;	sti
+;	pop	ds
+;	pop	es
+;	pop	cx
+;d_ignorecod:
+;;	cmp	ah,02
+;;	je	d_passcod	
+;;	cmp	ax,0E0Dh
+;;	je	d_passcod
+;	iret
+;d_passcod:
+;	jmpf	dword ptr dosw_vidsav
+
+
+;****************************************************************
+;*  VOID takevid(VOID)
+;*  Called from do_format() in desksupp.c to save the current
+;*  video interrupt vector and replace it with our interrupt
+;*  handler: vidcod(), defined above.
+;****************************************************************
+_takevid:
+;;	cli
+	push	bp
+	mov	al,VIDENTRY
+	mov	bp,offset vidsav
+	mov	dx,cs:offset vidcod
+	call	inttake
+	pop	bp
+;;	sti
+	retf
+
+;****************************************************************
+;*  VOID givevid(VOID)
+;*  Called from do_format() in desksupp.c to restore the original
+;*  video interrupt vector.
+;****************************************************************
+_givevid:
+	push	bp
+	mov	al,VIDENTRY
+	mov	bp,offset vidsav
+	call	intgive
+	pop	bp
+	retf
+
+;;****************************************************************
+;;*  VOID take_dosw_vid(VOID)
+;;*  Called from do_dos_window() in deskdosw.c to save the current
+;;*  video interrupt vector and replace it with our interrupt
+;;*  handler: vidcod_dosw(), defined above.
+;;****************************************************************
+;_take_dosw_vid:
+;;;	cli
+;	push	bp
+;	mov	al,VIDENTRY
+;	mov	bp,offset dosw_vidsav
+;	mov	dx,cs:offset vidcod_dosw
+;	call	inttake
+;	pop	bp
+;;;	sti
+;	retf
+;
+;;****************************************************************
+;;*  VOID give_dosw_vid(VOID)
+;;*  Called from do_format() in desksupp.c to restore the original
+;;*  video interrupt vector.
+;;****************************************************************
+;_give_dosw_vid:
+;	push	bp
+;	mov	al,VIDENTRY
+;	mov	bp,offset dosw_vidsav
+;	call	intgive
+;	pop	bp
+;	retf
+
+;****************************************************************
+;	far_draw()
+;		ax = hi part of long pointer to PARMBLK
+;		bx = lo part of long pointer to PARMBLK
+;	
+;	need to save the regs, get on a local stack, and call
+;	the dr_code() routine with the parameters pointed at
+;	in PARMBLK
+;****************************************************************
+_far_draw:
+	push	bp
+	mov	bp,sp
+	push	ds
+	push	es
+	push	si
+	push	di
+	mov	cx,ax		; remember hi ptr to parm blk
+	mov	ax,ss
+	mov	_drawss,ax
+	mov	ax,sp
+	mov	_drawsp,ax
+	cli
+	mov	ax,seg _drawstk
+	mov	ss,ax
+	mov	ds,ax
+	mov	es,ax
+	mov	sp,offset _drawstk
+	sti
+	push	cx		; push hi ptr to parmblk
+	push	bx		; push lo ptr to parmblk
+	callf	_dr_code		; state = dr_code((LONG)pparmblk)
+	add	sp,4
+	mov	bx,ax		; remember state
+	cli
+	mov	ax,_drawss
+	mov	ss,ax
+	mov	ax,_drawsp
+	mov	sp,ax
+	sti
+	pop	di
+	pop	si
+	pop	es
+	pop	ds
+	mov	ax,bx		; restore state
+	pop	bp
+	retf
+
+;*****************************************************************************
+_DATA	dseg	'DATA'
+
+_drawaddr	dw	offset _far_draw
+_drawseg	dw	seg _far_draw
+		rw	256
+_drawstk	dw	0
+		rw	256
+_vidstk		dw	0
+last_row	db	0
+
+;*****************************************************************************
+_TEXT	cseg	'CODE'
+
+_drawsp	dw	0
+_drawss	dw	0
+_vidsp	dw	0
+_vidss	dw	0
+
+
+	end
+
+
+;
+;	EOF:	deskosif.a86
+;

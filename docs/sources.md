@@ -39,3 +39,19 @@ GEMAPPS layout are the model for the start files.
 - `apps-bin`: GEMAPPS of SegHaxx/FreeGEM (https://github.com/SegHaxx/FreeGEM, c988fc8), the OpenGEM 7
   turnkey tree: binaries only, GPL.  The rest of that repository (Pacific C, DJGPP SDKs) is not taken.
 - `reference/xm-3.0beta4`: niutech/FreeGEM-XM, the base of this repository.
+
+## From the gemworld page (http://www.retroarchive.org/cpm/archive/unofficial/gemworld.html)
+
+Downloaded 2026-12-26 (zips in untrusted download directories, source files only, no binaries):
+
+| in this tree | archive | what | licence |
+|---|---|---|---|
+| `reference/gem3-caldera` | gemfull.zip | GEM/3 v3.13 full source: AES, DESKTOP, GDOS, screen and printer drivers, SBKSETUP (`MRS/GEM3X/...`), with `license.txt` | Caldera 1999, GPL-2 |
+| `reference/viewmax/{aes,desktop,gdos}` | viewaes, viewdesk, vm_gdos | ViewMAX (late GEM incarnation, Caldera/DRI) source, AES in C, GDOS in assembler; BETA code | Caldera 1999, GPL |
+| `src/apps/workbench` | bench.zip | GEM Programmers' Workbench (C library for GEM apps, needs the Programmers' Toolkit) | GPL-2, Cyberspace Services 1999 |
+
+Looked at, **not** taken (licence unclear or no source): the Atari ST GEM developer kit (alcyon/alcyon2/distkit,
+DRI, Alcyon C and sample apps), GEM notes by Ken Mauro, the Cirrus Logic drivers (gem_scr, binary drivers), ViewMax
+icons, the German GEM system/driver/app archives (binaries and resources only - useful for the language packs, to be
+looked at), all application archives (Artline, GEM Draw, Paint, Publisher ... are commercial programs).  Still only
+linked in `gem-sources.md`.

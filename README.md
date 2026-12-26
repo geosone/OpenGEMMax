@@ -24,10 +24,10 @@ paste between DOS programs.
 | `src/aes`, `src/desktop`, `src/gdos` | the XM sources (AES, Desktop, GDOS with the task switcher); shared between machines (`#if I8086` / `#if MC68K` as in the original DRI code) |
 | `src/vdi` | GEM 3 VDI source (from OpenGEM 7) |
 | `src/drivers/{video,sound,printer}` | display, sound (Pascal, built with FPC) and printer drivers |
-| `src/cpi`, `src/apps/{output,rcs3d,iconedit,sysfont}` | CPI, FreeGEM Output, RCS 3D, icon and font editors |
+| `src/cpi`, `src/apps/{output,rcs3d,iconedit,sysfont,workbench}` | CPI, FreeGEM Output, RCS 3D, icon and font editors |
 | `src/atari` | Atari ST 68k GEM (AES, VDI, DESKTOP) from EmuTOS, GPL-2+; for the Atari port, not built yet |
 | `src/platform/<machine>` | machine dependent modules of each port (DOS: assembler/DOS glue, moving here step by step) |
-| `reference/` | the XM 3.0beta4 release as it was (`xm-3.0beta4`: binaries, objects, DRI documents), OpenGEM's Desktop 3.2.3 and AES port |
+| `reference/` | other GEM source trees for comparison and merging: `xm-3.0beta4` (the release as it was), `gem3-caldera` (GEM/3 3.13 AES, DESKTOP, GDOS incl. GDOS source, drivers), `viewmax` (ViewMAX AES/Desktop/GDOS), OpenGEM's Desktop 3.2.3 and AES port |
 | `apps-bin` | binary GEM apps of the FreeGEM/OpenGEM 7 distribution (games, tools; no source) |
 | `docs` | `sources.md` (where each part comes from, licences), `gem-sources.md` (links of the gemworld page) |
 | `cmake`, `CMakeLists.txt` | the build; `-DGEM_PLATFORM=dos` (default) or `atari-st`;  one file per machine in `cmake/platform/` |

@@ -1,0 +1,12 @@
+; simple module to tell TLINK how to link AES
+; 91-3-13 whf
+; $header$
+;	.MODEL	small
+;	DOSSEG
+;	.CODE
+CODE	SEGMENT	WORD PUBLIC 'CODE'
+CODE	ENDS
+_TEXT	SEGMENT	WORD PUBLIC 'CODE'
+_TEXT	ENDS
+CGROUP	GROUP	CODE,_TEXT
+	END

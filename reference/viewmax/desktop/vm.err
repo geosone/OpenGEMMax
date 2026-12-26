@@ -1,0 +1,28 @@
+( del .\obj\deskwin.otc ; D:\VIEWMAX\TOOLS\BCC.EXE -mm -ID:\VIEWMAX\TOOLS\INCLUDE -v -o.\obj\deskwin.otc deskwin.c )
+
+Borland C++  Version 3.00 Copyright (c) 1991 Borland International
+deskwin.c:
+
+        Available memory 2359440
+D:\VIEWMAX\TOOLS\TLINK.EXE /m/s /v D:\VIEWMAX\TOOLS\LIB\c0m .\obj\deskosif.ora .\obj\deskstar.ora .\obj\gsx2.ora .\obj\longasm.ora .\obj\optimopt.ora .\obj\button.otc .\obj\danutil.otc .\obj\deskact.otc .\obj\deskapp.otc .\obj\deskbkgd.otc .\obj\deskcet.otc .\obj\deskclrs.otc .\obj\deskdir.otc .\obj\deskfpd.otc .\obj\deskfun.otc .\obj\deskglob.otc .\obj\deskgraf.otc .\obj\deskgsx.otc .\obj\deskinf.otc .\obj\deskinit.otc .\obj\deskins.otc .\obj\deskmain.otc .\obj\deskobj.otc .\obj\deskpass.otc .\obj\deskpgrp.otc .\obj\deskpro.otc .\obj\deskrsrc.otc .\obj\deskscsv.otc .\obj\desksupp.otc .\obj\desktmax.otc .\obj\desktree.otc .\obj\desktype.otc .\obj\deskwin.otc .\obj\ems.otc .\obj\exformdo.otc .\obj\exobj.otc .\obj\fndexobj.otc .\obj\fndexpnt.otc .\obj\gembind.otc .\obj\gemdos.otc .\obj\inifiles.otc .\obj\list.otc .\obj\listbox.otc .\obj\listexob.otc .\obj\memyman.otc .\obj\optimize.otc .\obj\parsestr.otc .\obj\radio.otc .\obj\slider.otc .\obj\slidtran.otc .\obj\trnsrsc.otc .\obj\util.otc .\obj\valuebox.otc .\obj\viewapps.otc .\obj\deskcicn.otm .\obj\fruntime.otm, vmdsk.exe, vmdsk.map, D:\VIEWMAX\TOOLS\LIB\cm.lib
+D:\VIEWMAX\TOOLS\TLINK.EXE @mk005969 
+Turbo Link  Version 5.0 Copyright (c) 1991 Borland International
+-----------------------------------------
+
+dir vmdsk
+
+ Volume in drive D is SBC
+ Directory of  D:\VIEWMAX\DSK
+
+VMDSK    MAP    70060  4-13-92 10:55a
+VMDSK    EXE   220460  4-13-92 10:55a
+        2 File(s)   8634368 bytes free
+
+-----------------------------------------
+
+xsum vmdsk.exe
+b337 .\VMDSK.EXE
+Total checksum: b337
+copy vmdsk.exe viewmax
+       1 File(s) copied
+

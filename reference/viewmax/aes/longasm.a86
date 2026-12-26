@@ -1,0 +1,33 @@
+;010502 RSF	Fix seg directives to be compatible w/other stuff.  Allows
+;		use of 2.0 Turbo linker.
+;910314 whf	Grabbed from ViewMAX DSK, modified for AES
+;
+;$Header: m:/davinci/users//groups/panther/aes/rcs/longasm.a86 4.2 92/02/27 15:24:15 rsf Exp $
+;
+;/*	LONGASM.A86	2/3/84 - 10/09/84	Lee Jay Lorenzen	*/
+;/*     for Lattice C ==>  AX=HI, BX=LO
+;
+;/*
+;*	-------------------------------------------------------------
+;*	GEM Desktop					  Version 2.1
+;*	Serial No.  XXXX-0000-654321		  All Rights Reserved
+;*	Copyright (C) 1985, 1986		Digital Research Inc.
+;*	-------------------------------------------------------------
+;*/
+;
+	cseg
+;
+	PUBLIC	_LLCS
+
+
+;		LONG
+;	LLCS()
+;
+;
+_LLCS:
+	xor ax,ax
+	mov dx,cs
+	cld
+	retf
+
+	end

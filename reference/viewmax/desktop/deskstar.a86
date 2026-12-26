@@ -1,0 +1,241 @@
+;*****************************************************************************
+;*   Copyright 1999, Caldera Thin Client Systems, Inc.                       *
+;*   This software is licensed under the GNU Public License.                 *
+;*   See LICENSE.TXT for further information.                                *
+;*
+;*   Historical Copyright:                                                   *
+;*                                                                           *
+;*   Copyright (c) 1985,1991  Digital Research Inc.  All rights reserved.    *
+;*   The Software Code contained in this listing is proprietary to Digital   *
+;*   Research Inc., Monterey, California, and is covered by U.S. and other   *
+;*   copyright protection.  Unauthorized copying, adaption, distribution,    *
+;*   use or display is prohibited and may be subject to civil and criminal   *
+;*   penalties.  Disclosure to others is prohibited.  For the terms and      *
+;*   conditions of software code use, refer to the appropriate Digital       *
+;*   Research License Agreement.					     *
+;*****************************************************************************
+;*		      U.S. GOVERNMENT RESTRICTED RIGHTS			     *
+;*                    ---------------------------------                      *
+;*  This software product is provided with RESTRICTED RIGHTS.  Use, 	     *
+;*  duplication or disclosure by the Government is subject to restrictions   *
+;*  as set forth in FAR 52.227-19 (c) (2) (June, 1987) when applicable or    *
+;*  the applicable provisions of the DOD FAR supplement 252.227-7013 	     *
+;*  subdivision (b)(3)(ii) (May 1981) or subdivision (c)(1)(ii) (May 1987).  *
+;*  Contractor/manufacturer is Digital Research Inc. / 70 Garden Court /     *
+;*  BOX DRI / Monterey, CA 93940.					     *
+;*****************************************************************************
+; $Header: m:/davinci/users//groups/panther/dsk/rcs/deskstar.a86 3.1 91/08/19 16:28:57 system Exp $
+; $Log:	deskstar.a86 $
+; Revision 3.1  91/08/19  16:28:57  system
+; ViewMAX 2 sources
+; 
+; Revision 3.2  91/06/04  13:36:37  sbc
+; housekeeping: misc ravings.
+; 
+; Revision 3.1  91/05/16  14:47:12  fontes
+; Separate branch for Beta bug fixes, separate from split-mode windows
+; 
+; Revision 2.1.1.2  91/03/25  14:47:40  anderson
+; Converted to medium model, prototyped, and generally cleaned up.
+; 
+;*****************************************************************************
+
+;*****************************************************************************
+;* File:	deskstar.a86
+;*
+;* Description:	
+;*
+;* Build Info:	ndmake -f vm2.mak
+;*
+;* Overview:	
+;*
+;*****************************************************************************
+
+
+;
+;GLOBAMNT	equ	7D1Ch		;size of global structure G
+;
+
+dgroup group _DATA
+cgroup group _TEXT
+
+
+_TEXT	cseg	'CODE'
+
+
+GEMENTRY 	equ	0efh
+
+	PUBLIC	_gem
+	PUBLIC	debug_ru
+
+;;	extrn	_gemain:near	(hca: unused)
+
+					;/*   this allows us to free	*/
+					;/*   memory so the memory alloc*/
+					;/*   in RSLIB.C will work	*/
+;
+;;	cli
+;;	mov	ax, seg tmpstk
+;;	mov	dx,es	; remember psp
+;;	mov	ds,ax
+;;	mov	ss,ax
+;;	mov	sp,offset stk
+;
+; zero out static uninitialized data
+;
+;;	mov	es,ax
+;;	mov	di,offset _G
+;;	mov	cx,_g_size	; GLOBAMNT
+;;	xor	ax,ax
+;;	cld
+;;	rep	stosb
+;;	sti
+;
+;	free up any memory we're not using
+;		es points at our psp
+;
+;;	mov	es,dx		; get the psp back
+;;	mov	ax,es			;es has our psp
+;;	mov	PARABEG,ax
+;;	mov	ax, offset _gl_icons
+;;	add	ax, _gl_size
+;;	add	ax,15
+;;	mov	cl,4
+;;	shr	ax,cl
+;;	mov	cx,ax			; cx = our data size in paragraphs
+;;	mov	bx,ds
+;;	add	bx,cx
+;;	mov	PARAEND,bx
+;
+;
+;;free_ex:			(hca: unused)
+;;	mov	ax,PARABEG
+;;	mov	es,ax
+;;	mov	bx,PARAEND
+;;	sub	bx,ax
+;;	mov	ah,4ah
+;;	int	21h
+;;	mov	dx,offset memerrmsg
+;;	jc	errormsg
+;
+;
+;
+; check for presence of GEMVDI before calling the application
+;
+;;	push	es
+;;	xor	ax,ax
+;;	mov	es,ax
+;;	mov	bx,es:.3bch
+;;	mov	ax,es:.3beh
+;;	mov	es,ax
+;;	mov	di,2
+;;	add	di,bx
+;;	mov	si,offset gemaesmsg
+;;	mov	cx,6
+;;	rep	cmpsb
+;;	pop	es
+;;	jz	runapplication
+;;	mov	dx,offset gemaesmsg
+;;errormsg:
+;;	mov	ah,9
+;;	int	21h
+;;	mov	dx,offset terminmsg
+;;	mov	ah,9
+;;	int	21h
+;;	jmp	terminate
+;;runapplication:
+;;	mov	ax,ds
+;
+;
+;;	mov	es,ax
+;;	call	_gemain
+;
+;
+;;terminate:
+;;	mov	ax,04c00h
+;;	int	21h
+;
+;
+
+;****************************************************************
+;*  VOID gem(LONG addr)						*
+;*  Called from gem_if() in gembind.c				*
+;****************************************************************
+_gem:
+	push	bp
+	mov	bp,sp
+	push	si
+	push	di
+	mov	cx,200
+	mov	dx,0
+	mov	bx,6[bp]
+	mov	ax,8[bp]
+	mov	es,ax
+	int	GEMENTRY
+	pop	di
+	pop	si
+	pop	bp
+	retf
+
+;****************************************************************
+;*  VOID debug_ru(VOID)						*
+;*  Debugging routine called from one place in do_filemenu(), 	*
+;*  desktop.c, as debug_run().  Called only when DEBUG, defined	*
+;*  in machine.h, is TRUE (i.e. not normally).		       	*
+;****************************************************************
+debug_ru:
+	push	bp
+	mov	bp,sp
+	int	3
+	nop			; (hca - ???)
+	pop	bp
+	retf
+
+
+;*****************************************************************************
+
+_DATA	dseg	'DATA'
+
+PARABEG	dw	0
+PARAEND	dw	0
+
+copyrt	db	'DRDOS ViewMAX                           Version 2.00'
+	db	'Serial No.  XXXX-0000-654321     All Rights Reserved'
+	db	'Copyright (C) 1985, 1986, 1990 Digital Research Inc.'
+	db	'June 1990 - by Heather Anderson, John Linney        $',0
+
+
+;gemaesmsg db	'GEMAES not present in memory.'
+;	db	'$'
+;
+;memerrmsg db	'Unable to free memory.'
+;	db	'$'
+;
+;terminmsg db	0dh,0ah
+;	db	'Execution terminated.'
+;	db	'$'
+
+
+end_ds	rb	(offset end_ds  - offset PARABEG) mod 2
+;	rb	512
+	rb	1024
+stk	dw	0
+tmpstk	dw	0
+
+
+;;	extrn	_g_size:word		(hca: unused)
+;;	extrn	_gl_size:word		(hca: unused)
+;;	extrn	_gl_icons:near	       	(hca: unused)
+;;	extrn	_G:near		       	(hca: unused)
+
+;	sseg
+;	rw	16
+;tmpstk	dw	0
+
+
+	end
+
+
+;
+;	EOF:	deskstar.a86
+;

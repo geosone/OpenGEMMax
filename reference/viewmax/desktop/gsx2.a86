@@ -1,0 +1,287 @@
+;*****************************************************************************
+;*   Copyright 1999, Caldera Thin Client Systems, Inc.                       *
+;*   This software is licensed under the GNU Public License.                 *
+;*   See LICENSE.TXT for further information.                                *
+;*                                                                           *
+;*   Historical Copyright                                                    *
+;*                                                                           *
+;*   Copyright (c) 1985,1991  Digital Research Inc.  All rights reserved.    *
+;*   The Software Code contained in this listing is proprietary to Digital   *
+;*   Research Inc., Monterey, California, and is covered by U.S. and other   *
+;*   copyright protection.  Unauthorized copying, adaption, distribution,    *
+;*   use or display is prohibited and may be subject to civil and criminal   *
+;*   penalties.  Disclosure to others is prohibited.  For the terms and      *
+;*   conditions of software code use, refer to the appropriate Digital       *
+;*   Research License Agreement.					     *
+;*****************************************************************************
+;*		      U.S. GOVERNMENT RESTRICTED RIGHTS			     *
+;*                    ---------------------------------                      *
+;*  This software product is provided with RESTRICTED RIGHTS.  Use, 	     *
+;*  duplication or disclosure by the Government is subject to restrictions   *
+;*  as set forth in FAR 52.227-19 (c) (2) (June, 1987) when applicable or    *
+;*  the applicable provisions of the DOD FAR supplement 252.227-7013 	     *
+;*  subdivision (b)(3)(ii) (May 1981) or subdivision (c)(1)(ii) (May 1987).  *
+;*  Contractor/manufacturer is Digital Research Inc. / 70 Garden Court /     *
+;*  BOX DRI / Monterey, CA 93940.					     *
+;*****************************************************************************
+; $Header: m:/davinci/users//groups/panther/dsk/rcs/gsx2.a86 3.1 91/08/19 16:29:01 system Exp $
+; $Log:	gsx2.a86 $
+; Revision 3.1  91/08/19  16:29:01  system
+; ViewMAX 2 sources
+; 
+; Revision 3.2  91/06/04  13:00:15  sbc
+; misc housekeeping and other ravings...
+; 
+; Revision 3.1  91/05/16  14:46:51  fontes
+; Separate branch for Beta bug fixes, separate from split-mode windows
+; 
+; Revision 2.1.1.3  91/04/08  12:21:02  fontes
+; File Find/Listboxes et. al.
+; 
+; Revision 2.1.1.2  91/03/25  14:47:49  anderson
+; Converted to medium model, prototyped, and generally cleaned up.
+; 
+; Date		Who	Comments
+; ----		---	--------
+; 910327	RSF	Re-instate umul_div
+;*****************************************************************************
+
+;*****************************************************************************
+;* File:	gsx2.a86
+;*
+;* Description:	
+;*
+;* Build Info:	ndmake -f vm2.mak
+;*
+;* Overview:	GSX2.A86	6/26/84 - 10/16/84	Don Heiskell
+;*
+;*****************************************************************************
+
+
+GSXENTRY equ	0efh
+
+public	_gsx2
+public	_umul_div
+public	_mul_div
+public	_i_ptsin
+public	_i_intin
+public	_i_intout
+public	_i_ptsout
+public	_i_ptr
+public	_i_ptr2
+;;public	_i_lptr1      	(hca: unused)
+;;public	_m_lptr2      	(hca: unused)
+
+_TEXT	cseg	'CODE'
+
+
+;****************************************************************
+;*  gsx2()							*
+;*  Called from gsx_ncode() and v_opnvwk() in deskgsx.c, and 	*
+;*  from gsx_attr() and gsx_tblt() in deskgraf.c.		*
+;****************************************************************
+_gsx2:
+	mov	cx,473h
+	mov	dx,offset	pblock		;point at the parm block
+	int	GSXENTRY
+	retf
+
+;***************************************************************************
+;
+; MUL_DIV (m1,m2,d1)
+;
+;	 ( ( ( m1 * 2 * m2 ) / d1 ) + 1 ) / 2	
+;	m1 = signed 16 bit integer
+;	m2 = unsigned 15 bit integer
+;	d1 = signed 16 bit integer
+;*
+;*  Called from deskins.c and deskwin.c
+;***************************************************************************
+_mul_div:
+	push	bp		;save the callers bp
+	mov	bp,sp
+	mov	ax,08[bp]
+	shl	ax,1		; m2 * 2
+	mov	bx,06[bp]
+	imul	bx		; m2 * 2 * m1
+	mov	bx,010[bp]
+	idiv	bx		; m2 * 2 * m1 / d1
+	and	ax,ax		; set flags
+	js	mul_div_neg
+	inc	ax
+	shr	ax,1		; m2 * 2 * m1 / d1 +1 / 2
+	pop	bp
+	retf
+
+mul_div_neg:
+	add	ax,-1
+	neg	ax
+	shr	ax,1
+	neg	ax		; m2 * 2 * m1 / d1 -1 / 2
+	pop	bp
+	retf
+
+;***************************************************************************
+;
+; UMUL_DIV (m1,m2,d1)		
+;
+;	 ( ( ( m1 * 2 * m2 ) / d1 ) + 1 ) / 2	
+;	m1 = usigned 16 bit integer
+;	m2 = unsigned 15 bit integer
+;	d1 = usigned 16 bit integer
+;
+;***************************************************************************
+_umul_div:
+	push	bp		;save the callers bp
+	mov	bp,sp
+	mov	ax,08[bp]
+	shl	ax,1		; m2 * 2
+	mov	bx,06[bp]
+	mul	bx		; m2 * 2 * m1
+	mov	bx,10[bp]
+	div	bx		; m2 * 2 * m1 / d1
+	inc	ax
+	shr	ax,1		; m2 * 2 * m1 / d1 +1 / 2
+	pop	bp
+	retf		
+
+;****************************************************************
+;*  i_ptsin()							*
+;*  Load ptsioff with the offset of a buffer to use as ptsin[]	*
+;****************************************************************
+_i_ptsin:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	ptsioff,ax
+	pop	bp
+	retf
+
+;****************************************************************
+;*  i_intin()							*
+;*  Load intioff with the offset of a buffer to use as intin[]	*
+;****************************************************************
+_i_intin:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	intioff,ax
+	pop	bp
+	retf
+
+;****************************************************************
+;*  i_ptsout()							*
+;*  Load ptsooff with the offset of a buffer to use as ptsout[]	*
+;****************************************************************
+_i_ptsout:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	ptsooff,ax
+	pop	bp
+	retf
+
+;****************************************************************
+;*  i_intout()							*
+;*  Load intooff with the offset of a buffer to use as intout[]	*
+;****************************************************************
+_i_intout:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	intooff,ax
+	pop	bp
+	retf
+
+;****************************************************************
+;*  i_ptr()							*
+;*  Load contrl[7] & [8] with the address of an MFDB (src/dst)	*
+;****************************************************************
+_i_ptr:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	_contrl+14,ax
+	mov	ax,ds			; (hca: change for LRG)
+	mov	_contrl+16,ax
+	pop	bp
+	retf
+
+;****************************************************************
+;*  i_ptr2()							*
+;*  Load contrl[9] & [10] with the address of an MFDB (src/dst)	*
+;****************************************************************
+_i_ptr2:
+	push	bp
+	mov	bp,sp
+	mov	ax,06[bp]
+	mov	_contrl+18,ax
+	mov	ax,ds			; (hca: change for LRG)
+	mov	_contrl+20,ax
+	pop	bp
+	retf
+
+;****************************************************************
+;*  i_lptr1()							*
+;*  (hca - unused routine)
+;****************************************************************
+;;_i_lptr1:
+;;	push	bp
+;;	mov	bp,sp
+;;	mov	ax,04[bp]
+;;	mov	_contrl+14,ax
+;;	mov	ax,06[bp]
+;;	and	ax,ax
+;;	jnz	i_lptr11
+;;	mov	ax,cs
+;;i_lptr11:
+;;	mov	_contrl+16,ax
+;;	pop	bp
+;;	ret
+
+;****************************************************************
+;*  m_lptr2()							*
+;*  (hca - unused routine)
+;****************************************************************
+;;_m_lptr2:
+;;	push	bp
+;;	mov	bp,sp
+;;	mov	bx,04[bp]
+;;	mov	ax,_contrl+18
+;;	mov	[bx],ax
+;;	inc	bx
+;;	inc	bx
+;;	mov	ax,_contrl+20
+;;	mov	[bx],ax
+;;	pop	bp
+;;	ret
+
+
+;*****************************************************************************
+
+_DATA	dseg	'DATA'
+
+	extrn	_contrl:word
+	extrn	_ptsin:word
+	extrn	_intin:word
+	extrn	_intout:word
+	extrn	_ptsout:word
+
+pblock	dw	offset	_contrl
+	dw	seg	_contrl
+intioff	dw	offset	_intin
+	dw	seg	_contrl			; (hca: change for LRG)
+ptsioff	dw	offset	_ptsin
+	dw	seg	_contrl			; (hca: change for LRG)
+intooff	dw	offset	_intout
+	dw	seg	_contrl			; (hca: change for LRG)
+ptsooff	dw	offset	_ptsout
+	dw	seg	_contrl			; (hca: change for LRG)
+
+
+	end
+	
+
+;
+;	EOF:	gsx2.a86
+;
