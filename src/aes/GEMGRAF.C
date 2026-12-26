@@ -837,7 +837,8 @@ gr_gicon(state, pmask, pdata, ptext, ch, chx, chy, pi, pt)
 	}
 						/* draw the label	*/
 	gsx_attr(TRUE, MD_TRANS, tfgcol);
-	gr_gtext(TE_CNTR, SMALL, ptext, pt, MD_TRANS);
+	if (ptext)				/* no label (EmuTOS fix 11/18/87 mdf) */
+	  gr_gtext(TE_CNTR, SMALL, ptext, pt, MD_TRANS);
 }
 
 

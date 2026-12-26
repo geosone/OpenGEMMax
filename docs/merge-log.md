@@ -29,3 +29,10 @@ core fixes, drivers.
   the file selector lists drives up to Z:;  `DESKTOP.INF` `#M` lines with drive letters above P: are accepted.
 - `FSEL_EXINPUT` (91) as `FSEL_INPUT` (caption ignored:  needs a resource object).
 - build:  header changes now regenerate the lower-case include directories (AES and Desktop).
+- `GEMFMLIB.C`: ESC in `form_do` selects the object with the `ESCCANCEL` flag (0x0200, ViewMAX resources); `GEMGRAF.C`: icons without label no longer crash (`gr_gicon`).
+
+## AES still open (see the analysis report;  ranked)
+menu keyboard navigation and ALT shortcuts, window keys (ALT-F4/F5, PgUp/PgDn; our `ctlmgr` does not receive keys, they
+need to be forwarded from `chkkbd`), `form_do` arrows/default highlight, desktop image and colour categories
+(`XGRF_*`), 3D look, colour icons `G_CLRICN`, `prop_*`/`GEM.CFG`, `xapp_getinfo`, `xshl_*`, `MENU_CLICK`, silent fields,
+DBCS (deferred).  Needs the real rig or QEMU key tests;  each is a separate step.

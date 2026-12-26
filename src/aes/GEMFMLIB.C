@@ -27,6 +27,9 @@
 #define FORWARD 0
 #define BACKWARD 1
 #define DEFLT 2
+#define ESCDIR 3					/* ESC:  object with ESCCANCEL */
+#define ESCCANCEL 0x0200			/* object flag (ViewMAX):  ESC selects it */
+#define ESCKEY 0x011B				/* escape			*/
 
 #define BACKSPACE 0x0E08			/* backspace		*/
 #define SPACE 0x3920				/* ASCII <space>	*/
@@ -128,6 +131,9 @@ find_obj(tree, start_obj, which)
 	  case DEFLT:
 		flag = DEFAULT;
 		break;
+	  case ESCDIR:
+		flag = ESCCANCEL;
+		break;
 	}
 
 	while ( obj >= 0 )
@@ -177,6 +183,10 @@ fm_keybd(tree, obj, pchar, pnew_obj)
 		obj = 0;
 		direction = DEFLT;
 		break;
+	  case ESCKEY:
+		obj = 0;
+		direction = ESCDIR;
+		break;
 	  case BACKTAB:
 	  case UP:
 		direction = BACKWARD;
@@ -191,7 +201,7 @@ fm_keybd(tree, obj, pchar, pnew_obj)
 	{
 	  *pchar = 0x0;
 	  *pnew_obj = find_obj(tree, obj, direction);
-	  if ( (direction == DEFLT) &&
+	  if ( ((direction == DEFLT) || (direction == ESCDIR)) &&
  	       (*pnew_obj != 0) )
 	  {
 	    ob_change(tree, *pnew_obj, 
