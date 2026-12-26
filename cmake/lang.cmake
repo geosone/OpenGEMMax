@@ -5,16 +5,17 @@ set(XM_BIN ${CMAKE_SOURCE_DIR}/reference/xm-3.0beta4/binaries)
 set(LANG_OUT "")
 foreach(l ${LANG_DIRS})
   if(IS_DIRECTORY ${CMAKE_SOURCE_DIR}/lang/${l})
-    foreach(spec "GEM|GEMBOOT" "DESKTOP|GEMDESK")
+    foreach(spec "GEM|GEMBOOT|GEM" "DESKTOP|GEMDESK|DESKTOP" "OUTPUT|GEMSYS|OUTPUT")
       string(REPLACE "|" ";" p "${spec}")
       list(GET p 0 name)
       list(GET p 1 dir)
+      list(GET p 2 res)
       string(TOUPPER ${l} L)
       set(out ${CMAKE_BINARY_DIR}/lang/${l}/${dir}/${name}.R${L})
       add_custom_command(OUTPUT ${out}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/lang/${l}/${dir}
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/rsctool.py apply
-                ${XM_BIN}/${dir}/${name}.RSC ${CMAKE_SOURCE_DIR}/lang/${l}/${name}.txt ${out}
+                ${XM_BIN}/${dir}/${res}.RSC ${CMAKE_SOURCE_DIR}/lang/${l}/${name}.txt ${out}
         DEPENDS ${CMAKE_SOURCE_DIR}/lang/${l}/${name}.txt ${CMAKE_SOURCE_DIR}/tools/rsctool.py
         COMMENT "language ${l}: ${name}.R${L}" VERBATIM)
       list(APPEND LANG_OUT ${out})

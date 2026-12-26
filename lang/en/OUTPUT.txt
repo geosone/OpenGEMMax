@@ -1,0 +1,197 @@
+T0.O3	 Desk 
+T0.O4	 File 
+T0.O5	 Preferences 
+T0.O8	  Output info...
+T0.O9	--------------------
+T0.O10	  Calculator
+T0.O11	  Clock/Calendar
+T0.O12	  Desk Accessory 3 
+T0.O13	  Desk Accessory 4 
+T0.O14	  Desk Accessory 5 
+T0.O15	  Desk Accessory 6 
+T0.O17	  New              ^W 
+T0.O18	  Open...          ^O 
+T0.O19	----------------------
+T0.O20	  Save             ^V 
+T0.O21	  Save as...       ^M 
+T0.O22	----------------------
+T0.O23	  To Whatever.app  ^R 
+T0.O24	  Quit             ^Q 
+T0.O26	  Save preferences V 
+T0.O27	----------------------
+T0.O28	  Global...        F2 
+T0.O29	  Printer...       F3 
+T0.O30	  Screen...        F4 
+T0.O31	  Plotter...       F5 
+T0.O32	  Camera film...   F6 
+T0.O33	  Camera color...  F7 
+T0.O34	----------------------
+T0.O35	  Shortcuts...     F1 
+T1.O5	Version 2.1
+T1.O6	July 14, 1986
+T1.O7	Copyright (C) 1986 Digital Research Inc.
+T1.O8	All rights reserved.
+T1.O9	Authors
+T1.O10	-----------
+T1.O11	Dan Brown
+T1.O12	Susan G. Bancroft
+T1.O13	   OK   
+T2.O2	SCREEN PREFERENCES
+T2.O3	Seconds
+T2.O5	Wait for:
+T2.O6	Key
+T2.O7	2
+T2.O8	5
+T2.O9	10
+T2.O10	20
+T2.O12	Cycle?
+T2.O13	No
+T2.O14	Yes
+T2.O15	   OK   
+T2.O16	 Cancel 
+T3.O2	PRINTER PREFERENCES
+T3.O4	Scale:
+T3.O5	Full scale
+T3.O6	Best fit
+T3.O8	Initial form feed?
+T3.O9	Yes
+T3.O10	No
+T3.O12	Final form feed?
+T3.O13	Yes
+T3.O14	No
+T3.O16	Pause between pages?
+T3.O17	Yes
+T3.O18	No
+T3.O20	Print in background?
+T3.O21	Yes
+T3.O22	No
+T3.O23	   OK   
+T3.O24	 Cancel 
+T4.O1	Items processed: __
+T4.O2	Current item: ____________
+T4.O3	Copies made: __
+T4.O4	Press
+T4.O5	to stop at end of current page.
+T4.O6	of __
+T5.O1	Directory:
+T5.O3	Item:
+T5.O4	I
+T5.O5	The above item could not be found.
+T5.O6	D
+T5.O7	Continue
+T5.O8	Your selection has been ignored.
+T6.O14	-3
+T6.O15	-2
+T6.O16	-1
+T6.O17	0
+T6.O18	+1
+T6.O19	+2
+T6.O20	+3
+T6.O28	OK
+T6.O29	CANCEL
+T7.O4	0
+T7.O5	1
+T7.O6	2
+T7.O7	3
+T7.O8	4
+T7.O9	5
+T7.O10	6
+T7.O11	7
+T7.O12	8
+T7.O13	9
+T7.O14	10
+T7.O15	11
+T7.O16	12
+T7.O17	13
+T7.O18	14
+T7.O19	15
+T7.O23	White
+T7.O24	Black
+T7.O25	Red
+T7.O26	Green
+T7.O27	Blue
+T7.O28	Cyan
+T7.O29	Yellow
+T7.O30	Magenta
+T7.O31	Brown
+T7.O32	Orange
+T7.O33	Grey
+T7.O34	Purple
+T7.O37	Light
+T7.O46	Dark
+T7.O49	 Red:  ___
+T7.O50	Green:  ___
+T7.O51	Blue:  ___
+T7.O55	OK
+T7.O56	CANCEL
+T8.O1	*.GEM
+T8.O2	*.INF
+T8.O3	*.LIS
+T8.O4	*.OUT
+T8.O5	*.IMG
+T8.O6	untitled
+T8.O7	OUTPUT.INF
+T8.O8	OUTPUT.APP
+T9.O2	PLOTTER PREFERENCES
+T9.O4	Scale:
+T9.O5	Full scale
+T9.O6	Best fit
+T9.O7	   OK   
+T9.O8	 Cancel 
+T11.O1	GLOBAL PREFERENCES
+T11.O2	Number of copies:  __
+T11.O4	Horizontal position:
+T11.O5	Left
+T11.O6	Center
+T11.O7	Right
+T11.O9	Vertical position:
+T11.O10	Top
+T11.O11	 Middle 
+T11.O12	Bottom
+T11.O14	Auto display?
+T11.O15	 Yes 
+T11.O16	No
+T11.O17	   OK   
+T11.O18	 Cancel 
+T13.O5	Duplicate
+T13.O7	Delete
+T13.O8	Name
+T13.O9	Name
+T13.O10	Add
+T13.O11	Name
+T15.O1	KEYBOARD SHORTCUTS
+T15.O2	Add Name:
+T15.O3	Duplicate Name:
+T15.O5	 + 
+T15.O8	 + 
+T15.O10	Delete Name:
+T15.O11	Start:
+T15.O13	 + 
+T15.O16	 + 
+T15.O18	TO TURN OFF AUTO DISPLAY MODE
+T15.O19	Start Output with no items selected.
+T15.O20	Choose Global command. Click on "No"
+T15.O21	following "Auto display?".
+T15.O22	Page 2 of 2
+T15.O23	  OK  
+T16.O1	MOUSE BUTTON SHORTCUTS
+T16.O10	Double-click on a device icon to
+T16.O11	display and set its preferences.
+T16.O12	ITEM SELECTOR SHORTCUT
+T16.O13	To add ALL names specified in the
+T16.O14	Directory line to your output list,
+T16.O15	leave the "Selection" line empty and
+T16.O16	click on OK or press Enter.
+T16.O17	Page 1 of 2
+T16.O18	 CANCEL 
+T16.O19	 CONTINUE 
+F0	[3][Insert a new sheet of paper|in your printer or plotter.][ OK ]
+F1	[3][Device not installed!][Continue]
+F2	[2][You have not saved the changes to|your output list. To save them, click|on Cancel. To abandon the changes,|click on Continue.][Continue|Cancel]
+F3	[3][The document you selected is not an|output list. You can ONLY select|LIS-type documents to use with |GEM Output. Your selection has been|ignored.][  OK  ]
+F4	[3][GEM Desktop cannot find the GEM Output|application (OUTPUT.APP). Insert the|correct disk and close the disk drive|door.][  OK  ]
+F5	[2][Please advance the|film in your camera.][  OK  ]
+F6	[3][All available disk space has been used|by the background print job. The job|has been terminated.][  OK  ]
+F7	[2][Please remove the|Dark Slide from|your camera.][  OK  ]
+F8	[3][A LIS-type document already exists with |the name you have provided. Click on|Replace ONLY if you want to replace the|existing LIS-type document; otherwise,|click on Cancel.][ Replace | Cancel ]
+F9	[3][Your output list must contain|at least one document name before|you can start outputting. Add a|name to your list and then click|on the Start icon.][  OK  ]

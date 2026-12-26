@@ -1,0 +1,147 @@
+# Deutsch: OUTPUT.RSC (GEM Output)
+T0.O3	 Desk 
+T0.O4	 Datei
+T0.O5	 Einstellungen
+T0.O8	  Output-Info...
+T0.O10	  Rechner
+T0.O11	  Uhr/Kalender
+T0.O12	  Accessory 3      
+T0.O13	  Accessory 4      
+T0.O14	  Accessory 5      
+T0.O15	  Accessory 6      
+T0.O17	  Neu              ^W 
+T0.O18	  Öffnen...        ^O 
+T0.O20	  Sichern          ^V 
+T0.O21	  Sichern als...   ^M 
+T0.O23	  Zu Whatever.app  ^R 
+T0.O24	  Beenden          ^Q 
+T0.O26	  Einst. sichern   V 
+T0.O28	  Allgemein...     F2 
+T0.O29	  Drucker...       F3 
+T0.O30	  Bildschirm...    F4 
+T0.O31	  Plotter...       F5 
+T0.O32	  Kamera s/w...    F6 
+T0.O33	  Kamera Farbe...  F7 
+T0.O35	  Kurztasten...    F1 
+T1.O5	Version 2.1
+T1.O6	14. Juli 1986
+T1.O7	Copyright (C) 1986 Digital Research Inc.
+T1.O8	Alle Rechte vorbehalten
+T1.O9	Autoren
+T1.O13	   OK   
+T2.O2	BILDSCHIRM-EINSTELLUNGEN
+T2.O3	Sekunden
+T2.O5	Warten auf:
+T2.O6	Taste
+T2.O12	Zyklus?
+T2.O13	Nein
+T2.O14	Ja
+T2.O15	   OK   
+T2.O16	Abbruch 
+T3.O2	DRUCKER-EINSTELLUNGEN
+T3.O4	Maßstab:
+T3.O5	Volle Größe
+T3.O6	Einpassen
+T3.O8	Seitenvorschub am Anfang?
+T3.O9	Ja
+T3.O10	Nein
+T3.O12	Seitenvorschub am Ende?
+T3.O13	Ja
+T3.O14	Nein
+T3.O16	Pause zwischen Seiten?
+T3.O17	Ja
+T3.O18	Nein
+T3.O20	Im Hintergrund drucken?
+T3.O21	Ja
+T3.O22	Nein
+T3.O23	   OK   
+T3.O24	Abbruch 
+T4.O1	Bearbeitete Objekte: __
+T4.O2	Aktuelles Objekt: ____________
+T4.O3	Kopien erstellt: __
+T4.O4	Drücken Sie
+T4.O5	zum Stoppen am Ende der Seite.
+T4.O6	von __
+T5.O1	Verzeichnis:
+T5.O3	Objekt:
+T5.O5	Das obige Objekt wurde nicht gefunden.
+T5.O7	Weiter
+T5.O8	Ihre Auswahl wurde ignoriert.
+T6.O29	ABBRUCH
+T7.O23	Weiß
+T7.O24	Schwarz
+T7.O25	Rot
+T7.O26	Grün
+T7.O27	Blau
+T7.O28	Cyan
+T7.O29	Gelb
+T7.O30	Magenta
+T7.O31	Braun
+T7.O32	Orange
+T7.O33	Grau
+T7.O34	Violett
+T7.O37	Hell
+T7.O46	Dunkel
+T7.O49	 Rot:  ___
+T7.O50	Grün:  ___
+T7.O51	Blau:  ___
+T7.O56	ABBRUCH
+T8.O6	unbenannt
+T9.O2	PLOTTER-EINSTELLUNGEN
+T9.O4	Maßstab:
+T9.O5	Volle Größe
+T9.O6	Einpassen
+T9.O7	   OK   
+T9.O8	Abbruch 
+T11.O1	ALLGEMEINE EINSTELLUNGEN
+T11.O2	Anzahl Kopien:  __
+T11.O4	Horizontale Lage:
+T11.O5	Links
+T11.O6	Mitte
+T11.O7	Rechts
+T11.O9	Vertikale Lage:
+T11.O10	Oben
+T11.O11	 Mitte  
+T11.O12	Unten
+T11.O14	Autom. Anzeige?
+T11.O15	 Ja  
+T11.O16	Nein
+T11.O17	   OK   
+T11.O18	Abbruch 
+T13.O5	Duplizieren
+T13.O7	Löschen
+T13.O8	Name
+T13.O9	Name
+T13.O10	Hinzu
+T13.O11	Name
+T15.O1	TASTATURKÜRZEL
+T15.O2	Name hinzu:
+T15.O3	Name duplizieren:
+T15.O10	Name löschen:
+T15.O11	Start:
+T15.O18	AUTOMATISCHE ANZEIGE AUSSCHALTEN
+T15.O19	Output ohne gewählte Objekte starten.
+T15.O20	Befehl Allgemein wählen, "Nein"
+T15.O21	hinter "Autom. Anzeige?" anklicken.
+T15.O22	Seite 2 von 2
+T16.O1	MAUSTASTEN-KÜRZEL
+T16.O10	Doppelklick auf ein Gerätesymbol zeigt
+T16.O11	und ändert seine Einstellungen.
+T16.O12	KÜRZEL DER DATEIAUSWAHL
+T16.O13	Um ALLE Namen der Verzeichniszeile
+T16.O14	in die Ausgabeliste zu übernehmen,
+T16.O15	Zeile "Datei" leer lassen und auf
+T16.O16	OK klicken oder Enter drücken.
+T16.O17	Seite 1 von 2
+T16.O18	ABBRUCH 
+T16.O19	WEITER   
+F0	[3][Legen Sie ein neues Blatt Papier|in Drucker oder Plotter ein.][ OK ]
+F1	[3][Gerät nicht installiert!][Weiter]
+F2	[2][Änderungen an der Ausgabeliste sind|nicht gesichert. Zum Sichern auf Abbruch|klicken, zum Verwerfen auf Weiter.][Weiter|Abbruch]
+F3	[3][Das gewählte Dokument ist keine|Ausgabeliste. Es sind NUR Dokumente vom|Typ LIS für GEM Output wählbar.|Ihre Auswahl wurde ignoriert.][  OK  ]
+F4	[3][Der GEM Desktop findet GEM Output|(OUTPUT.APP) nicht. Richtige Disk|einlegen und Laufwerk schließen.][  OK  ]
+F5	[2][Bitte den Film in Ihrer|Kamera weiterdrehen.][  OK  ]
+F6	[3][Der gesamte freie Platz wurde vom|Hintergrunddruck belegt. Der Auftrag|wurde abgebrochen.][  OK  ]
+F7	[2][Bitte den Schieber aus|Ihrer Kamera entfernen.][  OK  ]
+F8	[3][Ein LIS-Dokument mit diesem Namen|existiert schon. Nur auf Ersetzen|klicken, wenn es überschrieben werden|soll, sonst auf Abbruch.][ Ersetzen | Abbruch ]
+F9	[3][Die Ausgabeliste muss mindestens|einen Dokumentnamen enthalten, bevor|die Ausgabe startet. Namen hinzufügen|und auf das Start-Symbol klicken.][  OK  ]

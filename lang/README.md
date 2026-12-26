@@ -19,5 +19,5 @@ starting GEM.  The AES then loads `GEM.RDE` and the Desktop `DESKTOP.RDE` (the f
 `cmake --build build --target lang` puts in `build/lang/de/GEMBOOT` and `.../GEMDESK`; copy them next to
 `GEM.RSC` and `DESKTOP.RSC`);  without `GEMLANG`, or when the language file is missing, the `.RSC` files
 (English) are used.  So several languages can sit side by side (`GEM.RDE`, `GEM.RFR`, ...).
-A new language is a new directory with the same two tables.  Not covered yet:  OUTPUT.RSC, GEMSETUP.MSG,
+A new language is a new directory with the same two tables.  OUTPUT.RSC is translated too (`OUTPUT.APP` itself still loads only `OUTPUT.RSC`:  copy `OUTPUT.RDE` over it).  Not covered yet:  GEMSETUP.MSG,
 GDOS messages, texts compiled into the C code.
