@@ -470,6 +470,20 @@ ctlmgr()
 	  if (ev_which & MU_MESAG)
 	    hctl_mesag(&cmsg[0]);
 #endif
+						/* window keys (ViewMAX):
+						   ALT-F4 closes, ALT-F5 fulls
+						   the top window */
+	  if ( (ev_which & MU_KEYBD) && (gl_wtop > 0) &&
+	       (D.w_win[gl_wtop].w_owner) )
+	  {
+	    wh = D.w_win[gl_wtop].w_kind;
+	    if ( (rets[4] == 0x6B00) && (wh & CLOSER) )
+	      ap_sendmsg(appl_msg, WM_CLOSED, D.w_win[gl_wtop].w_owner,
+			 gl_wtop, 0, 0, 0, 0);
+	    else if ( (rets[4] == 0x6C00) && (wh & FULLER) )
+	      ap_sendmsg(appl_msg, WM_FULLED, D.w_win[gl_wtop].w_owner,
+			 gl_wtop, 0, 0, 0, 0);
+	  }
 				
 	}
 }

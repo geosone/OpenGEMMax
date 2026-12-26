@@ -367,7 +367,12 @@ kchange(ch, kstat)
 {
 	kstate = kstat;
 	if (ch)
-	  post_keybd(gl_mowner->p_cda, ch);
+	{
+	  if ( (ch == 0x6B00) || (ch == 0x6C00) )	/* ALT-F4, ALT-F5:  window keys */
+	    post_keybd(ctl_pd->p_cda, ch);		/*   go to the control manager */
+	  else
+	    post_keybd(gl_mowner->p_cda, ch);
+	}
 }
 
 
