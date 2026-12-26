@@ -98,7 +98,7 @@ win_view(vtype, isort)
 	}
 	G.g_iwspc = G.g_iwext + G.g_iwint;
 	G.g_ihspc = G.g_ihext + G.g_ihint;
-	G.g_incol = G.g_wfull / G.g_iwspc;
+	G.g_incol = (G.g_wfull - gl_wchar) / G.g_iwspc;	/* GEM/3 3.13:  last column no longer under the scroll bar */
 }
 
 /*
@@ -162,8 +162,8 @@ win_free(thewin)
 	  pw->w_cvcol = 0x0;
 	  pw->w_cvrow = 0x0;
 	  pw->w_obid = 0;
-	  pw->w_pncol = pt->g_w / G.g_iwspc;
-	  pw->w_pnrow = pt->g_h / G.g_ihspc;
+	  pw->w_pncol = (pt->g_w - gl_wchar) / G.g_iwspc;
+	  pw->w_pnrow = (pt->g_h - gl_hchar) / G.g_ihspc;
 	  pw->w_vncol = 0x0;
 	  pw->w_vnrow = 0x0;
 /* BugFix	*/
@@ -435,7 +435,7 @@ win_bldview(pwin, x, y, w, h)
 /* */
 	sl_size = mul_div(pwin->w_pnrow, 1000, pwin->w_vnrow);
 	wind_set(wh, WF_VSLSIZ, sl_size, 0, 0, 0);
-	wind_get(wh, WF_VSLSIZ, &sl_size, &i, &i, &i);
+/*	wind_get(wh, WF_VSLSIZ, &sl_size, &i, &i, &i);   (GEM/3 3.13: not needed) */
 	if ( pwin->w_vnrow > pwin->w_pnrow )
 	  sl_value = mul_div(pwin->w_cvrow, 1000,
 				pwin->w_vnrow - pwin->w_pnrow);
@@ -566,12 +566,20 @@ win_arrow(wh, arrow_type)
 win_srtall()
 {
 	WORD		ii;
+	WORD		sortsave;
 
 	for(ii=0; ii<NUM_WNODES; ii++)
 	{
 	  if ( G.g_wlist[ii].w_id != 0 )
-	   G.g_wlist[ii].w_path->p_flist = pn_sort(-1,
+	  {
+	    sortsave = G.g_isort;
+	    G.g_wlist[ii].w_cvrow = 0;		/* reset slider		*/
+	    if (G.g_wlist[ii].w_path->p_spec[0] == '@')	/* disk icons	*/
+	      G.g_isort = S_DISK;		/* sort by drive letter	*/
+	    G.g_wlist[ii].w_path->p_flist = pn_sort(-1,
 	   				G.g_wlist[ii].w_path->p_flist);
+	    G.g_isort = sortsave;
+	  }
 	}
 } /* win_srtall */
 

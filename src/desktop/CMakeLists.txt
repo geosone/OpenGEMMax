@@ -4,10 +4,12 @@
 file(GLOB DESK_C RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS *.C)
 # debug variants / copies that are not part of DESKTOP.APP (desktop.inp of the original build)
 list(REMOVE_ITEM DESK_C DESKDBG.C GEMDBG.C)
+file(GLOB DESK_H CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.H)
 set(DINC ${CMAKE_CURRENT_BINARY_DIR}/inc)
 add_custom_command(OUTPUT ${DINC}/.done
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/cmake/mkincdir.py ${DINC} ${CMAKE_CURRENT_SOURCE_DIR}
   COMMAND ${CMAKE_COMMAND} -E touch ${DINC}/.done
+  DEPENDS ${DESK_H}
   COMMENT "lower-case header directory (desktop)" VERBATIM)
 add_custom_target(desktop_inc DEPENDS ${DINC}/.done)
 

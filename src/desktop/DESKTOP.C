@@ -43,6 +43,8 @@
 #define ALTT 0x1400			/* Sort by Date			*/
 #define ALTV 0x2F00			/* Save Desktop			*/
 #define ALTZ 0x2C00			/* Sort by Size			*/
+#define CNTLU 0x1615			/* To Output			*/
+#define CNTLQ 0x1011			/* Exit To Dos			*/
 
 #define BEG_UPDATE 1
 #define END_UPDATE 0
@@ -65,6 +67,7 @@ EXTERN WNODE	*win_alloc();
 EXTERN WNODE	*win_find();
 						/* in DESKAPP.C		*/
 EXTERN WORD	app_start();
+EXTERN ANODE	*app_afind();
 EXTERN BYTE	app_blddesk();
 						/* in DESKACT.C		*/
 EXTERN WORD	act_bsclick();
@@ -231,6 +234,7 @@ GLOBAL BYTE	gl_defdrv;		/* letter of lowest drive	*/
 GLOBAL WORD	can_iapp;		/* TRUE if INSAPP enabled	*/
 GLOBAL WORD	can_show;		/* TRUE if SHOWITEM enabled	*/
 GLOBAL WORD	can_del;		/* TRUE if DELITEM enabled	*/
+GLOBAL WORD	can_output;		/* TRUE if OUTPITEM enabled	*/
 GLOBAL WORD	gl_whsiztop;		/* wh of window fulled		*/
 GLOBAL WORD	gl_idsiztop;		/* id of window fulled		*/
 
@@ -418,6 +422,7 @@ men_update(tree)
 	can_iapp = TRUE;
 	can_show = TRUE;
 	can_del = TRUE;
+	can_output = TRUE;
 	  					/* disable some items	*/
 	men_list(tree, ILL_ITEM, FALSE);
 
@@ -440,10 +445,12 @@ men_update(tree)
 	    case AT_ISFOLD:
 		pvalue = ILL_FOLD;
 		can_iapp = FALSE;
+		can_output = FALSE;
 		break;
 	    case AT_ISDISK:
 		pvalue = (appl->a_aicon == IG_FLOPPY) ? ILL_FDSK : ILL_HDSK;
 		can_iapp = FALSE;
+		can_output = FALSE;
 		break;
 	  } /* switch */
 	  men_list(tree, pvalue, FALSE);       /* disable certain items	*/
@@ -515,6 +522,7 @@ do_filemenu(item)
 
 #if MULTIAPP
 	WORD		chan;
+	ANODE		*pap;
 #endif
 	
 	done = FALSE;
@@ -594,7 +602,8 @@ do_filemenu(item)
 		} /* if pw */
 		strcpy(ini_str(STGEMOUT), &G.g_cmd[0]);
 #if MULTIAPP
-		pr_kbytes = 128;
+		pap = app_afind(FALSE, AT_ISFILE, -1, &G.g_cmd[0], &junk);
+		pr_kbytes = (pap ? pap->a_memreq : 256);	/* GEM/3 3.13: memory the app asks for */
 		pro_run(TRUE, -1, -1, -1);
 #else
 		done = pro_run(TRUE, TRUE, -1, -1);
@@ -674,6 +683,9 @@ do_optnmenu(item)
 	FNODE		*pf;
 	WORD		isapp;
 	BYTE		*pstr;
+#if MULTIAPP
+	WORD		junk;
+#endif
 
 	done = FALSE;
 	rebld = FALSE;
@@ -732,7 +744,8 @@ do_optnmenu(item)
 		  ret = pro_cmd( "\0", "\0", FALSE);
 		  if (ret)
 		  {
-		    pr_kbytes = 128;
+		    pa = app_afind(FALSE, AT_ISFILE, -1, "COMMAND.COM", &junk);
+		    pr_kbytes = (pa ? pa->a_memreq : 128);
 		    pro_run(FALSE, -1, -1, -1);
 		  }
 		}
@@ -871,7 +884,19 @@ hndl_kbd(thechar)
 	  	menu_tnormal(G.a_trees[ADMENU], VIEWMENU, FALSE);
 	  	done = hndl_menu(VIEWMENU, SIZEITEM);
 		break;
+	  case CNTLU:	/* File: To Output	(GEM/3 3.13)	*/
+		if (can_output)
+	  	{
+		  menu_tnormal(G.a_trees[ADMENU], FILEMENU, FALSE);
+	  	  done = hndl_menu(FILEMENU, OUTPITEM);
+		}
+		break;
+	  case CNTLQ:	/* File: Exit to DOS	*/
+	  	menu_tnormal(G.a_trees[ADMENU], FILEMENU, FALSE);
+	  	done = hndl_menu(FILEMENU, QUITITEM);
+		break;
 	} /* switch */
+	men_update(G.a_trees[ADMENU]);		/* clean up menu info	*/
 	return(done);
 } /* hndl_kbd */
 
@@ -980,6 +1005,7 @@ hot_close(wh)
 	fpd_parse(ppath, &drv, &path[0], &name[0], &ext[0]);
 	if (at_drvs)
 	  drv = '@';
+	pw->w_cvrow = 0;			/* reset slider		*/
 	do_fopen(pw, 0, drv, path, name, ext, FALSE, TRUE);
 	cnx_put();
 } /* hot_close */

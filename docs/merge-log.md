@@ -1,0 +1,23 @@
+# What was merged from the other trees (Open GEM Max)
+
+Analysis reports (2026-12-26) compared our AES, Desktop and VDI/GDOS at function level with GEM/3 3.13
+(`reference/gem3-caldera`), ViewMAX, FreeGEM/OpenGEM 3.2.3 and EmuTOS.  Merged so far:
+
+## Desktop (from GEM/3 3.13)
+- `DESKINF.C`: year in `fmt_date` (a 3-digit year overran the 7 byte buffer from 2000 on).
+- `DESKACT.C`: rubber-band selection limited to the window's work area, Y offset fix.
+- `DESKDIR.C`: `fold_wind` (an open folder cannot be deleted), `d_dofcopy` conflict logic and file handle
+  closed on an empty new name, debug output removed.
+- `DESKFPD.C/H`: path-too-long check (`fpd_bldspec` returns a status, `pn_open` returns NULL),
+  `S_DISK` sort (drive icons by drive letter), debug counter removed.
+- `DESKWIN.C`: window columns/rows without the part under the scroll bar, slider reset on sort, disk sort.
+- `DESKPRO.C`: working directory of "Enter DOS commands" is the whole COMSPEC directory.
+- `DESKSUPP.C`: DESKTOP.APP is not started inside itself, path-too-deep alert, slider reset, NULL `pn_open`.
+- `DESKTOP.C`: ^U (to Output) and ^Q (quit) keys, menu update after keys, `can_output`, memory of
+  Output/COMMAND from the installed application entry instead of a constant.
+- `DESKFUN.C`: debug output removed, `do_chkall` after deleting a disk.
+
+Open (rated in the reports):  drive/CD-ROM detection (3.2.3), Show contents viewer, copy menu item,
+attribute editing, language strings via `ini_str` (needs new resource strings), 3D look (needs AES),
+ViewMAX/EmuTOS ideas, AES keyboard/menu/window extras, `menu_click`, idle call (INT 2Fh/1680h), VDI
+core fixes, drivers.

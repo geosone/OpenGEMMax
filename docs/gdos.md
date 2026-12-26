@@ -24,3 +24,17 @@ Of the XM symbols, only `LOAD_DRIVER`, `NUM_DRIVER_RECORDS`, `SIZE_FILE`, `GDOS2
    `BEZIER.C`, `DBCS.ASM`, `parse_country` from ViewMAX.
 4. Keep all XM additions of `src/gdos` (multitasking, cut and paste, escapes 10..17).
 5. Test with VDI programs (Desktop, Output, Bezier test) in QEMU and under Open386MAX/MaxView.
+
+## Corrections after the detailed comparison (2026-12-26)
+
+- XM's core is the 1986 GEM/2 VDI (not the 1987 one);  neither newer core reads ASSIGN.SYS (both
+  scan `SD*.*`), so the loader and the XM glue symbols (`GD_CLI`, `AD_*`, `GSX_SAV`, `GDOS_13_ENTRY` ...)
+  must be recreated for a replacement of `GDOS.OBJ`/`LOAD.OBJ`.
+- All 19 ViewMAX GDOS modules assemble with JWasm (tested, not linked), with `GEM=TRUE` and `FALSE`.
+  ViewMAX ships `GEM=FALSE`;  Bezier is compiled out unless `-DBEZ`.
+- The screen driver sources are not in `src/drivers/video` (only the Display control panel):  they are in the
+  OpenGEM RC3 SDK (`SOURCE CODE - All Normal Drivers`, 40 FreeGEM drivers, VESA up to 1280x1024, `v_delay`
+  1000, Bezier 136/137, code pages).  Licence: GPL-2, but 107 of 466 `.a86` have no header and 34 contain
+  disassembler artefacts (parts disassembled from DRI binaries) - unclear, to be checked file by file.
+- `v_contourfill` (103) and `v_get_pixel` (105) are `v_nop` in all PC drivers;  EmuTOS has both in C.
+- `src/cpi/GEM.CPI` (13 code pages) is newer than `apps-bin/GEMSYS/GEM.CPI` (9).

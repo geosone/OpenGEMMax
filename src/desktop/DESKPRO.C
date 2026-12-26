@@ -127,7 +127,7 @@ pro_cmd(psubcmd, psubtail, exitflag)
 	WORD		exitflag;
 {
 	LONG		lp;
-	WORD		ii, drv;
+	WORD		i, ii, drv;
 	BYTE		save_ch;
 
 	shel_envrn(ADDR(&lp), ADDR("COMSPEC="));
@@ -137,14 +137,17 @@ pro_cmd(psubcmd, psubtail, exitflag)
 /* BugFix	*/
 	  if (!exitflag)
 	  {
-	    ii = 0;
-	    while(G.g_cmd[ii] != '\\')	/* find first backslash		*/
-	      ii++;
+	    i = 0;
+	    while(G.g_cmd[i] != '\\')	/* find first backslash		*/
+	      i++;
 				/* change to drive specified by COMSPEC	*/
-	    drv = G.g_cmd[ii - 2] - 'A';
+	    drv = G.g_cmd[i - 2] - 'A';
 	    dos_sdrv(drv);
 				/* chdir to path specified by COMSPEC	*/
-	    ii++;			/* get char past backslash	*/
+	    ii = strlen(&G.g_cmd[0]);	/* GEM/3 3.13:  chdir to the whole COMSPEC dir */
+	    while(G.g_cmd[--ii] != '\\');	/* find last backslash	*/
+	    if (i == ii)		/* root directory?		*/
+	      ii++;			/* keep backslash in path name	*/
 	    save_ch = G.g_cmd[ii];	/* save it for later		*/
 	    G.g_cmd[ii] = NULL;		/* make a null-term. string	*/
 	    dos_chdir(ADDR(&G.g_cmd[0]));  /* change to that dir.	*/

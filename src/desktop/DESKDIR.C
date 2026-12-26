@@ -80,6 +80,7 @@ EXTERN WORD	strcmp();
 EXTERN VOID	unfmt_str();
 EXTERN WORD	vr_recfl();
 EXTERN WORD	wind_get();
+EXTERN WNODE	*win_ith();
 
 EXTERN WORD	DOS_AX;
 EXTERN WORD	DOS_ERR;
@@ -221,6 +222,27 @@ add_fname(path, new_name)
 	strcpy(new_name, path);
 } /* add_fname */
 
+
+/*
+*	Check if path is associated with an open window  (GEM/3 3.13)
+*/
+
+	WORD
+fold_wind(path)
+	BYTE		*path;
+{
+	WORD		i;
+	WNODE		*pwin;
+
+	for(i = NUM_WNODES; i; i--)
+	{
+	  pwin = win_ith(i);
+	  if ( (pwin->w_id) && (pwin->w_path) &&
+	       (strcmp(&pwin->w_path->p_spec[0], path)) )
+	    return(TRUE);
+	}
+	return(FALSE);
+}
 
 /*
 *	Routine to check that the name we will be adding is like the 
@@ -425,15 +447,14 @@ d_dofcopy(psrc_file, pdst_file, time, date, attr)
 /* */
 	    if (copy)
 	    {
+	      cont = FALSE;			/* GEM/3 3.13 d_dofcopy */
 	      inf_sget(G.a_trees[ADCPALER], 3, &ml_fdst[0]);
-	      if ( strcmp(&ml_fsrc[0], &ml_fdst[0]) )
-	      {
-		copy = !samedir;
-		cont = FALSE;
-	      }
 	      unfmt_str(&ml_fdst[0], &ml_fstr[0]);
 	      if ( ml_fstr[0] == NULL )
-		copy = cont = FALSE;
+	      {
+		copy = FALSE;
+		dos_close(srcfh);		/* no new name:  do not leave the file open */
+	      }
 	      else
 	      {
 	        del_fname(pdst_file);
@@ -452,7 +473,6 @@ d_dofcopy(psrc_file, pdst_file, time, date, attr)
 	  dstfh = dos_create(ADDR(pdst_file), attr);
 #if MULTIAPP
 	G.g_xbuf = proc_malloc(0xfff0L, &lavail);
-dbg("G_XBUF = %X\r\n", G.g_xbuf);
 	if (G.g_xbuf == 0)
 	  G.g_xbuf = proc_malloc(lavail, &lavail);
 	G.g_xlen = LLOWD(lavail);
@@ -535,12 +555,20 @@ d_doop(op, tree, obj, psrc_path, pdst_path, pfcnt, pdcnt, flag)
 			G.g_ndirs++;
 			break;
 	        case OP_DELETE:
+			if (fold_wind(psrc_path))
+			{
+			  DOS_ERR = TRUE;	/* trying to delete	*/
+			  DOS_AX = 16;		/* active directory	*/
+			}
+			else
+			{
 			ptmp = psrc_path;
 			while(*ptmp != '*')
-			  *ptmp++;
+			  ptmp++;
 			ptmp--;
 			*ptmp = NULL;
 			dos_rmdir(ADDR(psrc_path));
+			}
 			more = d_errmsg();
 			strcat("\\*.*", psrc_path);
 			break;

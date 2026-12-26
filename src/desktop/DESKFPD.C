@@ -24,11 +24,15 @@
 #include <gembind.h>
 #include <deskbind.h>
 
-WORD pncount = 0;
+#ifndef LEN_ZPATH
+#define LEN_ZPATH 67
+#define LEN_ZFNAME 13
+#endif
 
 EXTERN BYTE	*scasb();
 EXTERN WORD	dos_gdrv();
 EXTERN WORD	strchk();
+EXTERN WORD	strlen();
 EXTERN WORD	dos_sdta();
 EXTERN VOID	movs();
 EXTERN WORD	dos_sfirst();
@@ -85,12 +89,15 @@ fpd_start()
 *	Build a filespec out of drive letter, a pointer to a path, a pointer
 *	to a filename, and a pointer to an extension.
 */
-	VOID
+	WORD
 fpd_bldspec(drive, ppath, pname, pext, pspec)
 	WORD		drive;
 	BYTE		*ppath, *pname, *pext;
 	BYTE		*pspec;
 {
+/* BUGFIX 2.1 (GEM/3 3.13):  path too long for the buffer */
+	if ( (strlen(ppath) + LEN_ZFNAME) >= (LEN_ZPATH-3) )
+	  return(FALSE);
 	*pspec++ = drive;
 	*pspec++ = ':';
 	*pspec++ = '\\';
@@ -114,6 +121,7 @@ fpd_bldspec(drive, ppath, pname, pext, pspec)
 	  }
 	}
 	*pspec++ = NULL;
+	return(TRUE);
 }
 
 /*
@@ -275,7 +283,6 @@ fl_free(pflist)
 {
 	PNODE		*thepath;
 	
-pncount++;
 	
 	if ( G.g_pavail )
 	{
@@ -303,7 +310,6 @@ pn_free(thepath)
 	PNODE		*thepath;
 {
 	PNODE		*pp;
-pncount--;
 
 						/* free our file list	*/
 	fl_free(thepath->p_flist);
@@ -336,9 +342,13 @@ pncount--;
 	thepath = pn_alloc();
 	if (thepath)
 	{
-	  fpd_bldspec(drive, path, name, ext, &thepath->p_spec[0]);
-	  thepath->p_attr = attr;
-	  return(thepath);
+	  if ( fpd_bldspec(drive, path, name, ext, &thepath->p_spec[0]) )
+	  {
+	    thepath->p_attr = attr;
+	    return(thepath);
+	  }
+	  pn_free(thepath);			/* path too long */
+	  return(0);
 	}
 	else
 	  return(0);
@@ -402,6 +412,8 @@ pn_fcomp(pf1, pf2, which)
 		  return ( (pf2->f_time & 0x001F) - (pf1->f_time & 0x001F) );
 		} /* else */
 /* */
+	  case S_DISK:
+		return(pf1->f_junk - pf2->f_junk);
 	} /* of switch */
 }
 
@@ -567,6 +579,7 @@ pn_desktop(thepath)
 {
 	FNODE		*thefile, *prevfile;
 	ANODE		*pa;
+	WORD		sortsave;
 
 	thepath->p_count = 0;
 	thepath->p_size = 0x0L;
@@ -609,7 +622,10 @@ pn_desktop(thepath)
 	prevfile->f_next = (FNODE *) NULLPTR;
 	if ( thefile )
 	  fn_free(thefile);
+	sortsave = G.g_isort;
+	G.g_isort = S_DISK;			/* sort by drive letter	*/
 	thepath->p_flist = pn_sort(thepath->p_count, thepath->p_flist);
+	G.g_isort = sortsave;
 	return(0);
 }
 

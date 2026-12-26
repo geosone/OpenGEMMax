@@ -20,6 +20,9 @@
 #define S_DATE 1
 #define S_SIZE 2
 #define S_TYPE 3
+#define LEN_ZPATH 67
+#define LEN_ZFNAME 13
+#define S_DISK 4			/* sort by drive letter (disk icons) */
 
 #define E_NOERROR 0
 #define E_NOFNODES 100

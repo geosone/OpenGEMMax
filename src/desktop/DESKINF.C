@@ -154,7 +154,8 @@ fmt_date(date, pdate)
 	  my_itoa(date & 0x001f, &pdate[0]);
 	  my_itoa( (date & 0x01e0) >> 5, &pdate[2]);
 	}
-	my_itoa(80 + (((date & 0xfe00) >> 9) & 0x007f), &pdate[4]);
+	/* year since 1980, shown as two digits (80..99, 00..27):  80+offset is 100 or more from 2000 on and would overrun the buffer */
+	my_itoa((80 + (((date & 0xfe00) >> 9) & 0x007f)) % 100, &pdate[4]);
 } /* fmt_date */
 
 	WORD

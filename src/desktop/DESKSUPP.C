@@ -324,6 +324,11 @@ do_diropen(pw, new_win, curr_icon, drv, ppath, pname, pext, pt, redraw)
 	graf_mouse(HGLASS, 0x0L);
 						/* open a path node	*/
 	pw->w_path = pn_open(drv, ppath, pname, pext, F_SUBDIR);
+	if ( !pw->w_path )			/* no memory for the path node */
+	{
+	  graf_mouse(ARROW, 0x0L);
+	  return(FALSE);
+	}
 						/* activate path by 	*/
 						/*   search and sort	*/
 						/*   of directory	*/
@@ -599,7 +604,7 @@ do_open(curr)
 	WNODE		*pw;
 	FNODE		*pf;
 	WORD		drv, isapp;
-	BYTE		path[65], name[9], ext[4];
+	BYTE		path[66], name[9], ext[4];
 
 	done = FALSE;
 
@@ -614,6 +619,8 @@ do_open(curr)
 	  {
 	    case AT_ISFILE:
 #if MULTIAPP
+		if (strcmp("DESKTOP.APP", &pf->f_name[0]))
+		  break;		/* GEM/3 3.13:  do not start the Desktop inside itself */
 					/* don't want to exit		*/
 		do_aopen(pa, isapp, curr, drv, &path[0], &pf->f_name[0]);
 #else
@@ -628,9 +635,15 @@ do_open(curr)
 		{
 		  if (path[0] != NULL)
 		    strcat("\\", &path[0]);
-		  strcat(&pf->f_name[0], &path[0]);
-		  do_fopen(pw, curr, drv, &path[0], &name[0], &ext[0],
+		  if ( (strlen(&path[0]) + LEN_ZFNAME) >= (LEN_ZPATH-3) )
+		    fun_alert(1, STDEEPPA, NULLPTR);	/* GEM/3 3.13 */
+		  else
+		  {
+		    strcat(&pf->f_name[0], &path[0]);
+		    pw->w_cvrow = 0;		/* reset slider		*/
+		    do_fopen(pw, curr, drv, &path[0], &name[0], &ext[0],
 					 FALSE, TRUE);
+		  }
 		}
 		break;
 	    case AT_ISDISK:

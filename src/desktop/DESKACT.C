@@ -483,7 +483,7 @@ act_allchg(wh, tree, root, ex_obj, pt, pc,
 	WORD		obj, newstate;
 	OBJECT		*olist;
 	WORD		offx, offy;
-	GRECT		o, a;
+	GRECT		o, a, w;
 
 	olist = (OBJECT *) tree;
 	offx = olist[root].ob_x;
@@ -492,6 +492,10 @@ act_allchg(wh, tree, root, ex_obj, pt, pc,
 						/*   change in this	*/
 						/*   rectangle		*/
 	a.g_w = a.g_h = 0;
+/* BUGFIX 7/14/86 LKW (GEM/3 3.13):  limit the selection to the work area of the window */
+	rc_copy(pt, &w);
+	rc_intersect(pc, &w);
+/* */
 
 	for(obj = olist[root].ob_head; obj > root; obj = olist[obj].ob_next) 
 	{
@@ -499,9 +503,9 @@ act_allchg(wh, tree, root, ex_obj, pt, pc,
 	  {
 	    rc_copy(&olist[obj].ob_x, &o);
 	    o.g_x += offx;
-	    o.g_y += offy;
-
-	    if ( ( rc_intersect(pt, &o) ) &&
+	    o.g_y = o.g_y + offy + 1;		/* BUGFIX 7/14/86 LKW */
+	    o.g_h -= 1;
+	    if ( ( rc_intersect(&w, &o) ) &&
 	         ( root != act_chkobj(tree,root,obj,o.g_x,o.g_y,o.g_w,o.g_h)))
 	    {
 						/* make change		*/

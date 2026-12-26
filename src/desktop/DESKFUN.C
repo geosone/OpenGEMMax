@@ -88,7 +88,6 @@ fun_msg(type, w3, w4, w5, w6, w7)
 	WORD		type, w3, w4, w5, w6, w7;
 {
 	/* keep DESKTOP messages internal to DESKTOP -- no AES call	*/
-dbg("FUN_MSG TYPE = %d\r\n", type);
 	G.g_rmsg[0] = type;
 	G.g_rmsg[1] = gl_apid;
 	G.g_rmsg[2] = 0;
@@ -464,7 +463,7 @@ fun_del(pdw)
 	{
 	  ret = fun_op(OP_DELETE, pdw->w_path, &G.g_tmppth[0], 0, 0, 0, 0);
 	  if (ret)
-	    fun_rebld(pdw);
+	    do_chkall(TRUE);			/* GEM/3 3.13 */
 	}
 	else
 	{
