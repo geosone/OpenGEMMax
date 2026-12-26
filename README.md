@@ -21,17 +21,27 @@ paste between DOS programs.
 
 | path | content |
 |---|---|
-| `src/aes`, `src/desktop`, `src/gdos` | the XM sources (AES, Desktop, GDOS with the task switcher) |
-| `vendor/opengem` | sources taken from OpenGEM 7 (VDI, display, sound and printer drivers, Output, RCS 3D, Desktop 3.2.3, editors, CPI), see its README |
-| `reference/xm-3.0beta4` | the 3.0beta4 release as it was:  finished binaries (`binaries/`, a complete GEM/XM install), objects and executables of the original build, objects without source, DRI's original documents |
-| `cmake`, `CMakeLists.txt` | the build:  Open Watcom toolchain file, helpers |
+| `src/aes`, `src/desktop`, `src/gdos` | the XM sources (AES, Desktop, GDOS with the task switcher); shared between machines (`#if I8086` / `#if MC68K` as in the original DRI code) |
+| `src/vdi` | GEM 3 VDI source (from OpenGEM 7) |
+| `src/drivers/{video,sound,printer}` | display, sound (Pascal, built with FPC) and printer drivers |
+| `src/cpi`, `src/apps/{output,rcs3d,iconedit,sysfont}` | CPI, FreeGEM Output, RCS 3D, icon and font editors |
+| `src/atari` | Atari ST 68k GEM (AES, VDI, DESKTOP) from EmuTOS, GPL-2+; for the Atari port, not built yet |
+| `src/platform/<machine>` | machine dependent modules of each port (DOS: assembler/DOS glue, moving here step by step) |
+| `reference/` | the XM 3.0beta4 release as it was (`xm-3.0beta4`: binaries, objects, DRI documents), OpenGEM's Desktop 3.2.3 and AES port |
+| `apps-bin` | binary GEM apps of the FreeGEM/OpenGEM 7 distribution (games, tools; no source) |
+| `docs` | `sources.md` (where each part comes from, licences), `gem-sources.md` (links of the gemworld page) |
+| `cmake`, `CMakeLists.txt` | the build; `-DGEM_PLATFORM=dos` (default) or `atari-st`;  one file per machine in `cmake/platform/` |
 | `tests` | compatibility tests (QEMU, the harness of Open 386MAX) |
+
+One tree for all variants:  XM (multitasking, DOS), OpenGEM 7 / FreeGEM (VDI,
+drivers, apps), the Atari ST code.  A new computer is a new
+`cmake/platform/<name>.cmake` and a directory in `src/platform/`.
 
 ## The Open GEM Max project:  changes against FreeGEM/XM 3.0beta4
 
 Done:
 
-- Sources of OpenGEM 7 RC3 imported (`vendor/opengem`); GPL sources only, no
+- Sources of OpenGEM 7 RC3 imported (`src/vdi`, `src/drivers`, `src/apps`, `src/cpi`); GPL sources only, no
   binaries, no third-party tools.
 - Source tree sorted: sources in `src/`, the old release in `reference/`.
 - Ctrl-Z end-of-file bytes removed from the DOS sources (Open Watcom stops at
@@ -82,7 +92,7 @@ Open Watcom is expected in `/opt/watcom` (`-DWATCOM=` to change).
 
 ## Pascal parts (Free Pascal is a build dependency)
 
-The sound drivers (`src/sound`, Turbo/Borland Pascal) are part of the system, so
+The sound drivers (`src/drivers/sound`, Turbo/Borland Pascal) are part of the system, so
 `fpc` is required.  FPC has no 16-bit DOS compiler in its packages, so CMake builds
 the `i8086-msdos` cross compiler and RTL once from the installed FPC sources
 (`cmake/build-fpc-i8086.sh`, needs `fpc`, `make`, `nasm`, Open Watcom `wlink`) into
