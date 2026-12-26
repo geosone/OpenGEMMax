@@ -410,9 +410,9 @@ pr_malloc(caddr, csize)
 	{
 	  gl_okalloc++;
 	  sh[id].sh_loadable = TRUE;
-	  pr_load(id);			/* make sure this memory is ok	*/
+	  pr_load(id);			(* make sure this memory is ok	*)
 	  sh[id].sh_loadable = FALSE;
-	  pr_load(rlr->p_pid);		/* load current process back	*/
+	  pr_load(rlr->p_pid);		(* load current process back	*)
 	}
 	else
 	  id = NIL;

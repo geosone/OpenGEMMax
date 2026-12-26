@@ -147,9 +147,9 @@ mn_text(tree, item, ptext)
 
 /* Appears to not be used GR 9-3-86
 
-/*
+(*
 *	Routine to find a desk accessory id number given a process descriptor.
-*/
+*)
 	WORD
 mn_getda(ppd)
 	PD		*ppd;

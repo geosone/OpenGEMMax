@@ -191,7 +191,7 @@ chkkbd()
 	     (kstat != kstate) )
 	  {
 	    cli();
-	    forkq(kchange, achar, kstat);
+	    forkq(kchange, (((LONG)(UWORD)(kstat) << 16) | (UWORD)(achar)));
 	    sti();
 	  }
 	}
@@ -290,7 +290,7 @@ disp()
 	{
 
 
-	  psetup(rlr, &ap_accexit);		/* force a terminate	*/
+	  psetup(rlr, &ap_accexit);		-- force a terminate --
 	}
 */
 #endif

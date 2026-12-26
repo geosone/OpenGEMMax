@@ -1,0 +1,19 @@
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc2/obdefs.h(89): Warning! W140: Definition of macro 'DEFAULT' not identical to previous definition
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc2/obdefs.h(89): Note! I2002: 'DEFAULT' defined in: /tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc2/portab.h(43)
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc2/crysbind.h(135): Warning! W140: Definition of macro 'OP_CODE' not identical to previous definition
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc2/crysbind.h(135): Note! I2002: 'OP_CODE' defined in: /tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc2/gemlib.h(143)
+GEMPRLIB.C(88): Warning! W107: Missing return value for function 'pr_create'
+GEMPRLIB.C(108): Warning! W131: No prototype found for function 'dbg'
+GEMPRLIB.C(155): Warning! W107: Missing return value for function 'pr_menu'
+GEMPRLIB.C(181): Warning! W107: Missing return value for function 'pr_exec'
+GEMPRLIB.C(190): Warning! W107: Missing return value for function 'gsx_prcall'
+GEMPRLIB.C(234): Warning! W131: No prototype found for function 'mn_bar'
+GEMPRLIB.C(235): Warning! W131: No prototype found for function 'dsptch'
+GEMPRLIB.C(265): Warning! W131: No prototype found for function 'pr_gpid'
+GEMPRLIB.C(267): Warning! W131: No prototype found for function 'pr_scpid'
+GEMPRLIB.C(329): Warning! W113: Pointer type mismatch
+GEMPRLIB.C(329): Note! I2006: operator '=='
+GEMPRLIB.C(329): Note! I2007: first operand type is 'struct pd *'
+GEMPRLIB.C(329): Note! I2008: second operand type is 'char *'
+GEMPRLIB.C(338): Warning! W131: No prototype found for function 'psetup'
+GEMPRLIB.C(378): Warning! W107: Missing return value for function 'pr_scpid'

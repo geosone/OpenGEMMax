@@ -81,7 +81,6 @@ EXTERN VOID	sh_main();
 #if I8086
 EXTERN VOID	start();
 #endif
-#endif
 
 #if MC68K
 BYTE	start[SIZE_AFILE];		/* can't play the same	*/
@@ -509,8 +508,8 @@ sh_init()
 						/*   for the application*/
 	    pdst = &s_tail[1];
 /*
-	    if ( (*psrc) &&			/* if tail then take	*/
-	       (*psrc != 0x0D) &&		/*  out first space	*/
+	    if ( (*psrc) &&			(* if tail then take	*)
+	       (*psrc != 0x0D) &&		(*  out first space	*)
 	       (*psrc == ' ') )
 	          psrc++;
 */

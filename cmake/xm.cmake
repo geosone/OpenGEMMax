@@ -1,5 +1,5 @@
 # Helpers for the 16-bit DOS build (wcc, wasm/jwasm, wlink).
-set(XM_CFLAGS -bt=dos -ms -zq -s -os -j -fpc -D__GEMXM__ CACHE STRING "wcc flags")
+set(XM_CFLAGS -bt=dos -ms -zq -s -os -j -fpc -D__GEMXM__ -DMULTIAPP=1 CACHE STRING "wcc flags")
 
 # xm_c_objects(<var> <incdirs-list> <src>...) : one wcc command per source,
 # the object names go to <var>

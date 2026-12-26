@@ -184,7 +184,7 @@ sh_write(doex, isgem, isover, pcmd, ptail)
 	{
 	  sh_fixtail(FALSE);
 						/* run it above us	*/
-	  if ( sh_find(ad_scmd, NULLPTR) )
+	  if ( sh_find(ad_scmd, (WORD (*)())0) )
 	  {
 #if GEMDOS
 	    dos_exec(ad_scmd, ad_envrn, ad_stail);
@@ -884,7 +884,7 @@ ldagain:
 sh_read(ADDR(cmd), ADDR(tail));
 dbg("command=%s,tail=%s\r\n",cmd,tail);
 
-	if ( !sh_find(ad_scmd, NULLPTR/*(isacc ? NULLPTR : &sh_show)*/) )
+	if ( !sh_find(ad_scmd, (WORD (*)())0/*(isacc ? NULLPTR : &sh_show)*/) )
 	{
 					/* error, cant find app or acc	*/
 	  goto ldend;

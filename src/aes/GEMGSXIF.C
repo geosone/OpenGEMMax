@@ -190,7 +190,7 @@ gsx_init()
 {
 	gsx_wsopen();
 	gsx_start();
-	gsx_setmb(&far_bcha, &far_mcha, &drwaddr);
+	gsx_setmb((UWORD *)&far_bcha, (UWORD *)&far_mcha, &drwaddr);
 	gsx_ncode(MOUSE_ST, 0, 0); 
 	xrat = ptsout[0];
 	yrat = ptsout[1];
@@ -235,7 +235,7 @@ gsx_graphic(tographic)
 	  {
 	    contrl[5] = 2;
 	    gsx_ncode(5, 0, 0);
-	    gsx_setmb(&far_bcha, &far_mcha, &drwaddr);
+	    gsx_setmb((UWORD *)&far_bcha, (UWORD *)&far_mcha, &drwaddr);
 	  }
 	  else
 	  {
@@ -255,7 +255,7 @@ gsx_wsopen()
 	for(i=0; i<10; i++)
 	  intin[i] = 1;
 	intin[10] = 2;			/* device coordinate space */
-	v_opnwk( &intin[0], &gl_handle, &gl_ws );
+	v_opnwk( &intin[0], &gl_handle, (WORD *)&gl_ws );
 	gl_graphic = TRUE;
 }
 
@@ -310,7 +310,7 @@ bb_set(sx, sy, sw, sh, pts1, pts2, pfd, psrc, pdst)
 	pts2[3] = sh - 1 ;
 
 	gsx_fix(pfd, 0, 0, 0, 0);
-	vro_cpyfm( S_ONLY, &ptsin[0], psrc, pdst );
+	vro_cpyfm( S_ONLY, &ptsin[0], (WORD *)psrc, (WORD *)pdst );
 	gsx_mon();
 }
 

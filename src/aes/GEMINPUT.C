@@ -192,7 +192,7 @@ b_click(state)
 	      gl_bdely = gl_dclick;
 	    }
 	    else
-	      forkq(bchange, state, 1);
+	      forkq(bchange, (((LONG)(UWORD)(1) << 16) | (UWORD)(state)));
 	  }
 						/* update true state of	*/
 						/*   the mouse		*/
@@ -220,10 +220,10 @@ b_delay(amnt)
 	  gl_bdely -= amnt;
 	  if ( !(gl_bdely) )
 	  {
-	    forkq(bchange, gl_bdesired, gl_bclick);
+	    forkq(bchange, (((LONG)(UWORD)(gl_bclick) << 16) | (UWORD)(gl_bdesired)));
 	    if (gl_bdesired != gl_btrue)
 	    {
-	      forkq(bchange, gl_btrue, 1);
+	      forkq(bchange, (((LONG)(UWORD)(1) << 16) | (UWORD)(gl_btrue)));
 	    }
 	  }
 	}
@@ -473,7 +473,7 @@ mchange(rx, ry)
 	if ( (gl_mowner != ctl_pd) &&
 	     (button == 0x0) &&
 	     (gl_mntree) &&
-	     (in_mrect(&gl_ctwait.m_out)) )
+	     (in_mrect((MOBLK *)&gl_ctwait.m_out)) )
 	  gl_mowner = ctl_pd;
 	post_mb(TRUE, gl_mowner->p_cda->c_msleep, xrat, yrat);
 }
@@ -646,7 +646,7 @@ amouse(e, pmo)
 						/*   out) signal	*/
 						/*   immediately	*/
 	if ( (rlr == gl_mowner) &&
-	     (in_mrect(&mob.m_out)) )
+	     (in_mrect((MOBLK *)&mob.m_out)) )
 	  azombie(e, 0);
 	else
 	{

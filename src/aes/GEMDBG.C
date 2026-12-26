@@ -19,13 +19,13 @@
 
 #define  MAXSTR    140
 
-EXTERN WORD	bio_kb();
+EXTERN WORD	bio_kb(WORD);
 EXTERN WORD	dos_write();
 
 
 #if HIGH_C
 VOID	dbg_putc();
-VOID	dbg();
+VOID	dbg(BYTE *fmt, ...);
 VOID	_dprintf();
 VOID	_prt10();
 VOID	_prtl10();
@@ -146,9 +146,7 @@ static  WORD	idx;
 
 /****************************************************************/
 	VOID
-dbg( fmt, args)
-BYTE   *fmt;
-WORD   args;
+dbg(BYTE *fmt, ...)
 {
    static BYTE *p;
    int i;
@@ -157,7 +155,7 @@ WORD   args;
 return;
 
    for(idx=0;idx<MAXSTR;idx++) outbuf[idx] = '\0';
-   _dprintf( outbuf, fmt, &args);
+   _dprintf( outbuf, fmt, (WORD *)(&fmt + 1));
 
    for (p=outbuf; *p!='\0'; p++)
    {
@@ -182,13 +180,10 @@ dbgcpy( to, from )
 
 /****************************************************************/
 	VOID
-sprintf( buf, fmt, args)
-BYTE   *buf;
-BYTE   *fmt;
-WORD   args;
+sprintf(BYTE *buf, BYTE *fmt, ...)
 {
    for(idx=0;idx<MAXSTR;idx++) outbuf[idx] = '\0';
-   _dprintf(outbuf, fmt, &args);
+   _dprintf(outbuf, fmt, (WORD *)(&fmt + 1));
    dbgcpy( buf, outbuf );
 }
 

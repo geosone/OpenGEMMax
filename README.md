@@ -36,15 +36,17 @@ Done:
 - Source tree sorted: sources in `src/`, the old release in `reference/`.
 - Ctrl-Z end-of-file bytes removed from the DOS sources (Open Watcom stops at
   them).
-- CMake build with an Open Watcom toolchain file; 21 of 33 AES C modules
-  compile unchanged.
+- CMake build with an Open Watcom toolchain file; all 31 AES C modules
+  compile (-DMULTIAPP=1).  Changes for Watcom: nested comments (Lattice
+  allowed them, `cmake/denest.py`), K&R calls with packed LONG arguments
+  (`forkq`, `dos_func`), pointer casts, varargs of `dbg`/`sprintf`.
 - Compatibility, measured with the original binaries (QEMU, MS-DOS 6.22):  the
   desktop starts without a memory manager and with Open 386MAX 9.00
   (`DOS=HIGH,UMB`).
 
 Planned:
 
-- The other 12 AES C modules (prototype and pointer type fixes).
+- The C modules of Desktop and GDOS.
 - The A86 modules to JWasm or C (`LARGE.A86` as C with far pointers); AES linked
   and compared with the finished `GEM.EXE`.
 - GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,

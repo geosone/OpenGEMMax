@@ -548,7 +548,7 @@ w_bldbar(kind, istop, w_bar, sl_value, sl_size, x, y, w, h)
 	    space = (isvert) ? h : w;
 
 	    w_barcalc(isvert, space, sl_value, sl_size, min_sld, 
-		  &W_ACTIVE[W_VELEV].ob_x, &W_ACTIVE[W_HELEV].ob_x);
+		  (GRECT *)&W_ACTIVE[W_VELEV].ob_x, (GRECT *)&W_ACTIVE[W_HELEV].ob_x);
 
 	    obj = (isvert) ? W_VELEV : W_HELEV;
 	    W_ACTIVE[obj].ob_head = W_ACTIVE[obj].ob_tail = NIL;
@@ -889,7 +889,7 @@ w_update(bottom, pt, top, moved, usetrue)
 						/*   a window's border	*/
 	      gsx_sclip(pt);
 	      					/* CHANGED 1/10/86 LKW	*/
-/*	      w_clipdraw(top, 0, MAX_DEPTH, 2);	/* from FALSE to 2	*/
+/*	      w_clipdraw(top, 0, MAX_DEPTH, 2);	(* from FALSE to 2	*)
 */
 	      w_cpwalk(top, 0, MAX_DEPTH, usetrue);
 						/* let appl. draw inside*/
@@ -1793,7 +1793,7 @@ wm_get(w_handle, w_field, poutwds)
 		break;
 	}
 	if (which != -1)
-	  w_getsize(which, w_handle, &poutwds[0]);
+	  w_getsize(which, w_handle, (GRECT *)&poutwds[0]);
 }
 
 	WORD
@@ -1882,7 +1882,7 @@ wm_set(w_handle, w_field, pinwds)
 		ob_order(gl_wtree, w_handle, NIL);
 						/* fall thru	*/
 	  case WF_CXYWH:
-		draw_change(w_handle, &pinwds[0]);
+		draw_change(w_handle, (GRECT *)&pinwds[0]);
 		break;
 	  case WF_TOP:
 		if (w_handle != gl_wtop)
@@ -1940,7 +1940,7 @@ wm_set(w_handle, w_field, pinwds)
 	  }
 	}
 	if (which != -1)
-	  w_strchg(w_handle, which, pinwds[0], pinwds[1]);
+	  w_strchg(w_handle, which, (((LONG)(UWORD)(pinwds[1]) << 16) | (UWORD)(pinwds[0])));
 						/* give up the sync	*/
 	wm_update(FALSE);
 }

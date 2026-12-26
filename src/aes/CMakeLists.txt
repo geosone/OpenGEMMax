@@ -1,9 +1,8 @@
-# AES (GEM.EXE).  Step 1:  the C modules that compile with Open Watcom
-# unchanged; the others (see XM_AES_TODO) need small source changes, the
-# A86 modules are ported to JWasm / C next.
+# AES (GEM.EXE).  Step 1:  the C modules (FOO.C and OPTIMIZE.C are a test and
+# an optimiser stub, not part of GEM.EXE); the A86 modules are ported to
+# JWasm / C next.
 file(GLOB AES_C RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS *.C)
-set(XM_AES_TODO GEMDBG.C GEMDISP.C GEMDOS.C GEMGSXIF.C GEMINIT.C GEMINPUT.C
-    GEMMNLIB.C GEMPRLIB.C GEMSHLIB.C GEMWMLIB.C)
+set(XM_AES_TODO)
 set(AES_OK ${AES_C})
 list(REMOVE_ITEM AES_OK ${XM_AES_TODO} FOO.C OPTIMIZE.C)
 
