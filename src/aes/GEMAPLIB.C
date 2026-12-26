@@ -94,7 +94,7 @@ ap_rdwr(code, p, length, pbuff)
 	LONG		pbuff;
 {
 	QPB		m;
-	MK('['); MK('0'+((code>>4)&15)); MK('0'+(code&15)); MK(']');
+	MK('R'); MK('0'+((code>>4)&15)); MK('0'+(code&15)); MK('r');
 						/* do quick version if	*/
 						/*   it is standard 16	*/
 						/*   byte read and the	*/

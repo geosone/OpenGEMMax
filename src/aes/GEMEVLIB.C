@@ -74,6 +74,7 @@ ev_block(code, lvalue)
 	WORD		code;
 	LONG		lvalue;
 {
+	MK('B'); MK('0'+((code>>4)&15)); MK('0'+(code&15));
 	mwait( iasync(code, lvalue) );
 	return( apret(code) );
 }

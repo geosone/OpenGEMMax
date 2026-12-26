@@ -225,7 +225,7 @@ switchto:
 	iret				; no, really ???
 ;
 	.data
-dspstk_base	dw	192 dup (?)
+dspstk_base	dw	512 dup (?)
 dspstk	dw	0
 ;
 	end

@@ -49,7 +49,15 @@ MARK	macro	c
 	endif
 	endm
 	.code
-	PUBLIC	start
+	PUBLIC	start, ssave_area
+;
+; the first 2048 bytes of the code segment are not code:  the AES uses them as
+; its save area (DESKTOP.INF is read here, the new environment is built here;
+; GEMINIT.C ad_ssave).  The original reused its start-up code for that, which
+; only works with the original link order.  Must be paragraph aligned.
+ssave_area:
+	db	2048 dup (0)
+;
 	extrn	gomain:near
 	extrn	terminate:near
 	extrn	sizeglo:near
@@ -289,6 +297,7 @@ terminmsg db	0dh,0ah
 	db	'$'
 ;
 ;
+gintstk_base dw	256 dup (?)	; interrupt stack (grows down from _gintstk)
 _gintstk dw	0
 ;
 ;

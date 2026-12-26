@@ -20,6 +20,7 @@
 #include <obdefs.h>
 #include <taddr.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 
 #define DESKWH	0x0
 
@@ -708,6 +709,7 @@ ap_sendmsg(ap_msg, type, towhom, w3, w4, w5, w6, w7)
 	WORD		w3, w4, w5, w6, w7;
 {
 	ap_msg[0] = type;
+	MK('S'); MK('0'+((type>>4)&15)); MK('0'+(type&15));
 	ap_msg[1] = rlr->p_pid;
 	ap_msg[2] = 0;
 	ap_msg[3] = w3;

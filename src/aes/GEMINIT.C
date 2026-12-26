@@ -80,6 +80,7 @@ EXTERN VOID	sh_main();
 						/* in GEMINIT.C		*/
 #if I8086
 EXTERN VOID	start();
+EXTERN VOID	ssave_area();			/* GEMSTART.ASM, SIZE_AFILE bytes */
 #endif
 
 #if MC68K
@@ -197,7 +198,7 @@ ini_dlongs()
 						/*   so new environment	*/
 						/*   can be copied here	*/
 #if I8086
-	ad_ssave = LLCS() + LW(&start);
+	ad_ssave = LLCS() + LW(&ssave_area);
 						/* init. long pointer	*/
 						/*   to global array	*/
 						/*   which is used by	*/
