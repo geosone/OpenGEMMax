@@ -308,6 +308,7 @@ disp2()
 #ifdef TRACE
 	{ WORD *q = rlr->p_uda->u_spsuper; int k; MK('['); MK('0'+rlr->p_pid); MK(':');
 	  for (k=0;k<3;k++) { WORD v=q[k]; MK("0123456789abcdef"[(v>>12)&15]); MK("0123456789abcdef"[(v>>8)&15]); MK("0123456789abcdef"[(v>>4)&15]); MK("0123456789abcdef"[v&15]); MK(' '); }
+	  { WORD v=(WORD)q; MK('@'); MK("0123456789abcdef"[(v>>12)&15]); MK("0123456789abcdef"[(v>>8)&15]); MK("0123456789abcdef"[(v>>4)&15]); MK("0123456789abcdef"[v&15]); }
 	  MK(']'); }
 #endif
 	switchto(rlr->p_uda);

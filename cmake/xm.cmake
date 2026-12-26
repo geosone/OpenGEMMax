@@ -1,3 +1,4 @@
+file(GLOB XM_HEADERS ${CMAKE_SOURCE_DIR}/src/aes/*.H ${CMAKE_SOURCE_DIR}/src/aes/*.h)
 # Helpers for the 16-bit DOS build (wcc, wasm/jwasm, wlink).
 set(XM_CFLAGS -bt=dos -ms -zq -s -os -j -fpc -D__GEMXM__ -DMULTIAPP=1 -fi=${CMAKE_SOURCE_DIR}/src/aes/xmabi.h CACHE STRING "wcc flags")
 
@@ -16,7 +17,7 @@ function(xm_c_objects var incdirs)
     add_custom_command(OUTPUT ${o}
       COMMAND ${CMAKE_COMMAND} -E env WATCOM=${WATCOM} ${XM_WCC} ${XM_CFLAGS} ${inc}
               -fo=${o} ${CMAKE_CURRENT_SOURCE_DIR}/${src}
-      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${src} ${CMAKE_SOURCE_DIR}/src/aes/xmabi.h
+      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${src} ${CMAKE_SOURCE_DIR}/src/aes/xmabi.h ${XM_HEADERS}
       COMMENT "wcc ${src}" VERBATIM)
     list(APPEND objs ${o})
   endforeach()

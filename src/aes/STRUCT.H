@@ -30,7 +30,7 @@ typedef UWORD	EVSPEC;
 #define NUM_EEVBS (NUM_ACCS * 5)	/* 5 * the number of externalPDs*/
 #define KBD_SIZE 8
 #define QUEUE_SIZE 128
-#define STACK_SIZE 448
+#define STACK_SIZE 1024		/* words per process (Lattice needed 448, wcc frames are bigger) */
 #define NFORKS 32
 
 CQUEUE
