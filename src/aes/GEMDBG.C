@@ -467,3 +467,8 @@ dbglen( p )
 }
 */
 #endif
+
+#ifdef TRACE
+#include <xmtrace.h>
+VOID xhex(v) WORD v; { WORD i; for (i=12; i>=0; i-=4) MK("0123456789abcdef"[(v>>i)&15]); MK(0x20); }
+#endif

@@ -68,8 +68,9 @@ obaddr:
 	add	di,ax
 	add	di,ax		;find tree offset + ( 24 * obj )
 	mov	bx,[bp+fld_off]
-	add	bx, di		; add in field offset
-	mov	ax,es
+	add	di,bx		; add in field offset
+	mov	dx,es		; result DX:AX (seg:off) as wcc expects a long
+	mov	ax,di
 	pop	es
 	pop	bp
 	ret

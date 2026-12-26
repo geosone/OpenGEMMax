@@ -14,6 +14,7 @@
 */
 
 #include <portab.h>
+#include <xmtrace.h>
 #include <machine.h>
 #include <obdefs.h>
 #include <gsxdefs.h>
@@ -549,6 +550,7 @@ gsx_tblt(tb_f, x, y, tb_nc)
 	WORD		i;
 	WORD		pts_height;
 
+	MK('T'); xhex(x); xhex(y); xhex(tb_nc); xhex(gl_wchar); xhex(gl_hchar); xhex(gl_hptschar);
 	if (tb_f == IBM)
 	{
 	  if (tb_f != gl_font)

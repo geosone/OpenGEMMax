@@ -4,6 +4,7 @@
 extern VOID xmark(BYTE c);
 #pragma aux xmark = "out 0e9h,al" parm [al];
 #define MK(c) xmark(c)
+extern VOID xhex(WORD v);
 #else
 #define MK(c)
 #endif
