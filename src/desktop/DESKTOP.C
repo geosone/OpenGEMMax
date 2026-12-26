@@ -1218,23 +1218,7 @@ gemain()
 	desk_wait(TRUE);
 	wind_update(END_UPDATE);
 						/* initialize resources	*/
-	{				/* language:  GEMLANG=xx selects DESKTOP.Rxx */
-	  LONG		lp;
-	  BYTE		rsn[16];
-	  WORD		ok;
-
-	  ok = FALSE;
-	  shel_envrn(ADDR(&lp), ADDR("GEMLANG="));
-	  if ( (lp) && (LBGET(lp)) && (LBGET(lp + 1L)) )
-	  {
-	    strcpy("DESKTOP.R  ", &rsn[0]);
-	    rsn[9] = toupper(LBGET(lp));
-	    rsn[10] = toupper(LBGET(lp + 1L));
-	    ok = rsrc_load( ADDR(&rsn[0]) );
-	  }
-	  if ( !ok )
-	    rsrc_load( ADDR("DESKTOP.RSC") );
-	}
+	rsrc_load( ADDR("DESKTOP.RSC") );
 						/* initialize menus and	*/
 						/*   dialogs		*/
 	for(ii = 0; ii < NUM_ADTREES; ii++)

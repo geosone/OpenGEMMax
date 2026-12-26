@@ -15,9 +15,9 @@ as the English text.  The text is cp437 (umlauts work with the IBM fonts).
     cmake --build build --target lang        ->  build/lang/<code>/GEMBOOT/GEM.R<CODE>, GEMDESK/DESKTOP.R<CODE>
 
 Choosing the language:  `SET GEMLANG=DE` (two letters, in AUTOEXEC.BAT or at the DOS prompt) before
-starting GEM.  The AES then loads `GEM.RDE` and the Desktop `DESKTOP.RDE` (the files
+starting GEM.  The AES itself (`rs_readit`, so every program that loads a resource, Desktop and Output included) turns `NAME.RSC` into `NAME.RDE`, i.e. loads `GEM.RDE`, `DESKTOP.RDE`, `OUTPUT.RDE` (the files
 `cmake --build build --target lang` puts in `build/lang/de/GEMBOOT` and `.../GEMDESK`; copy them next to
 `GEM.RSC` and `DESKTOP.RSC`);  without `GEMLANG`, or when the language file is missing, the `.RSC` files
 (English) are used.  So several languages can sit side by side (`GEM.RDE`, `GEM.RFR`, ...).
-A new language is a new directory with the same two tables.  OUTPUT.RSC is translated too (`OUTPUT.APP` itself still loads only `OUTPUT.RSC`:  copy `OUTPUT.RDE` over it).  Not covered yet:  GEMSETUP.MSG,
+A new language is a new directory with the same two tables.  OUTPUT.RSC is translated too .  Not covered yet:  GEMSETUP.MSG,
 GDOS messages, texts compiled into the C code.

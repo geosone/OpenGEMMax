@@ -450,8 +450,44 @@ rs_saddr(pglobal, rtype, rindex, rsaddr)
 *	case of the GEM resource file this workstation will not have
 *	been loaded into memory yet.
 */
+/*
+*	Read a resource file.  Language:  with GEMLANG=xx in the DOS environment
+*	the file NAME.Rxx (the same name, extension RSC -> Rxx, e.g. GEM.RDE) is
+*	tried first, then NAME.RSC.  Everything that loads a resource through the
+*	AES (GEM.RSC, the Desktop, Output, any application) gets it.
+*/
 	WORD
 rs_readit(pglobal, rsfname)
+	LONG		pglobal;
+	LONG		rsfname;
+{
+	LONG		lp;
+	BYTE		nm[80];
+	WORD		len;
+
+	sh_envrn(ADDR(&lp), ADDR("GEMLANG="));
+	if ( (lp) && (LBGET(lp)) && (LBGET(lp + 1L)) )
+	{
+	  LSTCPY(ADDR(&nm[0]), rsfname);
+	  nm[79] = 0;
+	  for (len = 0; nm[len]; len++)		/* length without the NULL */
+	    ;
+	  if ( (len > 4) && (len < 79) &&
+	       (toupper(nm[len-3]) == 'R') && (toupper(nm[len-2]) == 'S') &&
+	       (toupper(nm[len-1]) == 'C') && (nm[len-4] == '.') )
+	  {
+	    nm[len-2] = toupper(LBGET(lp));
+	    nm[len-1] = toupper(LBGET(lp + 1L));
+	    if ( rs_readit1(pglobal, ADDR(&nm[0])) )
+	      return(TRUE);
+	  }
+	}
+	return( rs_readit1(pglobal, rsfname) );
+}
+
+
+	WORD
+rs_readit1(pglobal, rsfname)
 	LONG		pglobal;
 	LONG		rsfname;
 {
