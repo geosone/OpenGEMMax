@@ -22,6 +22,7 @@
 #include <obdefs.h>
 #include <taddr.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 #include <crysbind.h>
 
 #if MULTIAPP
@@ -414,11 +415,13 @@ ctlmgr()
 						/* set defaults for 	*/
 						/*  multi wait		*/
 	gl_ctwait.m_out = FALSE;
+	MK('C');
 	rc_copy(&gl_rmenu, &gl_ctwait.m_x);
 	while(TRUE)
 	{
 						/* fix up ctrl rect	*/
 	  w_setactive();
+	MK('D');
 						/* wait for something to*/
 						/*   happen, keys need	*/
 						/*   to be eaten inc.	*/

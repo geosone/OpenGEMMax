@@ -19,6 +19,7 @@
 #include <basepage.h>
 #include <obdefs.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 						/* in DSPTCH88.C	*/
 EXTERN VOID	dsptch();
 						/* in QUEUE88.C		*/
@@ -152,15 +153,18 @@ iasync(afunc, aparm)
 	  eul = eul->e_nextp;
 	  bfill(sizeof(EVB), 0, e);
 	}
+	MK('E');
 						/* put in on list	*/
 	e->e_nextp = rlr->p_evlist;
 	rlr->p_evlist = e;
 	e->e_pd = (BYTE *) rlr;
 	e->e_flag = e->e_pred = 0;
+	MK('F');
 						/* find a free bit in	*/
 						/*   in the mask	*/
 	e->e_mask = afunc;
 	rlr->p_evbits |= e->e_mask;
+	MK('G');
 
 	switch(afunc)
 	{
@@ -173,6 +177,7 @@ iasync(afunc, aparm)
 	  case MU_SDMSG: aqueue(TRUE,e,aparm);	break;
 	  case MU_MUTEX: amutex(e,aparm);	break;
 	}
+	MK('Y');
 	return(e->e_mask);
 }
 

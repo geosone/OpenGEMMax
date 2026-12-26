@@ -19,6 +19,7 @@
 #include <basepage.h>
 #include <obdefs.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 
 						/* in ASYNC88.C		*/
 EXTERN EVSPEC	iasync();
@@ -159,6 +160,7 @@ ev_multi(flags, pmo1, pmo2, tmcount, buparm, mebuff, prets)
 	LONG		ljunk;
 
 	pid = rlr->p_pid;
+	MK('A');
 	psh = &sh[pid];
 	if ( psh->sh_state & SHRINK )		/* shrink accessory	*/
 	{
@@ -174,7 +176,9 @@ ev_multi(flags, pmo1, pmo2, tmcount, buparm, mebuff, prets)
 						/*   keystroke & then	*/
 						/*   clear out the forkq*/
 	chkkbd();
+	MK('B');
 	forker();
+	MK('C');
 						/*   a keystroke	*/
 	if (flags & MU_KEYBD)
 	{
@@ -246,12 +250,14 @@ ev_multi(flags, pmo1, pmo2, tmcount, buparm, mebuff, prets)
 						/* wait for a keystroke	*/
 	  if (flags & MU_KEYBD)
 	    iasync( MU_KEYBD, 0x0L );
+	MK('D');
 						/* wait for a button	*/
 	  if (flags & MU_BUTTON)
 	    iasync( MU_BUTTON, buparm ); 
 						/* wait for mouse rect.	*/
 	  if (flags & MU_M1)
 	    iasync( MU_M1, ADDR(pmo1) ); 
+	MK('L');
 						/* wait for mouse rect.	*/
 	  if (flags & MU_M2)
 	    iasync( MU_M2, ADDR(pmo2) ); 
@@ -260,6 +266,7 @@ ev_multi(flags, pmo1, pmo2, tmcount, buparm, mebuff, prets)
 	  {
 	    m.qpb_ppd = rlr;
 	    m.qpb_cnt = 16;
+	MK('M');
 #if MULTIAPP
 	    m.qpb_buf = ADDR(&evbuff[0]);
 #endif
@@ -267,12 +274,14 @@ ev_multi(flags, pmo1, pmo2, tmcount, buparm, mebuff, prets)
 	    m.qpb_buf = mebuff;
 #endif
 	    iasync( MU_MESAG, ADDR(&m) );
+	MK('P');
 	  }
 						/* wait for timer	*/
 	  if (flags & MU_TIMER)
 	    iasync( MU_TIMER, tmcount / gl_ticktime );
 						/* wait for events	*/
 	  which = mwait( flags );
+	MK('Q');
 						/* cancel outstanding	*/
 						/*   events		*/
 	  which |= acancel( flags );

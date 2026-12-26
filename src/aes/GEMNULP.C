@@ -20,6 +20,7 @@
 #include <struct.h>
 #include <basepage.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 
 EXTERN VOID	sh_ldapp();
 GLOBAL WORD	recv_msg[8];
@@ -57,6 +58,7 @@ nulmgr()
 
 	while(TRUE)
 	{
+	MK('N');
 	  ev_which = ev_multi(MU_KEYBD | MU_MESAG, 
 			&mb, &mb, 
 			0x0L, 0x0001ff01L, ADDR(&recv_msg[0]), &rets[0]);

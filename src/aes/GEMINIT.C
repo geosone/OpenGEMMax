@@ -833,6 +833,7 @@ main()
 						/* remember current	*/
 						/*   desktop directory	*/
 	  sh_curdir(ad_scdir);
+	MK('c');
 	  					/* read the desktop.inf	*/
 						/* 2/20/86 LKW		*/
 #if SINGLAPP

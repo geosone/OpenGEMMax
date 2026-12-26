@@ -19,6 +19,7 @@
 #include <basepage.h>
 #include <obdefs.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 
 #define KEYSTOP 0x00002b1cL			/* control backslash	*/
 						/* in INPUT88.C		*/
@@ -236,9 +237,13 @@ schedule()
 /************************************************************************/
 
 	VOID
-disp()
+disp2()
 {
 	REG PD		*p;
+/* disp() itself is in GEMASM.ASM:  savestat() needs the stack frame of the
+ * Lattice prolog (BP frame with two words of local storage), which a
+ * C function does not have;  disp saves the state and calls disp2() on the
+ * dispatcher stack. */
 /* savestate() is a machine (& compiler) dependent routine which:
  *	1) saves any flags that will be trashed by the TAS
  *	2) if (indisp) restore flags, return to dsptch caller
@@ -246,7 +251,7 @@ disp()
  *		save machine state, 
  *		return to dsptch here 
  */
- 	savestat(rlr->p_uda);
+ 	MK('g');
 						/* take the process p	*/
 						/*   off the ready list	*/
 						/*   root		*/
@@ -267,6 +272,7 @@ disp()
 	    forker();
 	  schedule();
 	} while (fpcnt);
+	MK('i');
 
 
 /* switchto() is a machine dependent routine which:
@@ -293,6 +299,12 @@ disp()
 	  psetup(rlr, &ap_accexit);		-- force a terminate --
 	}
 */
+#endif
+	MK('j');
+#ifdef TRACE
+	{ WORD *q = rlr->p_uda->u_spsuper; int k; MK('['); MK('0'+rlr->p_pid); MK(':');
+	  for (k=0;k<3;k++) { WORD v=q[k]; MK("0123456789abcdef"[(v>>12)&15]); MK("0123456789abcdef"[(v>>8)&15]); MK("0123456789abcdef"[(v>>4)&15]); MK("0123456789abcdef"[v&15]); MK(' '); }
+	  MK(']'); }
 #endif
 	switchto(rlr->p_uda);
 }

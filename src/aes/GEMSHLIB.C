@@ -23,6 +23,7 @@
 #include <dos.h>
 #include <gem.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 #include <gemerr.h>
 
 #if MULTIAPP
@@ -1167,22 +1168,31 @@ sh_main()
 	  pr_scpid(ii, FALSE);
 	}
 	sh[1].sh_loadable = TRUE;
+	MK('S');
 	pr_menu(ADDR(desk_str[0]), ADDR(&gl_dacnt));
+	MK('T');
 						/* allocate screen space*/
 	gsx_malloc();
+	MK('U');
 	ratinit();
+	MK('V');
 						/* fix up aes channel	*/
 	ret = pr_shrink(SCR_MGR, TRUE, &gl_strtaes, &gl_endaes);
+	MK('W');
 	if (ret == 0) /* no error */
 	{
 	  sh_rdinf();
+	MK('X');
 	  sh_ldacc();		
+	MK('Y');
 					     /* create the desktop chnl */
 	  pr_create(rlr->p_pid, gl_endaes, 0L, FALSE, TRUE);
+	MK('Z');
 						/* do the exec		*/
 	  LBCOPY( ad_scmd, ADDR( gl_shcmd), 128);
 	  LBCOPY(ad_stail, ADDR(gl_shtail), 128);
 
+	MK('L');
 	  sh_ldapp();
 	}
 	else

@@ -14,8 +14,8 @@
 	option	casemap:none
 
 	public	savestat, switchto, gotopgm, dsptch, usergo, psetup
-	public	dspstk
-	extrn	disp:near
+	public	dspstk, disp
+	extrn	disp2:near
 	extrn	_rlr:word, _indisp:byte
 
 	.code
@@ -78,6 +78,22 @@ dsp1:	sub	sp,4		; leave 1 extra word
 	jmp	disp
 ;
 ;
+;
+; disp() -- the dispatcher entry, jumped to from dsptch.  It has the frame
+; of Lattice'"'"'s prolog (push bp / sub sp,4 / mov bp,sp) that savestat relies
+; on;  after savestat the rest runs in disp2() (GEMDISP.C) on the dispatcher
+; stack and ends in switchto, so it does not return.
+;
+disp:
+	push	bp
+	sub	sp,4
+	mov	bp,sp
+	mov	si,_rlr
+	push	word ptr [si+4]		; rlr->p_uda
+	call	savestat
+	mov	sp,bp
+	call	disp2
+	jmp	short $			; not reached
 ;
 ; usergo(addr) -- execute in user mode
 ;

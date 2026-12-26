@@ -19,6 +19,7 @@
 #include <basepage.h>
 #include <obdefs.h>
 #include <gemlib.h>
+#include <xmtrace.h>
 
 #define MB_DOWN 0x01
 						/* in DOSIF.A86		*/
@@ -548,6 +549,7 @@ akbin(e, addr)
 	  azombie(e, dq(&rlr->p_cda->c_q) );
 	else					/* time to zzzzz...	*/
 	  evinsert(e, &rlr->p_cda->c_iiowait);
+	MK('H');
 }
 
 
@@ -641,7 +643,9 @@ amouse(e, pmo)
 {
 	MOBLK		mob;
 
+	MK('0');
 	LBCOPY(ADDR(&mob), pmo, sizeof(MOBLK));
+	MK('1');
 						/* if already in (or	*/
 						/*   out) signal	*/
 						/*   immediately	*/
@@ -655,8 +659,11 @@ amouse(e, pmo)
 	  else
 	    e->e_flag &= ~EVMOUT;
 	  e->e_parm = HW(mob.m_x) + mob.m_y;
+	MK('3');
 	  e->e_return = HW(mob.m_w) + mob.m_h;
+	MK('4');
 	  evinsert(e, &rlr->p_cda->c_msleep );
+	MK('5');
 	}
 }
 
