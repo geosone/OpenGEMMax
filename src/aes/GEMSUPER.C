@@ -26,6 +26,7 @@
 */
 
 #include <portab.h>
+#include <xmtrace.h>
 #include <machine.h>
 #include <struct.h>
 #include <basepage.h>
@@ -96,6 +97,7 @@ crysbind(opcode, pglobal, int_in, int_out, addr_in, addr_out)
 	REG WORD	ret;
 	LONG		start, end;
 
+	MK('<'); xhex(opcode);
 	ret = TRUE;
 /*
 if (rlr->p_pid == 3) dbg("pid 3, AES call, opcode = %d\r\n", opcode);

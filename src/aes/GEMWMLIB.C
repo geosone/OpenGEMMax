@@ -1877,9 +1877,11 @@ wm_set(w_handle, w_field, pinwds)
 	GRECT		t;
 	WINDOW		*pwin;	
 
+	MK('{'); xhex(w_handle); xhex(w_field);
 	which = -1;
 						/* grab the window sync	*/
 	wm_update(TRUE);
+	MK('a');
 	pwin = &D.w_win[w_handle];
 	wbar = wm_gsizes(w_field, &osl, &osz); 
 	if (wbar)
@@ -1945,6 +1947,7 @@ wm_set(w_handle, w_field, pinwds)
 		  pwin->w_flags &= ~VF_KEEPWIN;
 		break;
 	}
+	MK('b');
 	if ( (wbar) &&
 	     (liketop) )
 	{
@@ -1962,6 +1965,7 @@ wm_set(w_handle, w_field, pinwds)
 	  w_strchg(w_handle, which, (((LONG)(UWORD)(pinwds[1]) << 16) | (UWORD)(pinwds[0])));
 						/* give up the sync	*/
 	wm_update(FALSE);
+	MK('}');
 }
 
 

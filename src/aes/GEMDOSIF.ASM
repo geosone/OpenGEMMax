@@ -47,6 +47,7 @@ ti_hinum dw	0
 	PUBLIC	retake
 	PUBLIC	setdsss
 	PUBLIC	supret
+	extrn	sizeuda:near
 	PUBLIC	far_call
 	PUBLIC	far_bcha
 	PUBLIC	far_mcha
@@ -659,22 +660,24 @@ newsuper:
 ;	p->err (word) from function (to go to d1, cx)
 ; sp->	super retadd
 ;
-supret: 
-	mov	di,bp			; play that shell game
-	mov	bp,sp
-	mov	ax,[bp+4]
-	mov	sp,di
-	add	sp,10			; skip retadd and parms
-;
+supret:
+;	the super stack top at gemcod entry is always the end of the process
+;	UDA (uda + sizeuda()):  do not derive it from the C frame of super()
+;	(Lattice: 10 bytes above bp;  wcc frames differ)
 	mov	bx,_rlr
 	mov	bx,[bx+04h]		; uda
+	push	bx
+	call	sizeuda
+	pop	bx
+	add	ax,bx			; top of the super stack
 	cli
 	mov	word ptr [bx],0		; not in super
-	mov[bx+2],sp
+	mov[bx+2],ax
 	mov[bx+4],ss
 	mov	sp,[bx+6]
 	mov	ss,[bx+8]
 	sti
+	xor	ax,ax
 	pop	ds
 	pop	es
 	pop	bp
