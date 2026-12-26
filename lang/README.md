@@ -14,6 +14,6 @@ as the English text.  The text is cp437 (umlauts work with the IBM fonts).
 
     cmake --build build --target lang        ->  build/lang/<code>/GEMBOOT/GEM.RSC, GEMDESK/DESKTOP.RSC
 
-Install a language by copying its two files over `C:\GEMBOOT\GEM.RSC` and `C:\GEMDESK\DESKTOP.RSC`.
+Switching at run time:  put `build/lang/*` as `C:\GEMLANG\<code>\...` and `lang/GEMLANG.BAT` on the path, then `GEMLANG DE` (or `GEMLANG EN`) copies that language's resource files over the installed ones;  restart GEM.  (Doing it by hand:  copy the two files over `C:\GEMBOOT\GEM.RSC` and `C:\GEMDESK\DESKTOP.RSC`.)  Choosing the language inside the AES (environment variable) needs the Desktop source built first, because `DESKTOP.RSC` is loaded by the Desktop.
 A new language is a new directory with the same two tables.  Not covered yet:  OUTPUT.RSC, GEMSETUP.MSG,
 GDOS messages, texts compiled into the C code.
