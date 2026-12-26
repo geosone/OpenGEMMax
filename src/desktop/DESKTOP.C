@@ -836,6 +836,19 @@ hndl_kbd(thechar)
 	  case ESCAPE:
 	  	do_chkall(TRUE);
 		break;
+	  case 0x1E01:			/* ^A  select all	*/
+		if (G.g_cwin)
+		{
+		  GRECT		ca;
+		  wind_get(G.g_cwin, WF_WXYWH, &ca.g_x, &ca.g_y, &ca.g_w, &ca.g_h);
+		  act_allchg(G.g_cwin, G.a_screen, G.g_croot, 0, &ca, &ca,
+			     SELECTED, TRUE, TRUE);
+		}
+		break;
+	  case 0x1117:			/* ^W  close window	*/
+		if (G.g_cwin)
+		  hot_close(G.g_cwin);
+		break;
 	  case ALTA:	/* Options: Install App	*/
 	  	if (can_iapp)		/* if it's ok to install app	*/
 		{
@@ -1102,7 +1115,11 @@ hndl_msg()
 		  do_xyfix(&gr.g_x, &gr.g_y);
 		  wind_set(G.g_rmsg[3], WF_CXYWH, gr.g_x, gr.g_y, gr.g_w, gr.g_h);
 		  if (G.g_rmsg[0] == WM_SIZED)
+		  {
 		    desk_verify(G.g_rmsg[3], TRUE);
+		    wind_get(G.g_rmsg[3], WF_WXYWH, &gr.g_x, &gr.g_y, &gr.g_w, &gr.g_h);
+		    do_wredraw(G.g_rmsg[3], gr.g_x, gr.g_y, gr.g_w, gr.g_h);
+		  }
 		  else
 		  {
 		    wind_get(G.g_rmsg[3], WF_WXYWH, &gr.g_x, &gr.g_y, &gr.g_w, &gr.g_h);

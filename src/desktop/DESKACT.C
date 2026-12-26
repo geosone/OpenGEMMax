@@ -685,8 +685,24 @@ act_bdown(wh, tree, root, in_mx, in_my, keystate, pc, pdobj)
 			/* rubber box to enclose a group of icons	*/
 	if ( (sobj == root) || (sobj == NIL) )
 	{
-	  r_set(&m, l_mx, l_my, 6, 6);
-	  graf_rubbox(m.g_x, m.g_y, 6, 6, &m.g_w, &m.g_h);
+					/* the box may also grow to the left and up */
+	  graf_rubbox(l_mx, l_my, 0x8000, 0x8000, &m.g_w, &m.g_h);
+	  m.g_x = l_mx;
+	  m.g_y = l_my;
+	  if (m.g_w < 0)
+	  {
+	    m.g_x += m.g_w;
+	    m.g_w = -m.g_w;
+	  }
+	  if (m.g_h < 0)
+	  {
+	    m.g_y += m.g_h;
+	    m.g_h = -m.g_h;
+	  }
+	  if (m.g_w < 6)
+	    m.g_w = 6;
+	  if (m.g_h < 6)
+	    m.g_h = 6;
 	  act_allchg(wh, tree, root, sobj, &m, pc, SELECTED, TRUE, TRUE);
 	} /* if */
 	else
