@@ -322,6 +322,10 @@ uhex_dig(wd)
 {
 	switch(*pcurr)
 	{
+	  case 'T':				/* Trash (Wastebasket) on the desktop	*/
+		pa->a_type = AT_ISTRSH;		/*   (restored:  GEM/1, Atari, OpenGEM)	*/
+		pa->a_flags = AF_ISCRYS | AF_ISGRAF | AF_ISDESK;
+		break;
 	  case 'M':				/* Storage Media	*/
 		pa->a_type = AT_ISDISK;
 		pa->a_flags = AF_ISCRYS | AF_ISGRAF | AF_ISDESK;
@@ -639,13 +643,14 @@ app_start()
 	    switch(*pcurr)
 	    {
 	      case 'M':				/* Media (Hard/Floppy)	*/
+	      case 'T':				/* Trash		*/
 	      case 'G':				/* GEM Application	*/
 	      case 'F':				/* File	(DOS w/o parms)	*/
 	      case 'f':				/*   use full memory	*/
 	      case 'P':				/* Parm	(DOS w/ parms)	*/
 	      case 'p':				/*   use full memory	*/
 	      case 'D':				/* Directory		*/
-			if ( *pcurr == 'M' )
+			if ( (*pcurr == 'M') || (*pcurr == 'T') )
 			  prevdisk = 'M';
 			else
 			{
@@ -853,6 +858,9 @@ app_save(todisk)
 	    case AT_ISDISK:
 		*pcurr++ = 'M';
 		break;
+	    case AT_ISTRSH:
+		*pcurr++ = 'T';
+		break;
 	    case AT_ISFILE:
 		if ( (pa->a_flags & AF_ISCRYS) &&
 		     (pa->a_flags & AF_ISGRAF) )
@@ -895,8 +903,9 @@ app_save(todisk)
 	  *pcurr++ = 0x0d;
 	  *pcurr++ = 0x0a;
 						/* skip standards	*/
-	  if ( (pa->a_type == AT_ISDISK) && 
-	       (pa->a_next->a_type != AT_ISDISK) )
+	  if ( ((pa->a_type == AT_ISDISK) || (pa->a_type == AT_ISTRSH)) && 
+	       (pa->a_next->a_type != AT_ISDISK) &&
+	       (pa->a_next->a_type != AT_ISTRSH) )
 	  {
 	    for(i=0; i<6; i++)
 	      pa = pa->a_next;

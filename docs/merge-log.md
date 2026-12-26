@@ -36,3 +36,12 @@ menu keyboard navigation and ALT shortcuts, window keys (ALT-F4/F5, PgUp/PgDn; o
 need to be forwarded from `chkkbd`), `form_do` arrows/default highlight, desktop image and colour categories
 (`XGRF_*`), 3D look, colour icons `G_CLRICN`, `prop_*`/`GEM.CFG`, `xapp_getinfo`, `xshl_*`, `MENU_CLICK`, silent fields,
 DBCS (deferred).  Needs the real rig or QEMU key tests;  each is a separate step.
+
+## Things Apple's 1985 lawsuit made DRI remove (restored here)
+Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtube 8uDhjq_vYm8; not watched, title only).
+- **Overlapping windows:** the AES never lost them (`w_cpwalk`, rect lists, compared with EmuTOS:  same);  ALT-F5 shows a full-size
+  window over another and the one below is redrawn correctly.  The Desktop only *starts* with two stacked windows.
+- **Trash can (Wastebasket) on the desktop:** the icon (`IG_TRASH`), the drop handling (`AT_ISTRSH` in `fun_disk`/`fun_wdst`) were still in the
+  Desktop code, only the INF entry and its parsing were gone.  Restored:  `#T` line in `DESKTOP.INF` (`app_parse`, INF reader, `app_save`),
+  menu items disabled for the trash (`ILL_TRSH`).  A ready INF is `src/desktop/DESKTOP.INF` (`#T000203FF   Wastebasket@ @`).
+  Not yet verified on screen:  the two Desktop windows cover the whole desktop (move/size them to see the icons).
