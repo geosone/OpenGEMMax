@@ -1,0 +1,217 @@
+T0.O3	 Desk 
+T0.O4	 File 
+T0.O5	 Options 
+T0.O6	 Arrange 
+T0.O9	  Desktop info...
+T0.O10	--------------------
+T0.O11	1
+T0.O12	2
+T0.O13	3
+T0.O14	4
+T0.O15	5
+T0.O16	6
+T0.O18	  Open
+T0.O19	  Info/Rename...  I
+T0.O20	---------------------
+T0.O21	  Delete...       D
+T0.O22	  Format...
+T0.O23	---------------------
+T0.O24	  To Output
+T0.O25	  Exit to DOS
+T0.O26	  To Debug
+T0.O28	  Install disk drive...
+T0.O29	  Configure application...  A
+T0.O30	  Install accessories...
+T0.O31	-------------------------------
+T0.O32	  Set preferences...
+T0.O33	  Save Desktop              V
+T0.O34	  Enter DOS commands        C
+T0.O36	  xxxx xx xxxxx  xx
+T0.O37	--------------------
+T0.O38	  Sort by name   N
+T0.O39	  Sort by type   P
+T0.O40	  Sort by size   Z
+T0.O41	  Sort by date   T
+T1.O1	ITEM INFORMATION / RENAME
+T1.O2	Name:  ________.___
+T1.O3	Size in bytes:  ________
+T1.O4	Last modified:  __/__/__
+T1.O5	__:__ __
+T1.O6	Attributes:
+T1.O8	Read/Write
+T1.O9	Read-Only
+T1.O10	OK
+T1.O11	Cancel
+T2.O1	DISK INFORMATION
+T2.O2	Drive Identifier:  _:
+T2.O3	Disk Label:  ___________
+T2.O4	Number of Folders:     _____
+T2.O5	Number of Items:     _____
+T2.O6	Bytes Used:  ________
+T2.O7	Bytes Available:  ________
+T2.O8	OK
+T3.O2	OK
+T3.O4	Copyright (c) 1986, Digital Research Inc.
+T3.O5	xxx
+T3.O6	Version 3.0B3 -- November 1986
+T3.O7	K bytes available for applications
+T3.O8	Jim Rogers (Documentation)
+T3.O11	Mike Franusich
+T3.O12	Lowell Webster * Ben A L Jemmett
+T3.O16	Version 3.0beta4 -- Build 20000406
+T3.O17	Greg Rossi * Gregg Morris
+T3.O18	(c) 1999, Caldera Thin Clients Inc.
+T3.O19	(c) 2000, Ben A L Jemmett / FreeGEM Programmers.
+T4.O1	FOLDER INFORMATION
+T4.O2	Folder Name:  ________.___
+T4.O3	Created:  __-__-__  
+T4.O4	__:__ __
+T4.O5	Number of Folders:     _____
+T4.O6	Number of Items:     _____
+T4.O7	Bytes Used:  ________
+T4.O8	OK
+T5.O1	NEW FOLDER INFORMATION
+T5.O2	To create a new folder within the current
+T5.O3	window, double-click on the New Folder
+T5.O4	icon and fill in the dialogue that appears
+T5.O5	with the name of the folder you wish to
+T5.O6	create.
+T5.O7	OK
+T6.O1	OPEN APPLICATION
+T6.O2	Name:  ________.___
+T6.O3	Parameters:  ____________________________________________________
+T6.O4	OK
+T6.O5	Cancel
+T7.O1	INSTALL DISK DRIVE
+T7.O2	Drive Identifier:  _
+T7.O3	Icon Label:  ____________
+T7.O4	Icon Type:
+T7.O6	Floppy
+T7.O7	Hard
+T7.O8	Install
+T7.O9	Remove
+T7.O10	Cancel
+T8.O1	CONFIGURE APPLICATION
+T8.O2	Application name:  ________.___
+T8.O3	Document types:
+T8.O4	___
+T8.O5	___
+T8.O6	___
+T8.O7	___
+T8.O8	___
+T8.O9	___
+T8.O10	___
+T8.O11	___
+T8.O12	Application type:
+T8.O14	GEM
+T8.O15	DOS
+T8.O16	DOS-takes parameters
+T8.O17	Needs full memory:
+T8.O19	Yes
+T8.O20	No
+T8.O21	Memory needed:  ___ K bytes
+T8.O22	Icon type:
+T8.O23	_______________________
+T8.O32	Install
+T8.O33	Remove
+T8.O34	Cancel
+T9.O1	COPY FOLDERS / ITEMS
+T9.O2	Folders to Copy:  ____
+T9.O3	Items to Copy:  ____
+T9.O4	OK
+T9.O5	Cancel
+T10.O1	DELETE FOLDERS / ITEMS
+T10.O2	Folders to Delete:  ____
+T10.O3	Items to Delete:  ____
+T10.O4	OK
+T10.O5	Cancel
+T11.O1	NAME CONFLICT DURING COPY
+T11.O2	Current Name:  ________.___
+T11.O3	Copy's Name:  ________.___
+T11.O4	OK
+T11.O5	Cancel
+T11.O6	Stop
+T12.O1	NEW FOLDER
+T12.O2	Name:  ________.___
+T12.O3	OK
+T12.O4	Cancel
+T13.O1	SET PREFERENCES
+T13.O2	Confirm Deletes:
+T13.O4	Yes
+T13.O5	No
+T13.O6	Confirm Copies:
+T13.O8	Yes
+T13.O9	No
+T13.O10	Double-Click Speed:
+T13.O12	Slow
+T13.O13	2
+T13.O14	3
+T13.O15	4
+T13.O16	Fast
+T13.O17	Sound Effects:
+T13.O19	On
+T13.O20	Off
+T13.O21	OK
+T13.O22	Cancel
+T13.O23	Time Format:
+T13.O24	Date Format:
+T13.O26	12 Hour
+T13.O27	24 Hour
+T13.O29	MM-DD-YY
+T13.O30	DD-MM-YY
+T14.O1	INSTALL ACCESSORIES
+T14.O2	_______________________
+T14.O4	________.___
+T14.O5	________.___
+T14.O6	________.___
+T14.O7	________.___
+T14.O8	________.___
+T14.O9	________.___
+T14.O10	________.___
+T14.O11	________.___
+T14.O17	Install
+T14.O18	Cancel
+T14.O23	Remove accessory
+T14.O24	from
+T14.O25	Remove
+T14.O29	Memory?
+T14.O31	Available Accessories are
+T14.O32	Acc-type files in your
+T14.O33	GEMBOOT folder.
+F0	%L bytes used in %W items.
+F1	  Show as Icons  S
+F2	application
+F3	documents
+F4	FORMAT.COM
+F5	  Show as Text   S
+F6	DESKHI.ICN
+F7	DESKTOP.INF
+F8	DESKLO.ICN
+F9	OUTPUT.APP
+F10	????????.BAT
+F11	#FFF28 @ *.*@
+F12	#DFF02 @ *.*@
+F13	#G08FF *.APP@ @
+F14	#P08FF *.EXE@ @
+F15	#P08FF *.COM@ @
+F16	#P08FF *.BAT@ @
+F17	[1][No application is configured for this|type of document.  To run a particular|application whenever you open this type|of document, select the application and|configure it.][  OK  ]
+F18	[1][The GEM Desktop has no more available|windows.  Before you open a disk, close|a window you're not using.][  OK  ]
+F19	[1][S1][OK]
+F20	[3][Formatting will ERASE all|information on the disk in drive|%S:.  Click on OK only if you don't|mind losing this information.][  OK  |Cancel]
+F21	[3][You cannot copy a parent folder|into one of its child folders.][  OK  ]
+F22	[1][S2][OK]
+F23	[3][If you are sure you want to|DELETE ALL the information on the|disk in drive %S:, click on OK.|Otherwise, click on Cancel.][  OK  |Cancel]
+F24	[1][There is not enough space available|to configure this application.  To free|up some space, you'll have to remove|one of your currently configured|applications.][  OK  ]
+F25	[1][S3][OK]
+F26	[1][S4][OK]
+F27	[2][A folder with that name already|exists or your disk is full.|Retry with a new name or check|the disk space.][ Cancel | Retry ]
+F28	[1][This disk does not have enough room for|the information you are trying to copy.][  OK  ]
+F29	[3][The GEM Desktop cannot find the|documents DESKLO.ICN or DESKHI.ICN,|or DESKTOP.INF in the DOS search|path.][Cancel]
+F30	[3][To Save Desktop, insert your GEM|DESKTOP disk into drive A:, and click|on OK.  Otherwise, click on Cancel.][  OK  |Cancel]
+F31	[3][You cannot create a new folder|this far down the directory path.][Cancel]
+F32	[3][Your directory path name|is too long!][   OK   ]
+F33	[0][Not enough room to run new accessories.|To run them, save the Desktop and|restart GEM.][   OK   ]
+F34	[0][A full step-aside application is |stopping the new accessories.|To run them, save the Desktop and|restart GEM.][   OK   ]
+F35	[0][A full step-aside application can|not run with the current accessories.][   OK   ]
+F36	[1][There is no room left to start this|application.  The maximum number of|applications are already running.][  OK  ]

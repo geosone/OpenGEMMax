@@ -1,0 +1,71 @@
+T0.O1	ITEM SELECTOR
+T0.O2	Directory:  __________________________________________
+T0.O3	Selection:  ________.___
+T0.O4	OK
+T0.O5	Cancel
+T0.O8	__________________
+T0.O15	_ ________.___ 
+T0.O16	_ ________.___ 
+T0.O17	_ ________.___ 
+T0.O18	_ ________.___ 
+T0.O19	_ ________.___ 
+T0.O20	_ ________.___ 
+T0.O21	_ ________.___ 
+T0.O22	_ ________.___ 
+T0.O23	_ ________.___ 
+T1.O2	MSG1123456789012345678901234567890123456
+T1.O3	MSG2123456789012345678901234567890123456
+T1.O4	MSG3123456789012345678901234567890123456
+T1.O5	MSG4123456789012345678901234567890123456
+T1.O6	MSG5123456789012345678901234567890123456
+T1.O7	BUT11234567890123456
+T1.O8	BUT21234567890123456
+T1.O9	BUT31234567890123456
+T3.O7	  Your message here 
+T3.O8	
+T3.O9	1
+T3.O10	2
+T3.O11	3
+T3.O12	4
+T3.O13	5
+T3.O14	6
+T3.O16	  Quit       
+F0	PATH=
+F1	DESKTOP.APP
+F2	.APP
+F3	*.ACC
+F4	0..9
+F5	a..zA..Z 
+F6	a..zA..Z0..9 
+F7	a..zA..Z0..9 $#&@!%()-{}'`_^~\\?*:.,
+F8	a..zA..Z0..9 $#&@!%()-{}'`_^~\\:
+F9	a..zA..Z0..9 $#&@!%()-{}'`_^~:?*
+F10	a..zA..Z0..9 $#&@!%()-{}'`_^~
+F11	a..zA..Z 
+F12	a..zA..Z0..9 
+F13	Insert your GEM Startup Disk
+F14	C:\\GEMDESK;C:\\GEMAPPS;C:\\GEMSYS;C:\\
+F15	 Switch 
+F16	GEM.RSC Version 3.0
+F17	AVAILNUL
+F18	SCRENMGR
+F19	C:\\GEMDESK\\DESKTOP.INF
+F20	\\SCRAP.
+F21	[2][You cannot write to the disk in drive|%S: because it is physically write-|protected.  Before you Retry, remove|the write-protect tab or notch the|disk.][Cancel|Retry]
+F22	[2][Drive %S: is not responding.  You must|use the right kind of disk, insert it|correctly, and close the door.  If the|problem is with a hard disk, check the|disk's connections.][Cancel|Retry]
+F23	[2][Data on the disk in drive %S: may be|damaged.  You must use the right kind|of floppy disk; you must connect your|hard disk properly.][Cancel|Retry]
+F24	[2][This application cannot read data on the|disk in drive %S:.  The disk must be|formatted, there must be power to the|disk drive, and the disk drive must be|physically connected to your computer.][Cancel|Retry]
+F25	[2][Your output device is not receiving|data.  Before you Retry, make sure the|device has power, is on line, and is|loaded with paper or film.][Cancel|Retry]
+F26	[3][An error has occurred with the|Graphics Environment Manager (GEM).|Contact Digital Research Technical|Support for assistance.][Cancel]
+F27	[2][This application cannot find the|folder or document you are trying to|open. Check the name you have entered.][  OK  ]
+F28	[3][Your computer doesn't have enough|memory to run the GEM Desktop.][Sorry]
+F29	[1][This application doesn't have room to|open another document.  To make room,|close any documents you don't need.][  OK  ]
+F30	[1][An item with this name already exists|in the folder, or the item is set to|Read-Only status. Use the "Info/Rename"|command to change the item's status.][  OK  ]
+F31	[1][The disk drive you indicated does|not exist. Check the drive identifier|letter you have entered.][Cancel]
+F32	[1][You cannot delete the folder in|which you are working.][  OK  ]
+F33	[1][Your computer does not have enough|memory to run the application you|have selected.][  OK  ]
+F34	[3][DOS error #%W.][Cancel]
+F35	[3][Bad Function #][Cancel]
+F36	[3][To run the GEM Desktop, insert your|GEM DESKTOP disk in drive A and click|on OK or press Enter. To return to DOS,|click on Cancel.][  OK  |Cancel]
+F37	[3][Not enough space on disk to|start application.][CANCEL]
+F38	[3][Not enough file handles to |start another application.][CANCEL]

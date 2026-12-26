@@ -12,3 +12,4 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # in lower case too (include/ links made by cmake/mkincdir.py).
 
 include(cmake/platform.cmake)
+include(cmake/lang.cmake)

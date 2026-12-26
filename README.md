@@ -29,6 +29,7 @@ paste between DOS programs.
 | `src/platform/<machine>` | machine dependent modules of each port (DOS: assembler/DOS glue, moving here step by step) |
 | `reference/` | other GEM source trees for comparison and merging: `xm-3.0beta4` (the release as it was), `gem3-caldera` (GEM/3 3.13 AES, DESKTOP, GDOS incl. GDOS source, drivers), `viewmax` (ViewMAX AES/Desktop/GDOS), OpenGEM's Desktop 3.2.3 and AES port |
 | `apps-bin` | binary GEM apps of the FreeGEM/OpenGEM 7 distribution (games, tools; no source) |
+| `lang`, `tools/rsctool.py` | language packs (Deutsch, English): translation tables for the resource files, tool that extracts and rebuilds the `.RSC`; `cmake --build build --target lang` |
 | `docs` | `sources.md` (where each part comes from, licences), `gem-sources.md` (links of the gemworld page) |
 | `cmake`, `CMakeLists.txt` | the build; `-DGEM_PLATFORM=dos` (default) or `atari-st`;  one file per machine in `cmake/platform/` |
 | `tests` | compatibility tests (QEMU, the harness of Open 386MAX) |

@@ -1,0 +1,158 @@
+# Deutsch: DESKTOP.RSC (GEM Desktop).  id <TAB> text.  Neue Texte dürfen länger sein, passen aber
+# nicht in feste Menü-/Dialogbreiten:  tools/rsctool.py ... warnt nicht, bitte kurz halten.
+T0.O3	 Desk 
+T0.O4	 Datei
+T0.O5	 Optionen
+T0.O6	 Ordnen  
+T0.O9	  Desktop-Info...
+T0.O18	  Öffnen
+T0.O19	  Info/Umbenennen... I
+T0.O21	  Löschen...     D
+T0.O22	  Formatieren...
+T0.O24	  Zu Output
+T0.O25	  Zurück zu DOS
+T0.O26	  Zu Debug
+T0.O28	  Laufwerk anmelden...
+T0.O29	  Programm anpassen...      A
+T0.O30	  Accessories anmelden...
+T0.O32	  Voreinstellungen...
+T0.O33	  Desktop sichern           V
+T0.O34	  DOS-Befehle eingeben      C
+T0.O38	  Nach Name      N
+T0.O39	  Nach Typ       P
+T0.O40	  Nach Größe   Z
+T0.O41	  Nach Datum     T
+T1.O1	OBJEKT-INFO / UMBENENNEN
+T1.O2	Name:  ________.___
+T1.O3	Größe in Bytes:  ________
+T1.O4	Geändert:  __/__/__
+T1.O6	Attribute:
+T1.O8	Lesen/Schr.
+T1.O9	Nur lesen
+T1.O10	OK
+T1.O11	Abbruch
+T2.O1	DISK-INFORMATION
+T2.O2	Laufwerk:  _:
+T2.O3	Name:  ___________
+T2.O4	Ordner:     _____
+T2.O5	Objekte:     _____
+T2.O6	Belegt:  ________
+T2.O7	Frei:  ________
+T2.O8	OK
+T3.O4	Copyright (c) 1986, Digital Research Inc.
+T3.O7	KByte frei für Programme
+T4.O1	ORDNER-INFORMATION
+T4.O2	Ordnername:  ________.___
+T4.O3	Erstellt:  __-__-__  
+T4.O5	Ordner:     _____
+T4.O6	Objekte:     _____
+T4.O7	Belegt:  ________
+T4.O8	OK
+T5.O1	NEUER ORDNER
+T5.O2	Um einen neuen Ordner im aktuellen
+T5.O3	Fenster anzulegen, doppelklicken Sie
+T5.O4	das Symbol Neuer Ordner und tragen
+T5.O5	im Dialog den Namen des Ordners
+T5.O6	ein.
+T5.O7	OK
+T6.O1	PROGRAMM ÖFFNEN
+T6.O2	Name:  ________.___
+T6.O3	Parameter:  ____________________________________________________
+T6.O4	OK
+T6.O5	Abbruch
+T7.O1	LAUFWERK ANMELDEN
+T7.O2	Laufwerk:  _
+T7.O3	Symbolname:  ____________
+T7.O4	Symboltyp:
+T7.O6	Diskette
+T7.O7	Platte
+T7.O8	Anmelden
+T7.O9	Entfernen
+T7.O10	Abbruch
+T8.O1	PROGRAMM ANPASSEN
+T8.O2	Programmname:  ________.___
+T8.O3	Dokumenttypen:
+T8.O12	Programmtyp:
+T8.O14	GEM
+T8.O15	DOS
+T8.O16	DOS mit Parametern
+T8.O17	Ganzen Speicher:
+T8.O19	Ja
+T8.O20	Nein
+T8.O21	Speicher:  ___ KByte
+T8.O22	Symboltyp:
+T8.O32	Anmelden
+T8.O33	Entfernen
+T8.O34	Abbruch
+T9.O1	ORDNER / OBJEKTE KOPIEREN
+T9.O2	Ordner:  ____
+T9.O3	Objekte:  ____
+T9.O4	OK
+T9.O5	Abbruch
+T10.O1	ORDNER / OBJEKTE LÖSCHEN
+T10.O2	Ordner:  ____
+T10.O3	Objekte:  ____
+T10.O4	OK
+T10.O5	Abbruch
+T11.O1	NAMENSKONFLIKT BEIM KOPIEREN
+T11.O2	Alter Name:  ________.___
+T11.O3	Kopie:  ________.___
+T11.O4	OK
+T11.O5	Abbruch
+T11.O6	Stopp
+T12.O1	NEUER ORDNER
+T12.O2	Name:  ________.___
+T12.O3	OK
+T12.O4	Abbruch
+T13.O1	VOREINSTELLUNGEN
+T13.O2	Löschen bestätigen:
+T13.O4	Ja
+T13.O5	Nein
+T13.O6	Kopieren bestätigen:
+T13.O8	Ja
+T13.O9	Nein
+T13.O10	Doppelklick:
+T13.O12	Langsam
+T13.O16	Schnell
+T13.O17	Klänge:
+T13.O19	Ein
+T13.O20	Aus
+T13.O21	OK
+T13.O22	Abbruch
+T13.O23	Zeitformat:
+T13.O24	Datumsformat:
+T13.O26	12 Std.
+T13.O27	24 Std.
+T13.O29	MM-TT-JJ
+T13.O30	TT-MM-JJ
+T14.O1	ACCESSORIES ANMELDEN
+T14.O17	Anmelden
+T14.O18	Abbruch
+T14.O23	Accessory entfernen
+T14.O24	aus
+T14.O25	Entfernen
+T14.O29	Speicher?
+T14.O31	Verfügbare Accessories sind
+T14.O32	ACC-Dateien in Ihrem
+T14.O33	GEMBOOT-Ordner.
+F0	%L Bytes in %W Objekten.
+F1	  Als Symbole    S
+F2	Programm
+F3	Dokumente
+F5	  Als Text       S
+F17	[1][Für diesen Dokumenttyp ist kein|Programm angemeldet. Um beim Öffnen|dieses Typs ein Programm zu starten,|wählen Sie das Programm und|wählen "Programm anpassen".][  OK  ]
+F18	[1][Der GEM Desktop hat keine freien|Fenster mehr. Schließen Sie ein|nicht benötigtes Fenster, bevor Sie|eine Disk öffnen.][  OK  ]
+F20	[3][Formatieren LÖSCHT alle Daten|auf der Disk in Laufwerk %S:.|Klicken Sie nur auf OK, wenn Sie|diese Daten nicht mehr brauchen.][  OK  |Abbruch]
+F21	[3][Ein übergeordneter Ordner kann nicht|in einen seiner Unterordner kopiert|werden.][  OK  ]
+F23	[3][Wenn Sie ALLE Daten auf der Disk in|Laufwerk %S: LÖSCHEN wollen,|klicken Sie auf OK. Sonst auf Abbruch.][  OK  |Abbruch]
+F24	[1][Nicht genug Platz, um dieses Programm|anzupassen. Entfernen Sie eines|der bereits angepassten Programme.][  OK  ]
+F27	[2][Ein Ordner mit diesem Namen existiert|schon oder die Disk ist voll.|Neuen Namen wählen oder Platz|auf der Disk prüfen.][Abbruch|Nochmal]
+F28	[1][Auf der Disk ist nicht genug Platz|für die zu kopierenden Daten.][  OK  ]
+F29	[3][Der GEM Desktop findet DESKLO.ICN,|DESKHI.ICN oder DESKTOP.INF nicht|im DOS-Suchpfad.][Abbruch]
+F30	[3][Zum Sichern des Desktops legen Sie|die GEM-DESKTOP-Disk in Laufwerk A:|ein und klicken auf OK.][  OK  |Abbruch]
+F31	[3][Auf dieser Pfadtiefe kann kein neuer|Ordner angelegt werden.][Abbruch]
+F32	[3][Der Verzeichnispfad ist zu lang!][   OK   ]
+F33	[0][Zu wenig Platz für neue Accessories.|Desktop sichern und GEM neu starten.][   OK   ]
+F34	[0][Ein Vollbild-Programm verhindert neue|Accessories. Desktop sichern und GEM|neu starten.][   OK   ]
+F35	[0][Ein Vollbild-Programm läuft nicht|mit den aktuellen Accessories.][   OK   ]
+F36	[1][Kein Platz mehr für dieses Programm.|Die Höchstzahl laufender Programme|ist erreicht.][  OK  ]

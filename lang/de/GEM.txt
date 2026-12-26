@@ -1,0 +1,27 @@
+# Deutsch: GEM.RSC (AES: Dateiauswahl, Alerts)
+T0.O1	DATEIAUSWAHL
+T0.O2	Pfad:  __________________________________________
+T0.O3	Datei:  ________.___
+T0.O4	OK
+T0.O5	Abbruch
+T3.O7	  Ihre Meldung hier 
+F13	Legen Sie Ihre GEM-Startdisk ein
+F15	 Wechseln 
+F21	[2][In Laufwerk %S: kann nicht geschrieben|werden, die Disk ist schreibgeschützt.|Entfernen Sie vor "Nochmal" den|Schreibschutz.][Abbruch|Nochmal]
+F22	[2][Laufwerk %S: antwortet nicht. Die Disk|muss passen, richtig eingelegt und die|Klappe geschlossen sein. Bei einer Platte|die Anschlüsse prüfen.][Abbruch|Nochmal]
+F23	[2][Daten auf der Disk in Laufwerk %S:|sind evtl. beschädigt. Verwenden Sie|die richtige Diskette und schließen|die Platte richtig an.][Abbruch|Nochmal]
+F24	[2][Die Disk in Laufwerk %S: kann nicht|gelesen werden. Sie muss formatiert,|das Laufwerk eingeschaltet und|angeschlossen sein.][Abbruch|Nochmal]
+F25	[2][Das Ausgabegerät erhält keine Daten.|Vor "Nochmal" prüfen: Strom, online,|Papier oder Film eingelegt.][Abbruch|Nochmal]
+F26	[3][Im Graphics Environment Manager (GEM)|ist ein Fehler aufgetreten.][Abbruch]
+F27	[2][Der Ordner oder das Dokument wurde|nicht gefunden. Prüfen Sie den|eingegebenen Namen.][  OK  ]
+F28	[3][Zu wenig Speicher, um den GEM Desktop|zu starten.][Schade]
+F29	[1][Für ein weiteres Dokument ist kein|Platz. Schließen Sie nicht benötigte|Dokumente.][  OK  ]
+F30	[1][Ein Objekt mit diesem Namen existiert|schon im Ordner oder ist schreib-|geschützt. Mit "Info/Umbenennen"|den Status ändern.][  OK  ]
+F31	[1][Das angegebene Laufwerk existiert|nicht. Prüfen Sie den Laufwerks-|buchstaben.][Abbruch]
+F32	[1][Der Ordner, in dem Sie arbeiten,|kann nicht gelöscht werden.][  OK  ]
+F33	[1][Zu wenig Speicher für das gewählte|Programm.][  OK  ]
+F34	[3][DOS-Fehler Nr. %W.][Abbruch]
+F35	[3][Ungültige Funktion #][Abbruch]
+F36	[3][Zum Starten des GEM Desktops legen Sie|die GEM-DESKTOP-Disk in Laufwerk A ein|und klicken auf OK. Zurück zu DOS mit|Abbruch.][  OK  |Abbruch]
+F37	[3][Nicht genug Platz auf der Disk, um|das Programm zu starten.][ABBRUCH]
+F38	[3][Nicht genug Dateikennungen, um ein|weiteres Programm zu starten.][ABBRUCH]
