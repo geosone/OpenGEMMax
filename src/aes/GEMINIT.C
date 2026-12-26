@@ -642,6 +642,14 @@ ldaccs()
 
 
 
+#ifdef TRACE
+extern VOID xmark(BYTE c);
+#pragma aux xmark = "out 0e9h,al" parm [al];
+#define MK(c) xmark(c)
+#else
+#define MK(c)
+#endif
+
 main()
 {
 	WORD		i;
@@ -657,6 +665,7 @@ main()
 #endif
 						/* init longs		*/
 	ini_dlongs();
+	MK('1');
 						/* no ticks during init	*/
 #if I8086
 	cli();
@@ -666,6 +675,7 @@ main()
 #endif	
 						/* take the 0efh int.	*/
 	takecpm();
+	MK('2');
 						/* init event recorder	*/
 	gl_recd = FALSE;
 	gl_rlen = 0;
@@ -689,6 +699,7 @@ main()
 	dlr = zlr = NULLPTR;
 	fph = fpt = fpcnt = 0;
 	infork = 0;
+	MK('3');
 						/* initialize sync	*/
 						/*   blocks		*/
 	wind_spb.sy_tas = 0;
@@ -698,6 +709,7 @@ main()
 	for(i=totpds-1; i>=0; i--)
 	{
 	  rlr = pd_index(i);
+	MK('p');
 	  if (i < 2) 
 	  {
 	    rlr->p_uda = &D.g_intuda[i];
@@ -710,7 +722,9 @@ main()
 	  }
 	  rlr->p_qaddr = ADDR(&rlr->p_queue[0]);
 	  rlr->p_qindex = 0;
+	MK('q');
 	  bfill(8, ' ', &rlr->p_name[0]);
+	MK('r');
 						/* if not rlr then	*/
 						/*   initialize his	*/
 						/*   stack pointer	*/
@@ -718,8 +732,10 @@ main()
 	    rlr->p_uda->u_spsuper = &rlr->p_uda->u_supstk;
 	  rlr->p_pid = i;
 	  rlr->p_stat = 0;
+	MK('s');
 	}
 	curpid = 0;
+	MK('t');
 	rlr->p_pid = curpid++;
 	rlr->p_link = NULLPTR;
 						/* restart the tick	*/
@@ -735,20 +751,23 @@ main()
 						/*   owning the mouse	*/
 						/*   and the keyboard.	*/
 						/*   it has a pid == 1	*/
+	MK('u');
 	gl_dacnt = 0;
 	gl_mowner = ctl_pd = 
 		iprocess(rlr->p_pid, "SCRENMGR", &ctlmgr);
+	MK('v');
 
 #if MULTIAPP
 	if (totpds > 2)
 	{
 	  for (i=0; i<NUM_ACCS; i++)
-	    iprocess(i + ctl_pd->p_pid, "AVAILNUL", &nulmgr);
+	    { iprocess(i + ctl_pd->p_pid, "AVAILNUL", &nulmgr); MK('w'); }
 	}
 #endif
 						/* load gem resource	*/
 						/*   and fix it up 	*/
 						/*   before we go	*/
+	MK('x');
 	if ( !rs_readit(ad_sysglo, ADDR("GEM.RSC")) ) 
 	{
 	  /* bad resource load, so dive out */
@@ -768,6 +787,7 @@ main()
 						/* do gsx open work	*/
 						/*   station	 	*/
 	  gsx_init();
+	MK('4');
 						/* load all desk acc's	*/
 #if SINGLAPP
 	  if (totpds > 2)
@@ -787,22 +807,29 @@ main()
 	  sti();
 						/* go into graphic mode	*/
 	  sh_tographic();
+	MK('5');
 						/* take the tick int.	*/
 	  cli();
 	  gl_ticktime = gsx_tick(tikaddr, &tiksav);
+	MK('F');
 	  sti();
 						/* set init. click rate	*/
 	  ev_dclick(3, TRUE);
+	MK('G');
 						/* fix up the GEM rsc.	*/
 						/*   file now that we	*/
 						/*   have an open WS	*/ 
 	  rs_fixit(ad_sysglo);
+	MK('H');
 						/* get st_desk ptr	*/
-	  rs_gaddr(ad_sysglo, R_TREE, 2, &ad_stdesk);	
+	  rs_gaddr(ad_sysglo, R_TREE, 2, &ad_stdesk);
+	MK('I');	
 	  					/* init. window vars.	*/
 	  wm_start();
+	MK('6');
 						/* startup gem libs	*/
 	  fs_start();
+	MK('7');
 						/* remember current	*/
 						/*   desktop directory	*/
 	  sh_curdir(ad_scdir);
@@ -813,14 +840,17 @@ main()
 #endif
 						/* off we go !!!	*/
 	  dsptch();
+	MK('8');
 						/* let them run		*/
 	  all_run();
+	MK('9');
 						/* init for shell loop	*/
 						/*   up thru here it is	*/
 						/*   okay for system	*/
 						/*   to overlay this 	*/
 						/*   initialization code*/
 	  sh_init();
+	MK('A');
 						/* main shell loop	*/
 						/*   from here on down	*/
 						/*   data should not	*/

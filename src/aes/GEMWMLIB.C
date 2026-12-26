@@ -1542,6 +1542,14 @@ w_union(po, pt)
 /*
 *	Start the window manager up by initializing internal variables.
 */
+#ifdef TRACE
+extern VOID xmark(BYTE c);
+#pragma aux xmark = "out 0e9h,al" parm [al];
+#define MK(c) xmark(c)
+#else
+#define MK(c)
+#endif
+
 	WORD
 wm_start()
 {
@@ -1553,16 +1561,20 @@ wm_start()
 
 #if MULTIAPP
 	mn_init();
+	MK('j');
 #endif
 						/* init default owner	*/
 						/*  to be screen mgr.	*/
 	ppd = fpdnm(NULLPTR, SCR_MGR);
+	MK('k');
 						/* init owner rects.	*/
 	or_start();
+	MK('l');
 						/* init window extent	*/
 						/*   objects		*/
 	bfill(NUM_MWIN * sizeof(OBJECT), 0, &W_TREE[ROOT]);
 	w_nilit(NUM_MWIN, &W_TREE[ROOT]);
+	MK('m');
 	for(i=0; i<NUM_MWIN; i++)
 	{
 	  D.w_win[i].w_flags = 0x0;
@@ -1573,18 +1585,21 @@ wm_start()
 #endif
 	}
 	W_TREE[ROOT].ob_type = G_BOX;
+	MK('n');
 	tree = ad_stdesk;
 	W_TREE[ROOT].ob_spec = LLGET(OB_SPEC(ROOT));
 						/* init window element	*/
 						/*   objects		*/
 	bfill(NUM_ELEM * sizeof(OBJECT), 0, &W_ACTIVE[ROOT]);
 	w_nilit(NUM_ELEM, &W_ACTIVE[0]);
+	MK('o');
 	for(i=0; i<NUM_ELEM; i++)
 	{
 	  W_ACTIVE[i].ob_type = gl_watype[i];
 	  W_ACTIVE[i].ob_spec = gl_waspec[i];
 	}
 	W_ACTIVE[ROOT].ob_state = SHADOWED;
+	MK('p');
 						/* init rect. list	*/
 	D.w_win[0].w_rlist = po = get_orect();
 	po->o_link = (ORECT *) 0x0;
@@ -1593,10 +1608,12 @@ wm_start()
 	po->o_w = WFULL;
 	po->o_h = HFULL;
 	w_setup(ppd, DESKWH, NONE);
+	MK('q');
 	w_setsize(WS_CURR, DESKWH, &gl_rscreen);
 	w_setsize(WS_PREV, DESKWH, &gl_rscreen);
 	w_setsize(WS_FULL, DESKWH, &gl_rfull);
 	w_setsize(WS_WORK, DESKWH, &gl_rfull);
+	MK('r');
 						/* init global vars	*/
 	gl_wtop = NIL;
 	gl_wtree = ADDR(&W_TREE[ROOT]);

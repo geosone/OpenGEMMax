@@ -39,6 +39,15 @@ hdrbuf	db 20h dup (?)
 MEMAMT	equ	5000h	; number of paragraphs above aes needed for 3.0
 			; MEMAMT + # paras avail should be > 512K.
 ;
+
+MARK	macro	c
+	ifdef	TRACE
+	push	ax
+	mov	al,c
+	out	0e9h,al
+	pop	ax
+	endif
+	endm
 	.code
 	PUBLIC	start
 	extrn	gomain:near
@@ -60,6 +69,7 @@ start:
 	call	sizeuda			; get sizeof uda - 2
 	add	ax, offset _D		; add to beginning of global array
 	mov	sp, ax			; real stack
+	MARK	'a'
 ;
 ; zero out static uninitialized data
 ;
@@ -72,6 +82,7 @@ start:
 	mov	di,offset _D		; es:di points to beg of D
 	cld
 	rep	stosw			; clear D out
+	MARK	'b'
 	mov	es,bx			; get psp back
 	sti
 ;
@@ -98,6 +109,7 @@ start:
 ;	shrink down freeing extra load memory
 ;
 memshrnk:
+	MARK	'c'
 	mov	ax, dx			; get size of D
 	add	ax,offset _PROGEND	; add in end of program
 	add	ax,15
@@ -117,6 +129,7 @@ memshrnk:
 ; check for enough memory to run
 ;
 enufmem:
+	MARK	'd'
 	mov	ah, 48h			; memory allocate
 	mov	bx, 0ffffh		; force a fail
 	int	21h
@@ -129,6 +142,7 @@ enufmem:
 ;	set up uda
 ;
 setuda:	
+	MARK	'e'
 	mov	bx,offset _D
 	mov	ax,ss
 	mov[bx+04],ax
@@ -162,6 +176,7 @@ errormsg:
 ;
 ;
 runapplication:
+	MARK	'f'
 	mov	ax,ds
 	jmp	gomain
 ;

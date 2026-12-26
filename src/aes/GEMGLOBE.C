@@ -20,7 +20,9 @@
 #include <gemlib.h>
 
 #if I8086
-GLOBAL WORD		D;
+/* D, the global structure (THEGLO), lies above the end of the program image:
+   it is defined in PROEND.ASM as the last data of the data group, the
+   start-up code makes room for it behind the image. */
 #endif
 
 #if MC68K

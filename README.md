@@ -58,8 +58,15 @@ Planned:
   `GSX2.ASM` and `OPTIMOPT.ASM` (all three instruction by instruction as the
   original), `GEMSTART.ASM`, `GEMGMAIN.ASM`, `PROEND.ASM` (start-up; `PROGEND` in its
   own last segment).  The AES now links to `GEM.EXE` (`cmake --build build`, wlink,
-  71.8 KB; the original is 77.3 KB).  Not yet working:  on the test image
-  (original GEMVDI) the new `GEM.EXE` starts and then hangs; being debugged.
+  71.9 KB; the original is 77.3 KB).  Status:  on the test image (original GEMVDI)
+  the new `GEM.EXE` starts, takes the interrupts, creates its processes, loads
+  GEM.RSC and switches to the graphics screen (hourglass), then stops before the
+  desktop appears; being debugged.  Debug aid:  `-DTRACE=1` writes progress
+  letters to QEMU's debug port 0xE9 (`-debugcon file:...`) from the start-up code,
+  `main` and `wm_start`.  Pitfalls found so far:  Lattice callers restored SP
+  from BP, so asm routines popped their own arguments (`xmabi.h` marks them
+  callee-cleaning);  `D`, the global structure, lives behind the program image
+  (`PROEND.ASM`) and must be the last data of the group.
 - GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
   the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
   recovered.

@@ -88,6 +88,14 @@ p_nameit(p, pname)
 
 
 	PD
+#ifdef TRACE
+extern VOID xmark(BYTE c);
+#pragma aux xmark = "out 0e9h,al" parm [al];
+#define MK(c) xmark(c)
+#else
+#define MK(c)
+#endif
+
 *pstart(pcode, pfilespec, ldaddr)
 	BYTE		*pcode;
 	BYTE		*pfilespec;
@@ -97,11 +105,15 @@ p_nameit(p, pname)
 						/* create process to	*/
 						/*   execute it		*/
 	px = getpd();
+	MK('a');
 	px->p_ldaddr = ldaddr;
+	MK('b');
 						/* copy in name of file	*/
 	p_nameit(px, pfilespec);
+	MK('c');
 						/* cs, ip, use 0 flags	*/
 	psetup(px, pcode);
+	MK('d');
 						/* link him up		*/
 	px->p_stat &= ~WAITIN;
 	px->p_link = drl;

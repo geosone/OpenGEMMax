@@ -25,7 +25,8 @@
 ; code shrinks the DOS block to DS + D + PROGEND), so it has a segment of
 ; its own that the linker puts last.
 _ZEND	segment	word public 'ENDDATA'
-	PUBLIC		_PROGEND
+	PUBLIC		_D, _PROGEND
+_D		dw	0		; THEGLO follows, behind the image
 _PROGEND	dw	0
 _ZEND	ends
 DGROUP	group	_ZEND
