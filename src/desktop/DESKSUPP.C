@@ -117,6 +117,12 @@ desk_clear(wh)
 	wind_get(wh, WF_WXYWH, &c.g_x, &c.g_y, &c.g_w, &c.g_h);
 						/* find its tree of 	*/
 						/*   items		*/
+	if (wh == 0)				/* the desktop		*/
+	{
+	  act_allchg(wh, G.a_screen, DROOT, 0, &gl_rfull, &c,
+		 SELECTED, FALSE, TRUE);
+	  return;
+	}
 	pw = win_find(wh);
 	if (pw)
 	{
@@ -138,6 +144,8 @@ desk_verify(wh, changed)
 	WORD		xc, yc, wc, hc;
 
 						/* get current size	*/
+	if (wh == 0)
+	  G.g_croot = DROOT;			/* the desktop		*/
 	pw = win_find(wh);
 	if (pw)
 	{
@@ -610,6 +618,16 @@ do_open(curr)
 
 	pa = i_find(G.g_cwin, curr, &pf, &isapp);
 	pw = win_find(G.g_cwin);
+	if (!pw && pa && pa->a_type == AT_ISDISK)	/* icon on the desktop:	*/
+	{						/*   open it in the top window */
+	  WORD		tw, jj;
+	  wind_get(0, WF_TOP, &tw, &jj, &jj, &jj);
+	  pw = win_find(tw);
+	  if (!pw)
+	    pw = win_find(G.g_wlist[0].w_id);
+	  if (pw)
+	    G.g_cwin = pw->w_id;
+	}
 	if ( pf )
 	  fpd_parse(&pw->w_path->p_spec[0],&drv,&path[0],&name[0],&ext[0]);
 

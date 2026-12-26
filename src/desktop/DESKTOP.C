@@ -376,6 +376,12 @@ desk_all(sort)
 	pa = (ANODE *) NULL;
 	pf = (FNODE *) NULL;
 
+	if (wh == 0)				/* icon on the desktop	*/
+	{
+	  *ppf = pf;
+	  *pisapp = FALSE;
+	  return (app_afind(TRUE, -1, item, 0x0L, pisapp));
+	}
 	pw = win_find(wh);
 	pf = fpd_ofind(pw->w_path->p_flist, item);
 	if (pf)
@@ -788,17 +794,6 @@ hndl_button(clicks, mx, my, button, keystate)
 	if (wh != G.g_cwin)
 	  desk_clear(G.g_cwin);
 
-/* BUGFIX	*/
-	if (wh == 0)				/* if click outside win's*/
-	{
-	  men_update(G.a_trees[ADMENU]);
-	  wind_update(BEG_UPDATE);
-	  while(button & 0x0001)
-	    graf_mkstate(&junk, &junk, &button, &junk);
-	  wind_update(END_UPDATE);
-	  return(done);
-	}
-/* */
 	desk_verify(wh, FALSE);
 
 	wind_get(wh, WF_WXYWH, &c.g_x, &c.g_y, &c.g_w, &c.g_h);

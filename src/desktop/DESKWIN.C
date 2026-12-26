@@ -192,6 +192,8 @@ win_free(thewin)
 {
 	WORD		ii;
 
+	if (!wh)				/* 0 = the desktop, no window */
+	  return(0);
 	for(ii = 0; ii < NUM_WNODES; ii++)
 	{
 	  if ( G.g_wlist[ii].w_id == wh )
