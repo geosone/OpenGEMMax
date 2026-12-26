@@ -20,4 +20,12 @@ cd ..
 { echo "format dos"; echo "name vmgdos.exe"; echo "option map=vmgdos.map, quiet, nodefaultlibs, nocaseexact"
   for f in entry bezier gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg; do echo "file $f.obj"; done; } > l.lnk
 wlink @l.lnk
+# like ViewMAX's "EXEMOD /max 256":  without it DOS gives the program all memory and its INT 21h/48h (INI file buffer) fails
+python3 - <<'PY'
+import struct
+d=bytearray(open('vmgdos.exe','rb').read())
+min_=struct.unpack('<H',d[10:12])[0]
+struct.pack_into('<H',d,12,max(256,min_))
+open('vmgdos.exe','wb').write(d)
+PY
 ls -l vmgdos.exe

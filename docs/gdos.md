@@ -47,3 +47,5 @@ it starts and prints "Bad or missing VIEWMAX.INI file":  it reads `[DRIVERS] Cur
 from `VIEWMAX.INI` (path = `%DRDOSCFG%` or the load directory) and scans `SD*.*` drivers.  A `VIEWMAX.INI` in `C:\GEMSYS`
 (also with `SET DRDOSCFG=C:\GEMSYS`, upper and mixed case) was still refused;  the cause is not found yet (read `INIFILE.ASM`
 `find_section/find_item`, debug with the KVM+gdb method).  Next:  get it to load `IBMVGAP9.SYS`, then re-add the XM glue (see Plan).
+
+**Cause of "Bad or missing VIEWMAX.INI" found (2026-12-27):**  with per-call-site error codes the failing call was `allocate_memory` (INT 21h/48h for the INI buffer):  the linked EXE had max-alloc 0xFFFF, so DOS gave it all memory.  ViewMAX runs `EXEMOD /max 256`;  `tools/build-vmgdos.sh` now patches the EXE header the same way (max-alloc 256).  Not yet re-tested in QEMU (the host's single QEMU slot was needed by another job).
