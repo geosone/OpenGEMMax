@@ -1,0 +1,26 @@
+# GDOS / GEMVDI:  which tree has what
+
+Compared on 2026-12-26 (sources in `reference/`, `src/vdi`, `src/gdos`).
+
+| Tree | What it is | Date | Special |
+|------|------------|------|---------|
+| `src/vdi` (= `reference/gem3-caldera/MRS/GEM3X/GDOS` = OpenGEM SDK "GEM 3 VDI source code", byte-identical) | GEM VDI/GDOS core, GEMVDI "Version 2.3", RASM-86 (A86) | 1987 | the base |
+| `reference/viewmax/gdos` | ViewMAX GDOS, Caldera Thin Clients, converted from RASM-86 to MASM on 23.7.1992, GPL | 1992 / released 1999 | **newer**:  Bezier curves (`GEXTEND.ASM`, `BEZIER.C`), double byte characters (`DBCS.ASM`), country/environment switch `CHGENV` (`parse_country`), INI-file loader (`INIFILE.ASM`), overlay start-up (`OVERLAY.ASM`), language-dependent messages (`MSG/GDOSMSG.DAS`), `CHEV.ASM`.  Loader reduced to 268 lines (577 in 1987). |
+| FreeGEM/XM `GDOS.OBJ` + `LOAD.OBJ` (`reference/xm-3.0beta4/gdos-objects-without-source`) | GEMVDI "Version 3.0 beta 4", ASSIGN.SYS driver loading, built with RASM-86 1.3 (1984) | 2000 | **no source**.  Its symbol table (`GEMVDI.SYM`) matches the 1987 core (WS_*, ASSIGN_SEG, CHECK_AND_LOAD, STEP_ASIDE ...).  No Bezier, no DBCS. |
+| `src/gdos` (XM C and A86 sources) | the multitasking part around the core:  task switch (`SW.C`), menu (`MN.C`), cut and paste (`DOSCUT.C`, `DOSPASTE.C`), keyboard steal, INT hooks, ASSIGN.SYS table parser (`TBLPARSE.C`), GDOS escapes 10..17 (pr_exec ...) | 1999/2000 | XM only |
+
+Result:  XM's GDOS core is the older (1987) line;  the *newer* VDI functions (Bezier, DBCS,
+CHGENV, INI file, messages) exist only in the ViewMAX tree.  The multitasking part only in XM.
+Of the XM symbols, only `LOAD_DRIVER`, `NUM_DRIVER_RECORDS`, `SIZE_FILE`, `GDOS20`, `CH_STK`,
+`LABELS` are in no source (the driver loader inside `LOAD.OBJ`).
+
+## Plan (keep every function)
+
+1. Rebuild the 1987 core from `src/vdi` and check it against `GDOS.OBJ`/`GEMVDI.SYM` (same symbols,
+   same size order of magnitude) so that the `.OBJ` without source can be replaced.
+2. Replace `LOAD.OBJ` (loader) by the 1999 ViewMAX `LOADER.ASM`/`INIFILE.ASM` ideas or a new
+   `LOAD_DRIVER` written from the 1987 `LOADER.A86` (ASSIGN.SYS format must stay).
+3. Add, switchable in CMake (`GDOS_BEZIER`, `GDOS_DBCS`, `GDOS_CHGENV`):  `GEXTEND.ASM` +
+   `BEZIER.C`, `DBCS.ASM`, `parse_country` from ViewMAX.
+4. Keep all XM additions of `src/gdos` (multitasking, cut and paste, escapes 10..17).
+5. Test with VDI programs (Desktop, Output, Bezier test) in QEMU and under Open386MAX/MaxView.
