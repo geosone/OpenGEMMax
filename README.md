@@ -50,7 +50,9 @@ Planned:
 - The A86 modules to JWasm or C; AES linked and compared with the finished
   `GEM.EXE`.  Done in C: `LARGE.C` (long-pointer helpers, far pointers), `CHASM.C`
   (BIOS keyboard and serial calls).  Left: `GEMASM`, `GEMDOSIF`, `GEMOBJOP`,
-  `GEMSTART`/`GEMGMAIN` (start-up and segment layout), `GSX2`, `OPTIMOPT`.
+  `GEMSTART`/`GEMGMAIN` (start-up and segment layout), `GSX2`, `OPTIMOPT`.  Done in
+  JWasm: `GEMASM.ASM` (dispatcher, context switch), byte for byte as the original
+  code in `GEM.EXE` apart from the relocation fields (`tests/cmpexe.py`).
 - GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
   the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
   recovered.

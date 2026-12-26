@@ -14,4 +14,6 @@ add_custom_command(OUTPUT ${INCDIR}/.done
 add_custom_target(aes_inc DEPENDS ${INCDIR}/.done)
 
 xm_c_objects(AES_OBJS "${INCDIR};${CMAKE_CURRENT_SOURCE_DIR}" ${AES_OK})
-add_custom_target(aes_c ALL DEPENDS aes_inc ${AES_OBJS})
+file(GLOB AES_ASM RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS *.ASM)
+xm_asm_objects(AES_ASM_OBJS ${AES_ASM})
+add_custom_target(aes_c ALL DEPENDS aes_inc ${AES_OBJS} ${AES_ASM_OBJS})
