@@ -54,7 +54,9 @@ Planned:
   JWasm: `GEMASM.ASM` (dispatcher, context switch), byte for byte as the original
   code in `GEM.EXE` apart from the relocation fields (`tests/cmpexe.py`), and
   `GEMDOSIF.ASM` (DOS interface, interrupt handlers; made with `cmake/a86conv.py`,
-  instruction by instruction as the original, `tests/cmpasm.py`).
+  instruction by instruction as the original, `tests/cmpasm.py`), `GEMOBJOP.ASM`,
+  `GSX2.ASM` and `OPTIMOPT.ASM` (all three instruction by instruction as the
+  original).  Left: `GEMSTART`/`GEMGMAIN`/`PROEND` (start-up and segment layout).
 - GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
   the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
   recovered.
