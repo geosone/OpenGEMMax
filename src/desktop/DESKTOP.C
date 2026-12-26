@@ -807,7 +807,7 @@ hndl_button(clicks, mx, my, button, keystate)
 	  {
 	    dest_wh = act_bdown(G.g_cwin, G.a_screen, G.g_croot, &mx, &my, 
 				keystate, &c, &dobj);
-	    if ( (dest_wh != NIL) && (dest_wh != 0) )
+	    if (dest_wh != NIL)
 	    {
 	      fun_drag(wh, dest_wh, dobj, mx, my);
 	      desk_clear(wh);

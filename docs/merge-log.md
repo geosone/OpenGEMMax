@@ -52,3 +52,7 @@ Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtub
 - Windows are created with MOVER and SIZER again (0x11EF);  `WM_MOVED`/`WM_SIZED` handled like the Atari `hndl_msg`.
 - Verified in QEMU: icons on the desktop, window moved by dragging its title bar.
 - Still open:  dragging icons on the desktop (`fun_desk2desk`), dropping files on the trash on the desktop (only tested the code path exists).
+- Desktop icons can be dragged to a new (grid-snapped) spot (`move_dskicons`/`snap_icon`, Atari `move_drvicon`/`snap_icon`), selection is redrawn on the desktop (`do_wredraw(0,...)`).
+  Dropping files from a window on a desktop disk icon copies them there, on the Wastebasket deletes them (`fun_drag`, written, **not yet tested by mouse**: QEMU pointer is too imprecise).
+- Open from the Atari comparison (report in the session scratchpad): drag outline (live `gr_bwait`), WM_SIZED redraw after shrink, rubber band to the left/up, keyboard (arrows, PgUp/PgDn, ^A, ^N, ^W), Move (Ctrl-drag), drop document on program,
+  hidden files, 32 drive letters in the Desktop, more than 2 windows, new RSC items (Search, mask, close folder) -- rsctool cannot add objects yet.

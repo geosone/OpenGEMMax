@@ -409,6 +409,27 @@ fun_drag(src_wh, dst_wh, dst_ob, dulx, duly)
 
 	psw = win_find(src_wh);
 	pdw = win_find(dst_wh);
+	if (!psw)			/* from the desktop icons: not yet */
+	  return;
+	if (!pdw)			/* dropped on a desktop icon	*/
+	{
+	  pda = i_find(0, dst_ob, &pdf, &junk);
+	  if (!pda || psw->w_path->p_spec[0] == '@')
+	    return;
+	  if (pda->a_type == AT_ISTRSH)
+	    ret = fun_op(OP_DELETE, psw->w_path, &G.g_tmppth[0], 0, 0, FALSE, 0);
+	  else if (pda->a_type == AT_ISDISK)
+	  {
+	    G.g_tmppth[0] = pda->a_letter;
+	    strcpy(":\\*.*", &G.g_tmppth[1]);
+	    ret = fun_op(OP_COPY, psw->w_path, &G.g_tmppth[0], 0, 0, FALSE, 0);
+	  }
+	  else
+	    return;
+	  if (ret)
+	    do_chkall(TRUE);
+	  return;
+	}
 	if (pdw->w_path->p_spec[0] == '@' && dst_ob <= 3)
 	  return;
 

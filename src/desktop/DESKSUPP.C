@@ -176,14 +176,14 @@ do_wredraw(w_handle, xc, yc, wc, hc)
 	clip_r.g_y = yc;
 	clip_r.g_w = wc;
 	clip_r.g_h = hc;
+	tree = G.a_screen;
 	if (w_handle != 0)
 	{
 	  pw = win_find(w_handle);
-	  tree = G.a_screen;
 	  root = pw->w_root;
 	}
 	else
-	  return( TRUE );
+	  root = DROOT;				/* the desktop icons	*/
 
 	graf_mouse(M_OFF, 0x0L);
 

@@ -47,6 +47,7 @@ EXTERN WORD	objc_change();
 EXTERN WORD	graf_rubbox();
 EXTERN WNODE	*win_find();
 EXTERN ANODE	*i_find();
+EXTERN ANODE	*app_afind();
 
 EXTERN WORD	do_wredraw();
 
@@ -218,6 +219,71 @@ gr_drgplns(in_mx, in_my, pc, numpts, xylnpts, numobs,
 		 xyobpts, pdulx, pduly, pdwh, pdobj)
 */
 	VOID
+snap_icon(x, y, px, py)
+	WORD		x, y;
+	WORD		*px, *py;
+{
+	WORD		cols, rows, xg, yg;
+
+	cols = G.g_wdesk / G.g_icw;
+	xg = (x + (G.g_icw / 2)) / G.g_icw;
+	if (xg > cols - 1)
+	  xg = cols - 1;
+	if (xg < 0)
+	  xg = 0;
+	*px = xg * G.g_icw;
+	rows = G.g_hdesk / G.g_ich;
+	yg = (y - G.g_ydesk + (G.g_ich / 2)) / G.g_ich;
+	if (yg > rows - 1)
+	  yg = rows - 1;
+	if (yg < 0)
+	  yg = 0;
+	*py = (yg * G.g_ich) + G.g_ydesk;
+}
+
+/*
+*	Move the selected desktop icons by the distance the dragged one
+*	was moved (to the nearest free grid spot)
+*/
+	VOID
+move_dskicons(tree, root, sobj, mx, my, dx, dy)
+	LONG		tree;
+	WORD		root, sobj;
+	WORD		mx, my, dx, dy;
+{
+	OBJECT		*olist;
+	ANODE		*pa;
+	WORD		obj, ox, oy, nx, ny, mvx, mvy, junk;
+	GRECT		t;
+
+	olist = (OBJECT *) tree;
+	mvx = dx - mx;
+	mvy = dy - my;
+	for (obj = olist[root].ob_head; obj > root; obj = olist[obj].ob_next)
+	{
+	  if (olist[obj].ob_state & SELECTED)
+	  {
+	    ox = olist[obj].ob_x;
+	    oy = olist[obj].ob_y;
+	    snap_icon(ox + mvx, oy + mvy, &nx, &ny);
+	    olist[obj].ob_x = nx;
+	    olist[obj].ob_y = ny;
+	    pa = app_afind(TRUE, -1, obj, 0x0L, &junk);
+	    if (pa)
+	    {
+	      pa->a_xspot = nx;
+	      pa->a_yspot = ny;
+	    }
+	    t.g_x = ox;  t.g_y = oy;
+	    t.g_w = G.g_wicon;  t.g_h = G.g_hicon;
+	    do_wredraw(0, t.g_x, t.g_y, t.g_w, t.g_h);
+	    t.g_x = nx;  t.g_y = ny;
+	    do_wredraw(0, t.g_x, t.g_y, t.g_w, t.g_h);
+	  }
+	}
+}
+
+	VOID
 gr_drgplns(in_mx, in_my, pc, pdulx, pduly, pdwh, pdobj)
 	WORD		in_mx, in_my;
 	GRECT		*pc;
@@ -312,9 +378,9 @@ gr_drgplns(in_mx, in_my, pc, pdulx, pduly, pdwh, pdobj)
 	      if ( !(state & SELECTED) )
 	      {
 		pa = i_find(dst_wh, *pdobj, &pf, &junk);
-	 	if ( ((pa->a_type == AT_ISFOLD) ||
+	 	if ( pa && ((pa->a_type == AT_ISFOLD) ||
 		      (pa->a_type == AT_ISDISK)) &&
-		     !(pf->f_attr & F_FAKE) )
+		     (!pf || !(pf->f_attr & F_FAKE)) )
 		{
 		  curr_wh = dst_wh;
 		  curr_tree = tree;
@@ -651,8 +717,22 @@ act_bdown(wh, tree, root, in_mx, in_my, keystate, pc, pdobj)
 	        if ( (wh == dst_wh) && (*pdobj == sobj) )
 		  dst_wh = NIL;
 	      } /* if (dst_wh */
-	      else
-	        dst_wh = NIL;
+	      else				/* dropped on the desktop */
+	      {
+		if ( (wh == 0) && ((*pdobj == root) || (*pdobj == NIL) ||
+				   (*pdobj == sobj)) )
+		{				/* move the desktop icons */
+		  if (*pdobj != sobj)
+		    move_dskicons(tree, root, sobj, l_mx, l_my, dulx, duly);
+		  dst_wh = NIL;
+		}
+		else if ( (wh != 0) && ((*pdobj == root) || (*pdobj == NIL)) )
+		  dst_wh = NIL;			/* window -> bare desktop: nothing */
+		else if (wh == 0)
+		  dst_wh = NIL;			/* desktop -> desktop icon: not yet */
+		else
+		  dst_wh = 0;			/* window -> desktop icon */
+	      }
 	    } /* if numobs */
 	  } /* if SELECTED */
 	} /* else */
