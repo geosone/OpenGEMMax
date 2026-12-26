@@ -47,8 +47,10 @@ Done:
 Planned:
 
 - The C modules of Desktop and GDOS.
-- The A86 modules to JWasm or C (`LARGE.A86` as C with far pointers); AES linked
-  and compared with the finished `GEM.EXE`.
+- The A86 modules to JWasm or C; AES linked and compared with the finished
+  `GEM.EXE`.  Done in C: `LARGE.C` (long-pointer helpers, far pointers), `CHASM.C`
+  (BIOS keyboard and serial calls).  Left: `GEMASM`, `GEMDOSIF`, `GEMOBJOP`,
+  `GEMSTART`/`GEMGMAIN` (start-up and segment layout), `GSX2`, `OPTIMOPT`.
 - GDOS with the task switcher:  `GDOS.OBJ` and `LOAD.OBJ` exist without source,
   the XM changes against the GEM 3 VDI source (`vendor/opengem/vdi`) are to be
   recovered.
