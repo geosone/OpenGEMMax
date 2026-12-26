@@ -12,8 +12,12 @@ Lines are `id<TAB>text` (`T<tree>.O<object>` menu/dialog text, `F<n>` free strin
 sets, templates).  Menu titles and dialog fields have fixed widths:  keep translations about as short
 as the English text.  The text is cp437 (umlauts work with the IBM fonts).
 
-    cmake --build build --target lang        ->  build/lang/<code>/GEMBOOT/GEM.RSC, GEMDESK/DESKTOP.RSC
+    cmake --build build --target lang        ->  build/lang/<code>/GEMBOOT/GEM.R<CODE>, GEMDESK/DESKTOP.R<CODE>
 
-Switching at run time:  put `build/lang/*` as `C:\GEMLANG\<code>\...` and `lang/GEMLANG.BAT` on the path, then `GEMLANG DE` (or `GEMLANG EN`) copies that language's resource files over the installed ones;  restart GEM.  (Doing it by hand:  copy the two files over `C:\GEMBOOT\GEM.RSC` and `C:\GEMDESK\DESKTOP.RSC`.)  Choosing the language inside the AES (environment variable) needs the Desktop source built first, because `DESKTOP.RSC` is loaded by the Desktop.
+Choosing the language:  `SET GEMLANG=DE` (two letters, in AUTOEXEC.BAT or at the DOS prompt) before
+starting GEM.  The AES then loads `GEM.RDE` and the Desktop `DESKTOP.RDE` (the files
+`cmake --build build --target lang` puts in `build/lang/de/GEMBOOT` and `.../GEMDESK`; copy them next to
+`GEM.RSC` and `DESKTOP.RSC`);  without `GEMLANG`, or when the language file is missing, the `.RSC` files
+(English) are used.  So several languages can sit side by side (`GEM.RDE`, `GEM.RFR`, ...).
 A new language is a new directory with the same two tables.  Not covered yet:  OUTPUT.RSC, GEMSETUP.MSG,
 GDOS messages, texts compiled into the C code.

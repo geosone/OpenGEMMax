@@ -14,6 +14,7 @@
 */
 
 #include <portab.h>
+#include <xmtrace.h>
 #include <machine.h>
 #include <struct.h>
 #include <basepage.h>
@@ -458,8 +459,10 @@ rs_readit(pglobal, rsfname)
 	REG UWORD	rslsize, fd, ret;
 						/* make sure its there	*/
 	LSTCPY(ad_scmd, rsfname);
+	MK('{');
 	if ( !sh_find(ad_scmd, NULLPTR) )
-	  return(FALSE);
+	  { MK('f'); return(FALSE); }
+	MK('o');
 						/* init global		*/
 	rs_global = pglobal;
 						/* open then file and	*/
@@ -475,6 +478,7 @@ rs_readit(pglobal, rsfname)
 	  rslsize = hdr_buff[RS_SIZE];
 						/* allocate memory	*/
 	  rs_hdr = dos_alloc( LW(rslsize) );
+	  MK('a'); MK(DOS_ERR ? 'E' : 'k');
 	  if ( !DOS_ERR )
 	  {
 						/* read it all in 	*/

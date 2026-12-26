@@ -77,6 +77,8 @@ EXTERN BYTE	gl_shcmd[], gl_shtail[];
 #endif
 						/* in SHLIB.C		*/
 EXTERN VOID	sh_main();
+EXTERN VOID	sh_envrn();
+GLOBAL WORD	gl_rsloaded;
 						/* in GEMINIT.C		*/
 #if I8086
 EXTERN VOID	start();
@@ -769,7 +771,26 @@ main()
 						/*   and fix it up 	*/
 						/*   before we go	*/
 	MK('x');
-	if ( !rs_readit(ad_sysglo, ADDR("GEM.RSC")) ) 
+	{					/* language:  GEMLANG=xx in the DOS	*/
+						/*   environment selects GEM.Rxx first	*/
+	  LONG		lp;
+	  BYTE		rsn[10];
+
+	  sh_envrn(ADDR(&lp), ADDR("GEMLANG="));
+	  MK('l'); MK(lp ? 'Y' : 'N');
+	  gl_rsloaded = FALSE;
+	  if ( (lp) && (LBGET(lp)) && (LBGET(lp + 1L)) )
+	  {
+	    strcpy("GEM.R  ", &rsn[0]);
+	    rsn[5] = toupper(LBGET(lp));
+	    rsn[6] = toupper(LBGET(lp + 1L));
+	    gl_rsloaded = rs_readit(ad_sysglo, ADDR(&rsn[0]));
+	  }
+	  MK(gl_rsloaded ? 'L' : 'X');
+	  if ( !gl_rsloaded )
+	    gl_rsloaded = rs_readit(ad_sysglo, ADDR("GEM.RSC"));
+	}
+	if ( !gl_rsloaded ) 
 	{
 	  /* bad resource load, so dive out */
 	}
