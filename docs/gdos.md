@@ -38,3 +38,12 @@ Of the XM symbols, only `LOAD_DRIVER`, `NUM_DRIVER_RECORDS`, `SIZE_FILE`, `GDOS2
   disassembler artefacts (parts disassembled from DRI binaries) - unclear, to be checked file by file.
 - `v_contourfill` (103) and `v_get_pixel` (105) are `v_nop` in all PC drivers;  EmuTOS has both in C.
 - `src/cpi/GEM.CPI` (13 code pages) is newer than `apps-bin/GEMSYS/GEM.CPI` (9).
+
+## Status 2026-12-27:  the ViewMAX GDOS builds from source
+`tools/build-vmgdos.sh OUTDIR` assembles all 19 modules of `reference/viewmax/gdos` with JWasm (lower-case copy of the sources,
+the includes are lower case), compiles `BEZIER.C` with Open Watcom (`-ecc -DBEZ`, MS C names) and links with `wlink`
+(`nodefaultlibs, nocaseexact`) to `vmgdos.exe` (21 KB with `GEM=TRUE`).  Put into the QEMU test image as `GEMSYS\GEMVDI.EXE`
+it starts and prints "Bad or missing VIEWMAX.INI file":  it reads `[DRIVERS] CurrentDrv/DriverN/MouseType/MousePort/VidPatch`
+from `VIEWMAX.INI` (path = `%DRDOSCFG%` or the load directory) and scans `SD*.*` drivers.  A `VIEWMAX.INI` in `C:\GEMSYS`
+(also with `SET DRDOSCFG=C:\GEMSYS`, upper and mixed case) was still refused;  the cause is not found yet (read `INIFILE.ASM`
+`find_section/find_item`, debug with the KVM+gdb method).  Next:  get it to load `IBMVGAP9.SYS`, then re-add the XM glue (see Plan).

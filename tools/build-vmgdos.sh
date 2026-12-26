@@ -1,0 +1,23 @@
+#!/bin/bash
+# Experimental:  build the ViewMAX GDOS (reference/viewmax/gdos, Caldera 1992/1999, GPL) from source
+# with JWasm + Open Watcom.  Usage:  tools/build-vmgdos.sh OUTDIR [GEM=TRUE|FALSE]  (default TRUE = fonts etc.)
+# Result: OUTDIR/vmgdos.exe  (about 21 KB with GEM=TRUE, 14 KB with FALSE).  Not yet a GEMVDI replacement:
+# it wants VIEWMAX.INI ([DRIVERS] CurrentDrv/DriverN/MouseType/MousePort/VidPatch) and scans for SD*.* drivers.
+set -e
+OUT=${1:?outdir}; GEM=${2:-TRUE}
+SRC=$(cd "$(dirname "$0")/.." && pwd)/reference/viewmax/gdos/SRC
+WATCOM=${WATCOM:-/opt/watcom}; export WATCOM PATH=$WATCOM/binl64:$WATCOM/binl:$PATH
+mkdir -p "$OUT/src"
+for f in "$SRC"/*; do [ -f "$f" ] && cp "$f" "$OUT/src/$(basename "$f" | tr A-Z a-z)"; done  # includes are lower case
+cp "$SRC/MSG/GDOSMSG.DAS" "$OUT/src/gdosmsg.asm"
+sed -i "s/^GEM\\([[:space:]]*\\)equ\\([[:space:]]*\\)[A-Z]*/GEM\\1equ\\2$GEM/" "$OUT/src/equates.inc"
+cd "$OUT/src"
+MODS="entry gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg"
+for f in $MODS; do jwasm -q -Zm -I. -Fo../$f.obj $f.asm; done
+# MS C names (_name, cdecl); the assembler symbols are lower case, so link case-insensitive
+wcc -bt=dos -mc -zq -s -zl -ecc -DBEZ -I. -fo=../bezier.obj bezier.c
+cd ..
+{ echo "format dos"; echo "name vmgdos.exe"; echo "option map=vmgdos.map, quiet, nodefaultlibs, nocaseexact"
+  for f in entry bezier gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg; do echo "file $f.obj"; done; } > l.lnk
+wlink @l.lnk
+ls -l vmgdos.exe
