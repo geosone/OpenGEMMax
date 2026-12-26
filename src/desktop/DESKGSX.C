@@ -123,7 +123,7 @@ gsx_vopen()
 	  intin[i] = 1;
 	intin[10] = 2;			/* device coordinate space */
 
-	v_opnvwk( intin, &gl_handle, &gl_ws );
+	v_opnvwk( intin, &gl_handle, (WORD *) &gl_ws );
 }
 
 	WORD

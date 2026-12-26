@@ -70,7 +70,7 @@ EXTERN VOID	fpd_parse();
 EXTERN VOID	fun_mkdir();
 EXTERN VOID	fun_rebld();
 EXTERN VOID	inf_show();
-EXTERN VOID	inf_folder();
+EXTERN VOID	inf_fold();
 EXTERN VOID	inf_disk();
 EXTERN WORD	shel_find();
 EXTERN VOID	takedos();
@@ -500,7 +500,7 @@ do_dopen(curr)
 	  pro_chdir(drv, "");
 	  if (!DOS_ERR)
  	    do_diropen(pw, TRUE, curr, drv, "", "*", "*", 
-			&G.g_screen[pw->w_root].ob_x, TRUE);
+			(GRECT *) &G.g_screen[pw->w_root].ob_x, TRUE);
 	  else
 	    win_free(pw);
 	}
@@ -683,7 +683,7 @@ do_info(curr)
 		  LWSET(OB_STATE(NFINOK), NORMAL);
 		}
 		else
-		  inf_folder(&pw->w_path->p_spec[0], pf);
+		  inf_fold(&pw->w_path->p_spec[0], pf);
 		break;
 	    case AT_ISDISK:
 		inf_disk( pf->f_junk );

@@ -290,8 +290,8 @@ fun_wdst(pspath, pdspec, datype, pdf, dulx, duly, from_disk, src_ob, pdo_both)
 				/*   is also an open window		*/
 		pwname1 = &G.g_wlist[0].w_name[0];
 		pwname2 = &G.g_wlist[1].w_name[0];
-		if ( cmp_names(&G.g_tmppth[0], pwname1) ||
-		     cmp_names(&G.g_tmppth[0], pwname2) )
+		if ( cmp_names(&G.g_tmppth[0], (BYTE *) pwname1) ||
+		     cmp_names(&G.g_tmppth[0], (BYTE *) pwname2) )
 		  *pdo_both = TRUE;
 /* */
 		break;

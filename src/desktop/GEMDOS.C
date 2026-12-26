@@ -33,14 +33,13 @@ GLOBAL UWORD	DOS_DI;
 GLOBAL UWORD	DOS_ERR;
 
 	VOID
-dos_func(ax, lodsdx, hidsdx)
+dos_func(ax, dsdx)
 	UWORD		ax;
-	UWORD		lodsdx;
-	UWORD		hidsdx;
+	LONG		dsdx;		/* DX = offset, DS = segment (packed far pointer) */
 {
 	DOS_AX = ax;
-	DOS_DX = lodsdx;
-	DOS_DS = hidsdx;
+	DOS_DX = (UWORD)dsdx;
+	DOS_DS = (UWORD)(dsdx >> 16);
 
 	__DOS();
 }

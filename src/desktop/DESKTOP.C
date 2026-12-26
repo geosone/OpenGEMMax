@@ -408,7 +408,8 @@ men_list(mlist, dlist, enable)
 men_update(tree)
 	LONG		tree;
 {
-	WORD		item, nsel, *pjunk, isapp;
+	WORD		item, nsel, isapp;
+	FNODE		*pjunk;
 	BYTE		*pvalue;
 	ANODE		*appl;
 						/* enable all items	*/

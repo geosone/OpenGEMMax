@@ -34,4 +34,11 @@ GLOBAL ICONBLK		gl_icons[NUM_WOBS];
 GLOBAL GLOBES		G;  
 #endif
 
-GLOBAL	WORD		G;
+/* G itself (GLOBES, behind the program image) is defined in PROEND.ASM as the last data */
+
+/* size of G for the start-up code (DESKSTAR.ASM clears G; was a constant there) */
+WORD
+sizeglo()
+{
+	return( sizeof(GLOBES) );
+}

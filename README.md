@@ -42,6 +42,8 @@ drivers, apps), the Atari ST code.  A new computer is a new
 
 Done:
 
+- **DESKTOP.APP builds** (`src/desktop`, `cmake --build build --target desktop`, 65 KB) with Open Watcom/JWasm and runs on the test image with the new `GEM.EXE`:  windows, icons, menus, DOS shell round trip.  Changes:  Metaware High C specifics out (`HCSMALL.C`, `RTLASM.A86`), pointer-type casts, `dos_func` takes the packed far pointer, `NULLPTR` is `0`, `DESKSTAR`/`DESKOS30`/`PROEND` ported to JWasm (G, the global structure, sits behind the image like the AES's D;  its size comes from `sizeglo()`), long-pointer helpers and `GSX2`/`CHASM` shared with the AES, names longer than 8 characters (Link86 cut them) fixed (`inf_folder` to `inf_fold`, `debug_run`).  The old A86 files are in `reference/xm-3.0beta4/desktop-a86`.
+
 - Sources of OpenGEM 7 RC3 imported (`src/vdi`, `src/drivers`, `src/apps`, `src/cpi`); GPL sources only, no
   binaries, no third-party tools.
 - Source tree sorted: sources in `src/`, the old release in `reference/`.
