@@ -51,6 +51,8 @@ EXTERN VOID	w_clipdraw();
 EXTERN WORD	dsptch();
 
 EXTERN LONG	gl_mntree;
+EXTERN WORD	find_shortcut();
+EXTERN VOID	menu_keys();
 EXTERN LONG	menu_tree[];
 EXTERN PD	*gl_mnppd;
 EXTERN WORD	gl_dacnt;
@@ -287,7 +289,8 @@ doelev:		message = (cpt == W_HELEV) ? WM_HSLID : WM_VSLID;
 }
 
 	WORD
-hctl_rect()
+hctl_rect(key)
+	WORD		key;
 {
 	WORD		title, item, pid;
 	REG WORD	mesag;
@@ -299,7 +302,7 @@ hctl_rect()
 	if ( gl_mntree != 0x0L )
 	{
 	  mesag = 0;
-	  if ( mn_do(&title, &item) )
+	  if ( mn_do(&title, &item, key) )
 	  {
 	    owner = gl_mnppd;
 	    mesag = MN_SELECTED;
@@ -420,6 +423,8 @@ ctlmgr()
 	while(TRUE)
 	{
 						/* fix up ctrl rect	*/
+	  if (gl_mntree != 0x0L)
+	    menu_keys(gl_mntree, THEACTIVE);	/* find the ALT shortcuts of the titles */
 	  w_setactive();
 	MK('D');
 						/* wait for something to*/
@@ -462,7 +467,11 @@ ctlmgr()
 	  }
 						/* mouse over menu bar	*/
 	  if (ev_which & MU_M1)
-	    hctl_rect();
+	    hctl_rect(0);
+	  else if ( (ev_which & MU_KEYBD) && gl_mntree &&
+		    ( (rets[4] == 0x4400) ||
+		      (!(rets[4] & 0x00FF) && find_shortcut(rets[4]) != NIL) ) )
+	    hctl_rect(rets[4]);		/* F10 or ALT-letter: menu by keyboard */
 						/* give up screen sink	*/
 	  ct_mouse(FALSE);
 

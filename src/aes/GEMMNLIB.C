@@ -445,21 +445,162 @@ menu_down(ititle)
 }
 
 
+#define	NUM_ALTS	('Z'-'A')+1
+
+#define R_ARR	0x4D00
+#define L_ARR	0x4B00
+#define U_ARR	0x4800
+#define D_ARR	0x5000
+#define FUN_1	0x3b00
+#define FUN_10	0x4400
+#define ENTER	0x1C0D
+
+GLOBAL BYTE	menu_cuts[NUM_ALTS+2];
+GLOBAL BYTE	menu_order[NUM_ALTS+2];
+
+GLOBAL UWORD	short_keys[NUM_ALTS]={
+		0x1E00,	/* ALT_A  */
+		0x3000,	/* ALT_B  */
+		0x2E00,	/* ALT_C  */
+		0x2000,	/* ALT_D  */
+		0x1200,	/* ALT_E  */
+		0x2100,	/* ALT_F  */
+		0x2200,	/* ALT_G  */
+		0x2300,	/* ALT_H  */
+		0x1700,	/* ALT_I  */
+		0x2400,	/* ALT_J  */
+		0x2500,	/* ALT_K  */
+		0x2600,	/* ALT_L  */
+		0x3200,	/* ALT_M  */
+		0x3100,	/* ALT_N  */
+		0x1800,	/* ALT_O  */
+		0x1900,	/* ALT_P  */
+		0x1000,	/* ALT_Q  */
+		0x1300,	/* ALT_R  */
+		0x1F00,	/* ALT_S  */
+		0x1400,	/* ALT_T  */
+		0x1600,	/* ALT_U  */
+		0x2F00,	/* ALT_V  */
+		0x1100,	/* ALT_W  */
+		0x2D00,	/* ALT_X  */
+		0x1500,	/* ALT_Y  */
+		0x2C00	/* ALT_Z  */
+};
+
+
+GLOBAL WORD	gl_mnkeys = FALSE;	/* a menu is being run:  keys go to it */
+GLOBAL WORD	hi_title = NIL;	/* remembers highlighted title */
+GLOBAL WORD	hi_item = NIL;	/* remembers highlighted item */
+
+	VOID	/* Find shortcuts for objects that are the parent's children */
+menu_keys(tree,parent)
+	LONG		tree;
+	WORD		parent;
+{
+WORD		child, n;
+LONG		string_addr;
+WORD		chstate;
+BYTE		chr;
+
+	for( n=0 ; n<NUM_ALTS+2 ; n++ )
+	{
+	  menu_cuts[n]=FALSE;	/* Zero out previous menu */
+	  menu_order[n]=FALSE;
+	}
+	child  = LWGET(OB_HEAD(parent));	/* Start with 1st child */
+	n=0;
+	while( child && child!=parent ) /* Go till we run out of siblings */
+	{
+	  chstate = LWGET(OB_STATE(child));
+	  string_addr = LLGET(OB_SPEC(child));
+	  if (string_addr && !(chstate & DISABLED))	/* only if enabled */
+	  {
+	    while ( (chr = LBGET(string_addr)) != 0 )	/* look for eg _F for ALT-F */
+	    {
+	      string_addr++;
+	      if (chr == '_')
+	      {
+		chr = toupper(LBGET(string_addr)) - 'A';
+		if ((UBYTE)chr < NUM_ALTS)
+		  menu_cuts[chr] = child;
+	      }
+	    }
+	  }
+	  if ( !(chstate & DISABLED) && n < NUM_ALTS )
+	    menu_order[n++] = child;
+	  child = LWGET(OB_NEXT(child));
+	}
+}
+
 	WORD
-mn_do(ptitle, pitem)
-	WORD		*ptitle, *pitem;
+find_shortcut(key)
+	WORD key;
+{
+WORD n;
+
+	n=toupper( (key & 0x00FF) );	/* 1st look for a non ALT key */
+	if( n>='A' && n<='Z' ){
+	  if( menu_cuts[n-'A'] )
+	    return( menu_cuts[n-'A'] );	/* Return object index for shortcut */
+	  else
+	    return( NIL );
+	}
+	for( n=0 ; short_keys[n]!=key && n<NUM_ALTS+1 ; n++ );
+	if( n==NUM_ALTS+1 ) return( NIL );	/* Not ALT_A to Z */
+	if( menu_cuts[n] )
+	  return( menu_cuts[n] );	/* Return object index for shortcut */
+	return( NIL );
+}
+
+	WORD
+menu_item_find(direction, cur_item)
+	WORD direction, cur_item;
+{
+WORD n;
+	if( cur_item==NIL || menu_order[0]==0 ){
+	  if( menu_order[0]==0 )
+	    return( NIL );	/* If no items at all return NIL */
+	  else{
+	    if( direction )
+	      return( menu_order[0] ); /* If no current item return the 1st one */
+	    else{
+	      for( n=0 ; menu_order[n+1] ; n++ );
+	      return( menu_order[n] );	/* Or the last */
+	    }
+	  }
+	}
+	       	
+	for( n=0 ; n<NUM_ALTS && menu_order[n] && menu_order[n]!=cur_item ; n++ );
+	if( direction ){
+	  if( n==NUM_ALTS || menu_order[n+1]==0 ) 
+	    return( menu_order[0] );
+	  else
+	    return( menu_order[n+1] );	/* Wrap at last item to 1st item */
+	}
+	else{
+	  if( n==0 )	/* at 1st item wrap to last */
+	    for( n=0 ; n<NUM_ALTS && menu_order[n] ; n++ );
+	  if( n==NUM_ALTS ) n++;
+	  return( menu_order[n-1] );
+	}
+}
+
+	WORD
+mn_do(ptitle, pitem, key)
+	WORD		*ptitle, *pitem, key;
 {
 	REG LONG	tree;
-	LONG		buparm, cur_tree, last_tree;
+	LONG		buparm;
+	LONG		cur_tree;
+	LONG		last_tree;
 	WORD		mnu_flags, done;
 	REG WORD	cur_menu, cur_item, last_item;
 	WORD		cur_title, last_title;
-	UWORD		ev_which;
+	UWORD		ev_which = 0;
 	MOBLK		p1mor, p2mor;
 	WORD		menu_state, theval;
 	WORD		rets[6];
-
-						/* initially wait to	*/
+							/* initially wait to	*/
 						/*   go into the active	*/
 						/*   part of the bar	*/
 						/*   or the button state*/
@@ -468,6 +609,7 @@ mn_do(ptitle, pitem)
 						/*   when nothing is	*/
 						/*   down		*/
 	menu_state = INBAR;
+	gl_mnkeys = TRUE;
 
 	done = FALSE;
 	buparm = 0x00010101L;
@@ -504,6 +646,9 @@ mn_do(ptitle, pitem)
 	  }
 						/* set up rects. to	*/
 						/*   wait for		*/
+	  if (last_item == NIL)
+	    last_item = THEBAR;
+
 	  if (mnu_flags & MU_M2)
 	  {
 	    rect_change(last_tree, &p2mor, last_item, theval);
@@ -511,38 +656,68 @@ mn_do(ptitle, pitem)
 	    last_item = THEACTIVE;
 	    theval = FALSE;
 	  }
-	  rect_change(last_tree, &p1mor, last_item, theval);
-						/* wait for something	*/
-	  ev_which = ev_multi(mnu_flags, &p1mor, &p2mor, 0x0L,
+	  if( !(ev_which & MU_KEYBD) )
+	    rect_change(last_tree, &p1mor, last_item, theval);
+
+	  rets[5] = 0;
+	  if( key ){	/* If a keystroke was passed in then fake a */
+	    ev_which = MU_KEYBD;	/* keyboard event	*/
+	    rets[4]=key;
+	    hi_title=NIL;
+	    hi_item=NIL;
+	    key=0;
+	  }
+	  else		/* Wait for something to happen */
+	    ev_which = ev_multi(mnu_flags, &p1mor, &p2mor, 0x0L,
 				buparm, 0x0L, &rets[0]);
+
 						/* if its a button and	*/
-						/*   not in a title then*/
+	 					/*   not in a title then*/
 						/*   done else flip state*/
 	  if ( ev_which & MU_BUTTON )
 	  {
 	    if ( (menu_state != OUTTITLE) &&
-	         (buparm & 0x00000001) )
+	           (buparm & 0x00000001) )
 	      done = TRUE;
 	    else
 	      buparm ^= 0x00000001;
 	  }
-						/* if not done then do	*/
-						/*   menus		*/
+
 	  if ( !done )
 	  {
 						/* save old values	*/
 	    last_title = cur_title;
 	    last_item = cur_item;
 						/* see if over the bar	*/
-	    cur_title = ob_find( tree, THEACTIVE, 1, rets[0], rets[1] );
-	    if ( (cur_title != NIL) &&
-		 (cur_title != THEACTIVE) )
+	    if( (ev_which&MU_KEYBD) ){ /* If a keyboard event  */
+	      if( menu_state==INBAR ){
+	        menu_keys( gl_mntree, THEACTIVE ); /* Find shortcuts for titles */
+		if( rets[4]==FUN_10 )	/* Desk menu? */
+		    cur_title = menu_item_find( TRUE, NIL );
+		else{				/* Was the key a shortcut? */
+		  if( rets[4]==FUN_1 )	/* Last, (help) menu */
+		    cur_title = menu_item_find( FALSE, NIL );
+		  else
+		    cur_title = find_shortcut( rets[4] ); 
+	        }
+		rets[5]=1; /* No equivalent to click-on-menu with keybd */
+	      }/* menu_state==INBAR */		 
+	      else goto get_item; /* Go drop a menu */
+	    }
+	    else	/* Is the mouse over a title? */
+	      cur_title = ob_find( tree, THEACTIVE, 1, rets[0], rets[1] );
+
+	    if( (cur_title != NIL) && (cur_title != THEACTIVE) )
 	    {
-	      cur_item = NIL;
+	      menu_set(tree, hi_title, cur_title, FALSE);
+	      hi_title=cur_title;
+	      menu_set(tree, hi_title, FALSE, TRUE);
 	      menu_state = OUTTITLE;
+	      cur_item = NIL;
 	    }
 	    else
 	    {
+get_item:
 	      cur_title = last_title;
 	      					/* if menu never shown	*/
 						/*  nothing selected.	*/
@@ -557,60 +732,117 @@ mn_do(ptitle, pitem)
 	      }
 	      else
 	      {
-	        cur_item = ob_find(cur_tree, cur_menu, 1, rets[0], rets[1]);
-		if (cur_item != NIL)
+		if( ev_which & MU_KEYBD ){
+		  menu_set(cur_tree, hi_item, FALSE, FALSE );
+		  switch( rets[4] ){
+		    case R_ARR:	/* Next menu? */
+		      menu_keys( gl_mntree, THEACTIVE );
+		      hi_title = cur_title = menu_item_find( TRUE, cur_title );
+		      hi_item = cur_item = NIL;
+		      break;
+		    case L_ARR:   /* Previous menu? */
+		      menu_keys( gl_mntree, THEACTIVE );
+		      hi_title = cur_title = menu_item_find( FALSE, cur_title );
+		      hi_item = cur_item = NIL;
+		      break;
+		    case U_ARR:
+		      hi_item = cur_item = menu_item_find( FALSE, hi_item );
+		      break;
+		    case D_ARR:
+		      hi_item = cur_item = menu_item_find( TRUE, hi_item );
+		      break;
+		    case ENTER:
+		      cur_item = hi_item;
+		      hi_item = NIL;
+		      done=TRUE;
+		      break;
+		    default: /* Was the key a shortcut? */
+		      hi_item = cur_item = find_shortcut( rets[4] ); 
+		      if( cur_item == NIL )
+		        menu_state = INBAR;
+		      hi_item = NIL;
+		      done=TRUE;
+		      break;
+		  }
+		  menu_set(cur_tree, hi_item, FALSE, TRUE );
+		}
+		else{
+		  cur_item = ob_find(cur_tree, cur_menu, 1, rets[0], rets[1]);
+		  if( cur_item!=NIL ){
+		    menu_set(cur_tree, hi_item, FALSE, FALSE );
+		    hi_item=cur_item; /* Let mouse override a keyboard selection */
+		  }
+		}
+		
+		if (cur_item != NIL )
 		  menu_state = OUTITEM;
 		else
 		{
-		  if ( (LWGET(OB_STATE(cur_title))) & DISABLED )
+		  if ( cur_title!=NIL && 
+			  (LWGET(OB_STATE(cur_title)) & DISABLED) )
 		  {
 		    menu_state = INBAR;
 		    cur_title = NIL;
 		    done = TRUE;
 		  }
 		  else
-		    menu_state = INBARECT;
+	            menu_state = INBARECT;
 		}
 	      }
 	    }
+	   
 						/* unhilite old item	*/
 	    menu_set(cur_tree, last_item, cur_item, FALSE);
 						/* unhilite old title &	*/
 						/*   pull up old menu	*/
-	    if ( menu_set(tree, last_title, cur_title, FALSE) )
+	    if ( menu_set(tree, last_title, cur_title, FALSE) ){
+	      menu_set(cur_tree, hi_item, cur_item, FALSE);
 	      menu_sr(FALSE, cur_tree, cur_menu);
-						/* hilite new title & 	*/
+	    }				/* hilite new title & 	*/
 						/*   pull down new menu	*/
-	    if ( menu_set(tree, cur_title, last_title, TRUE) )
+	    if ( !done && menu_set(tree, cur_title, last_title, TRUE) )
 	    {
 	      cur_menu = menu_down(cur_title);
 						/* special case desk acc*/
 	      cur_tree = (cur_menu == 0) ? gl_datree : gl_mntree;
+	      menu_keys( cur_tree, cur_menu );
+	      				/* Find shortcuts for menu */
+	      hi_item = cur_item = menu_item_find( TRUE, NIL );
+					/* set default selected item */
 	    }
-						/* hilite new item	*/
 	    menu_set(cur_tree, cur_item, last_item, TRUE);
+	    menu_set(cur_tree, hi_item, cur_item, TRUE );
 	  }
 	}
 						/* decide what should	*/
 						/*   be cleaned up and	*/
 						/*   returned		*/
+	if( hi_title!=NIL )
+	  menu_set(tree, hi_title, FALSE, FALSE);
+
 	done = FALSE;
 	if ( cur_title != NIL )
 	{
 	  menu_sr(FALSE, cur_tree, cur_menu);
-	  if ( (cur_item != NIL) &&
-	       ( do_chg( cur_tree, cur_item, SELECTED, FALSE, FALSE, TRUE) ) )
+	  if ( (cur_item != NIL) 
+	       && ( do_chg( cur_tree, cur_item, SELECTED, FALSE, FALSE, TRUE) ) )
 	  {
 						/* only return TRUE when*/
 						/*   item is enabled and*/
 						/*   is not NIL		*/
+	     do_chg( cur_tree, hi_item, SELECTED, FALSE, FALSE, TRUE );
 	     *ptitle = cur_title;
 	     *pitem = cur_item;
 	     done = TRUE;
 	  }
-	  else
+	  else{
+	    do_chg(cur_tree, hi_item, SELECTED, FALSE, FALSE, TRUE );
 	    do_chg( tree, cur_title, SELECTED, FALSE, TRUE, TRUE);
+	  }
 	}
+	hi_item = NIL;
+	hi_title = NIL;
+	gl_mnkeys = FALSE;
 	return(done);
 }
 

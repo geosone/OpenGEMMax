@@ -61,3 +61,11 @@ Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtub
 - The `apps-bin/GEMSYS/DESKTOP.RSC` (FreeGEM 3.2.3) is only a reference copy:  our build ships the xm-3.0beta4 RSC whose item ids match `DESKTOP.H`, so there is no id mismatch.
 - Drag outline restored (`gr_drgplns` with `gr_bwait`/`gr_plns`; it was commented out in GEM/3 too -- the "copying metaphor" change).  Checked in QEMU with a desktop icon.
 - Exit to DOS investigated:  with the original xm-3.0beta4 GEM.EXE the screen goes white with the busy cursor and DOS does not come back either;  with the new GEM.EXE the message "Unable to free memory" (a startup message of DESKSTAR/GEMSTART, so something is started again) appears.  Cause not found.
+
+## AES menu keyboard (from OpenGEM AES, John Elliott)
+- `GEMMNLIB.C`: `menu_keys` (collects `_X` shortcut letters and the order of enabled titles/items), `find_shortcut`, `menu_item_find`, `mn_do(ptitle, pitem, key)` with keyboard branch (arrows, Enter, ALT-letter, ESC) and `gl_mnkeys`.
+  `GEMDISP.C chkkbd`: F10 and ALT-<menu letter> (and, while a menu is running, every key) go to the control manager; `GEMCTRL.C`: `hctl_rect(key)`, `ctlmgr` calls `menu_keys` and starts the menu on F10/ALT keys.
+  F1 ("help menu") is not forwarded, so apps keep F1.  `gl_mnclick` (MENU_CLICK) not ported.
+- Checked in QEMU:  F10 drops the first menu (Desktop), Enter selects "Desktop info...", ESC closes, mouse menus work as before.
+  **Not checkable here:** the arrow keys; in this QEMU/GEMVDI setup the arrow keys move the mouse pointer (even without a menu) so they never reach the AES.  The arrow branches are the OpenGEM code unchanged.
+- Underlined shortcut letters (`_` in menu text drawn underlined) are not ported;  our RSC has no `_` in the menu text yet, so the only shortcut is F10.
