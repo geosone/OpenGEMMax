@@ -906,4 +906,3 @@ do_close(pw, do_all)
 	graf_mouse(ARROW, 0x0L);	
 }
 
-

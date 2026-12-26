@@ -26,4 +26,3 @@ FCB
 
 #define FLOPPY 0
 #define HARD 1
-

@@ -764,4 +764,3 @@ get_prev(tree, parent, obj)
 	  return(NIL);
 } /* get_prev */
 
-

@@ -196,4 +196,3 @@ strchk(s, t)
 	  ;
 	return(pd);
 }
-

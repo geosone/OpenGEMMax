@@ -88,4 +88,3 @@
 #define FSTITLE 1  	/* OBJECT in TREE #0 */
 #define FTITLE 8  	/* OBJECT in TREE #0 */
 #define FILEBOX 14  	/* OBJECT in TREE #0 */
-

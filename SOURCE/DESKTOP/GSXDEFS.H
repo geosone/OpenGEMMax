@@ -77,4 +77,3 @@ typedef struct mfstr
 	WORD	mf_data[16];
 } MFORM ;
 
-

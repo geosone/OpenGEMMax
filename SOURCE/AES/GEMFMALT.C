@@ -251,4 +251,3 @@ fm_alert(defbut, palstr)
 	return( i - BUT_OFF + 1 );
 }
 
-

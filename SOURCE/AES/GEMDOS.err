@@ -1,0 +1,23 @@
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/machine.h(237): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/dos.h(49): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/dos.h(49): Error! E1009: Expecting ';' but found 'typedef'
+GEMDOS.C(47): Warning! W107: Missing return value for function 'dos_func'
+GEMDOS.C(54): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(54): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(55): Warning! W107: Missing return value for function 'dos_chdir'
+GEMDOS.C(102): Warning! W107: Missing return value for function 'dos_term'
+GEMDOS.C(110): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(110): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(111): Warning! W107: Missing return value for function 'dos_sdta'
+GEMDOS.C(117): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(117): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(152): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(152): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(173): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(173): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(195): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(195): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(208): Error! E1151: Parameter count does not agree with previous definition
+GEMDOS.C(208): Note! I2002: 'dos_func' defined in: GEMDOS.C(37)
+GEMDOS.C(253): Warning! W107: Missing return value for function 'dos_exec'
+GEMDOS.C(473): Warning! W121: Text following pre-processor directives is not standard C

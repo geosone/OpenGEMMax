@@ -1,0 +1,23 @@
+# Toolchain file: Open Watcom 2 cross compiler for 16-bit DOS (Linux host).
+#   cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=cmake/watcom-dos.cmake
+# WATCOM (environment or -DWATCOM=) defaults to /opt/watcom.
+if(NOT DEFINED WATCOM)
+  if(DEFINED ENV{WATCOM})
+    set(WATCOM "$ENV{WATCOM}")
+  else()
+    set(WATCOM /opt/watcom)
+  endif()
+endif()
+set(ENV{WATCOM} "${WATCOM}")
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR i86)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CMAKE_C_COMPILER ${WATCOM}/binl64/wcc)
+set(CMAKE_ASM_MASM_COMPILER ${WATCOM}/binl64/wasm)
+set(CMAKE_C_COMPILER_WORKS TRUE)
+set(CMAKE_C_COMPILER_ID Watcom)
+set(CMAKE_AR ${WATCOM}/binl64/wlib)
+set(XM_WLINK ${WATCOM}/binl64/wlink CACHE FILEPATH "Open Watcom linker")
+set(XM_WCC   ${WATCOM}/binl64/wcc   CACHE FILEPATH "Open Watcom 16-bit C compiler")
+set(XM_WASM  ${WATCOM}/binl64/wasm  CACHE FILEPATH "Open Watcom assembler")
+set(XM_JWASM jwasm CACHE STRING "JWasm")

@@ -33,4 +33,3 @@ FILTABLE
 	BYTE	flt_curs;			/* uses cursor keys 	*/
 	BYTE	flt_marg;			/* left margin		*/
 };
-

@@ -545,4 +545,3 @@ ch_snap(pid)			/* make snapshot file of channel	*/
 					/* for next call		*/
 	sw_snap(s, gl_addr[pid], gl_size[pid]); 
 }
-

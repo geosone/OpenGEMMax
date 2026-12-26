@@ -425,4 +425,3 @@ gr_mkstate(pmx, pmy, pmstat, pkstat)
 	*pkstat = kstate;
 }
 
-

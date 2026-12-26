@@ -81,4 +81,3 @@ typedef struct mfstr
 	WORD	mf_mask[16];
 	WORD	mf_data[16];
 } MFORM;
-

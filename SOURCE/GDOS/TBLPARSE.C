@@ -89,5 +89,3 @@ parse_tbl(fbuff,flen,keys,adrs,nkwrds)
 	    LBSET(fbuff+i, '\000');		/*  NULL 'em out	*/	
 	return(ret);
 }
-
-

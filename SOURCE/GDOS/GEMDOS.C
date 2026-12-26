@@ -238,4 +238,3 @@ dos_lseek(handle, smode, sofst)
 
 	return(DOS_AX + HW(DOS_DX) );
 }
-

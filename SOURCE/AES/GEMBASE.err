@@ -1,0 +1,3 @@
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/machine.h(237): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/struct.h(26): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/struct.h(26): Error! E1009: Expecting ';' but found 'typedef'

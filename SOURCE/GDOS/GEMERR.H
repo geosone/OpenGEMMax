@@ -10,4 +10,3 @@
 #define SWAPINERR	1002
 #define NOSPACE		1003
 #define NOHANDLES	1004
-

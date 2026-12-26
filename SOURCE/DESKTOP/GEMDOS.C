@@ -394,4 +394,3 @@ dos_setdt(handle, time, date)
 }
 
 #endif
-

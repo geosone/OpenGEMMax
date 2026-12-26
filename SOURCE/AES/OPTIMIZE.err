@@ -1,0 +1,21 @@
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/machine.h(237): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/taddr.h(19): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/taddr.h(19): Error! E1009: Expecting ';' but found 'extern'
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/obdefs.h(89): Warning! W140: Definition of macro 'DEFAULT' not identical to previous definition
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/obdefs.h(89): Note! I2002: 'DEFAULT' defined in: /tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/portab.h(43)
+OPTIMIZE.C(50): Warning! W131: No prototype found for function 'gsx_ncode'
+OPTIMIZE.C(81): Warning! W107: Missing return value for function 'rc_constrain'
+OPTIMIZE.C(90): Warning! W131: No prototype found for function 'max'
+OPTIMIZE.C(92): Warning! W131: No prototype found for function 'min'
+OPTIMIZE.C(98): Warning! W107: Missing return value for function 'rc_union'
+OPTIMIZE.C(175): Warning! W107: Missing return value for function 'fmt_str'
+OPTIMIZE.C(201): Warning! W107: Missing return value for function 'unfmt_str'
+OPTIMIZE.C(217): Warning! W107: Missing return value for function 'fs_sset'
+OPTIMIZE.C(230): Warning! W107: Missing return value for function 'inf_sset'
+OPTIMIZE.C(243): Warning! W107: Missing return value for function 'fs_sget'
+OPTIMIZE.C(253): Warning! W107: Missing return value for function 'inf_sget'
+OPTIMIZE.C(264): Warning! W107: Missing return value for function 'inf_fldset'
+OPTIMIZE.C(382): Warning! W107: Missing return value for function 'merge_str'
+OPTIMIZE.C(483): Warning! W131: No prototype found for function 'strlen'
+OPTIMIZE.C(492): Warning! W107: Missing return value for function 'ins_char'
+OPTIMIZE.C(503): Warning! W131: No prototype found for function 'rs_gaddr'

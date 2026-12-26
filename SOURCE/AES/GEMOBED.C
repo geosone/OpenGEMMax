@@ -470,4 +470,3 @@ ob_edit(tree, obj, in_char, idx, kind)
 	return(TRUE);
 }
 
-

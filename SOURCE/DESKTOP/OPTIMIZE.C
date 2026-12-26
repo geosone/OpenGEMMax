@@ -497,4 +497,3 @@ ins_char(str, pos, chr, tot_len)
 	  str[tot_len-1] = NULL;
 }
 
-

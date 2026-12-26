@@ -104,4 +104,3 @@ EXTERN LONG	ad_ptsou;
 #define TAB 0x0F09				/* tab			*/
 #define BACKTAB 0x0F00				/* backtab		*/
 #define RETURN 0x1C0D				/* carriage return	*/
-

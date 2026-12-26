@@ -223,4 +223,3 @@ newrect(tree, wh, junkx, junky)
 	pwin->w_rlist = new;
 }
 
-

@@ -87,4 +87,3 @@ EXTERN LONG	ad_intin;
 EXTERN LONG	ad_ptsin;
 EXTERN LONG	ad_intou;
 EXTERN LONG	ad_ptsou;
-

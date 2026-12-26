@@ -60,4 +60,3 @@
 #define	EOF	(-1)			/*	EOF Value		    */
 #define	TRUE	(1)			/*	Function TRUE  value	    */
 #define	FALSE	(0)			/*	Function FALSE value	    */
-

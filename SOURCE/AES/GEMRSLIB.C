@@ -536,4 +536,3 @@ rs_load(pglobal, rsfname)
 	return(ret);
 }
 
-

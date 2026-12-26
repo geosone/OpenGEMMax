@@ -1,0 +1,23 @@
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/machine.h(237): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/obdefs.h(89): Warning! W140: Definition of macro 'DEFAULT' not identical to previous definition
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/obdefs.h(89): Note! I2002: 'DEFAULT' defined in: /tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/portab.h(43)
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/obdefs.h(127): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/obdefs.h(127): Error! E1009: Expecting ';' but found 'struct'
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1009: Expecting ';' but found ''
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1009: Expecting ';' but found ''
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1009: Expecting ';' but found ''
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1009: Expecting ';' but found ''
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1009: Expecting ';' but found ''
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1061: Expecting data or function declaration, but found ' '
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1026: Invalid declarator
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/gemlib.h(470): Error! E1147: Too many errors: compilation aborted

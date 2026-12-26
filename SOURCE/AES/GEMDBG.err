@@ -1,0 +1,22 @@
+/tmp/claude-1000/s/563911533747/scratchpad/xmobj/inc/machine.h(237): Error! E1061: Expecting data or function declaration, but found ' '
+GEMDBG.C(22): Error! E1026: Invalid declarator
+GEMDBG.C(22): Error! E1009: Expecting ';' but found 'extern'
+GEMDBG.C(57): Warning! W131: No prototype found for function 'dos_func'
+GEMDBG.C(75): Warning! W107: Missing return value for function 'dbg_setport'
+GEMDBG.C(80): Warning! W131: No prototype found for function 'dbg'
+GEMDBG.C(82): Warning! W107: Missing return value for function 'dbg_wait'
+GEMDBG.C(107): Warning! W131: No prototype found for function 'bio_com'
+GEMDBG.C(142): Warning! W107: Missing return value for function 'dbg_putc'
+GEMDBG.C(160): Warning! W131: No prototype found for function '_dprintf'
+GEMDBG.C(171): Warning! W107: Missing return value for function 'dbg'
+GEMDBG.C(193): Warning! W107: Missing return value for function 'sprintf'
+GEMDBG.C(291): Warning! W131: No prototype found for function '_prtl10'
+GEMDBG.C(295): Warning! W131: No prototype found for function '_prt10'
+GEMDBG.C(302): Warning! W131: No prototype found for function '_prtl16'
+GEMDBG.C(305): Warning! W131: No prototype found for function '_prt16'
+GEMDBG.C(349): Warning! W107: Missing return value for function '_prt10'
+GEMDBG.C(387): Warning! W107: Missing return value for function '_prtl10'
+GEMDBG.C(405): Warning! W107: Missing return value for function '_prt16'
+GEMDBG.C(423): Warning! W107: Missing return value for function '_prtl16'
+GEMDBG.C(80): Error! E1151: Parameter count does not agree with previous definition
+GEMDBG.C(80): Note! I2002: 'dbg' defined in: GEMDBG.C(149)
