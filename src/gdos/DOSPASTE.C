@@ -329,13 +329,13 @@ dp_paste(ad_ftbl, ad_rdbuf, needchar)
 	dp_bufftst(&dp_filtbl.flt_strt[0]); /* paste start characters?	*/
 
 
-	dp_rdlen = dos_read(dp_infile, PBUFFSZ, ad_rdbuff);
+	dp_rdlen = dos_read(dp_infile, PBUFFSZ, ad_rdbuf);
 	if (DOS_ERR)
 	  dp_rdlen = 0;
 	dos_close(dp_infile);
 					/* read 1st usable char in file	*/
 
-	while (dp_buffch(&dp_savch) &&
+	while (dp_buffch((BYTE *)&dp_savch) &&
 		(dp_isskip(dp_savch = dp_schar(dp_savch))) );
 	
 	if (dp_rdlen)			/* was there a usable char?	*/
@@ -583,7 +583,9 @@ db_fltget(addrs)
 		break;
 
 	      case PMKEY:
-		dp_numget(&dp_filtbl.flt_marg, addrs[PMKEY]);
+		{ WORD m = dp_filtbl.flt_marg;
+		  dp_numget(&m, addrs[PMKEY]);
+		  dp_filtbl.flt_marg = (BYTE)m; }
 		break;
 	    }
 }

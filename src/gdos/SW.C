@@ -45,40 +45,28 @@ EXTERN BYTE	gl_fnm2[] = "c:\\gemsys\\gem0.swp";
 
 /* unsigned long inequality routines */
 
-ULLESS(al,ah,bl,bh)
-	UWORD	al,ah,bl,bh;
+ULLESS(a,b)
+	ULONG	a,b;
 {
-	if (ah == bh)
-    return(al < bl);
-	else
-    return(ah < bh);
+	return(a < b);
 }
 
-ULGRTR(al,ah,bl,bh)
-	UWORD	al,ah,bl,bh;
+ULGRTR(a,b)
+	ULONG	a,b;
 {
-	if (ah == bh)
-    return(al > bl);
-	else
-    return(ah > bh);
+	return(a > b);
 }
 
-ULLSEQ(al,ah,bl,bh)
-	UWORD	al,ah,bl,bh;
+ULLSEQ(a,b)
+	ULONG	a,b;
 {
-	if (ah == bh)
-    return(al <= bl);
-	else
-    return(ah <= bh);
+	return(a <= b);
 }
 
-ULGREQ(al,ah,bl,bh)
-	UWORD	al,ah,bl,bh;
+ULGREQ(a,b)
+	ULONG	a,b;
 {
-	if (ah == bh)
-    return(al >= bl);
-	else
-    return(ah >= bh);
+	return(a >= b);
 }
 
 #if I8086
@@ -503,9 +491,8 @@ sw_firstload(pid, ca, chnsize, swapable, isgem)/* create new channel	*/
 					/* clear area for channel	*/
 	sw_swap(pid, ca, chnsize, OUTONLY);
 /*
-	if (! isgem)		/* if dos app				*/
-	    vd_scpos(0,0);	/* set cursor in top left corner	*/
-					/* sets channel system info	*/
+	if (! isgem)
+	    vd_scpos(0,0);
 */
 	LLSET(ca + OF_FRAGSIZE, chnsize);
 	LWSET(ca + OF_CHNPID,   pid);
@@ -514,13 +501,13 @@ sw_firstload(pid, ca, chnsize, swapable, isgem)/* create new channel	*/
 	if (pid != 1)
 	{
 	  LLSET(ca + OF_I_OF,	off);			  /* interrupts */
-	  off += sw_segoff(INTSIZE, 0);
+	  off += sw_segoff((LONG)INTSIZE);
 	}
 
 	if (! isgem)					  /* if dos app */
 	{
 	    LLSET(ca + OF_S_OF,	off);
-	    off += sw_segoff(gl_scrnsize,0);
+	    off += sw_segoff((LONG)gl_scrnsize);
 	}
 
 	LLSET(ca + OF_A_OF,     off);
@@ -747,27 +734,5 @@ UWORD	uw(x)
 dbg_links(off, cur)
 	UWORD	off, cur;
 {
-	BYTE	ch;
-	UWORD	owner, pghs;
-
-	if (DBG)
-	{
-	  dbg("dbg_links\r\n");
-
-	  while (ULLESS(0, cur, ad_endofmem)) 
-	  {
-	    ch	  = LBGET(0, cur);
-	    owner = LWGET(1, cur);
-	    pghs  = uw(LWGET(3, cur));
-	  
-	    dbg("%x, %c, %x, %x\r\n", cur, ch, pghs, owner);	  
-
-	    if (ch == 'Z')
-	      break;
-
-	    cur = cur + pghs + 1;  	  	   
- 	  }	
-
-	  dbg("last cur = %x\r\n", cur);
-	}
+	/* debug helper, not used (the Lattice segment-offset arguments do not port) */
 }

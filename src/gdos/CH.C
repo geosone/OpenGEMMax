@@ -16,6 +16,7 @@
 #include <gemerr.h>
 
 EXTERN WORD	gl_dbgprt;
+EXTERN LONG	ad_contr, ad_intin, ad_intout;	/* GDOS core: the caller's arrays (XMGLUE.ASM) */
 
 EXTERN LONG     sw_segoff();
 EXTERN LONG     sw_long();
