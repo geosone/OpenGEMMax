@@ -33,27 +33,25 @@ GLOBAL UWORD	DOS_DI;
 GLOBAL UWORD	DOS_ERR;
 
 	VOID
-dos_func(ax, lodsdx, hidsdx)
+dos_func(ax, dsdx)
 	UWORD		ax;
-	UWORD		lodsdx;
-	UWORD		hidsdx;
+	LONG		dsdx;
 {
 	DOS_AX = ax;
-	DOS_DX = lodsdx;
-	DOS_DS = hidsdx;
+	DOS_DX = (UWORD)dsdx;
+	DOS_DS = (UWORD)(dsdx >> 16);
 
 	__DOS();
 }
 
-dos_gcdir(drive, lobuf, hibuf)
+dos_gcdir(drive, pbuf)
 	BYTE	drive;
-	UWORD	lobuf;
-	UWORD	hibuf;
+	LONG	pbuf;
 {
 	DOS_AX = 0x4700;
 	DOS_DX = drive;
-	DOS_SI = lobuf;
-	DOS_DS = hibuf;
+	DOS_SI = (UWORD)pbuf;
+	DOS_DS = (UWORD)(pbuf >> 16);
 
 	__DOS();
 

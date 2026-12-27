@@ -72,3 +72,6 @@ Lattice-isms:  old-style declarations vs. calls (`dos_func(ax, lodsdx, hidsdx)` 
 Steps:  (1) fix the C compile errors;  (2) port the A86 files;  (3) export from the ViewMAX core what the channel layer reads
 (`intin/intout/contrl` pointers as `ad_*`, `gsx_sav`, `GD_CLI`, `AD_*`) and call `ch_entry` from `gdos_entry` instead of the stubs;
 (4) hook INT 16h/21h (INTS) and the keyboard stealer;  (5) test (AES multitasking, DOS apps, cut and paste).
+
+**Step 1 progress (2026-12-27):**  `src/gdos/GEMDOS.C` now has the AES-style `dos_func(ax, LONG dsdx)` / `dos_gcdir(drive, LONG)`.  With `-DI8086=1` (needed for `SIZEARENA` in `CH.H`) `GEMDOS`, `MN`, `DOSCUT`, `TBLPARSE` compile;  `SW.C` (ULLESS/ULGREQ/ULGRTR/ULLSEQ unsigned-long compares: asm helpers in the old `GDOS.OBJ`/`DOSASM`, to be recreated), `CH.C` (`ad_intout`, i.e. the core's `AD_*` pointers; the ViewMAX core calls them `contrl/intin/ptsin/intout/ptsout`) and `DOSPASTE.C` (`ad_rdbuff`) still need core symbols.
+Tried and dropped:  linking XM's prebuilt `obj-gdos/*.OBJ` (CH, SW, ...) with the ViewMAX objects:  wlink refuses (segment CODE in groups CGROUP and PGROUP, `CHASM.OBJ` invalid);  the C sources are the way.
