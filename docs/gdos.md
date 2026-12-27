@@ -87,3 +87,14 @@ the GDOS-core interface listed in `GDOSLOAD.EXP`:  `gd_cli`, `gd_exec`, `gdos_ds
 
 First QEMU run of the XM=1 build hung before the desktop:  Open Watcom's compact model assumes SS = DGROUP, the loader runs on its own stack, so
 `ch_start` wrote its globals through `ss:`.  The XM C sources are now compiled with `-zu` (globals through `ds:`).
+
+## The XM channel layer runs: desktop boots (2026-12-27, QEMU)
+`XM=1 tools/build-vmgdos.sh OUTDIR TRUE` (about 60 KB `vmgdos.exe`) + the normal `gem.exe` boots to the full desktop (menu bar, `C:\` and "Disk Drives" windows, icons, mouse).  `ch_start`, escape 15 (menu address), 11 (shrink) and 10 (create) return correctly.  The bugs found on the way (all fixed):
+- **Overlay size:**  the loader's overlay computes `overlay_segment` from `prog_size`.  The patched `overlay.asm` now uses `xm_end_seg:xm_end_off` (marker `xm_end_marker` after the last XM code) so the whole image, C code included, stays resident.  Using only the segment was about 0x2f paragraphs too low.
+- **C code in the CODE segment:**  Open Watcom `switch` jump tables are addressed relative to the text segment (`mov ax,cs:[table+di]; jmp ax`).  The C files must be in the same segment as the asm code: `-nt=CODE -nc=CODE`.  Otherwise `ch_entry` jumped to garbage.
+- **C stack:**  `ADDR(&local)` and `-zu` assume SS = DS, so the stack lives in DGROUP (`XMCORE.ASM`, `dw 8192 dup(0)` = 16 KB).  3 KB overflowed into the data (dispatcher hang, random crashes at `0000:0017`), 4 KB gave only the menu bar.  The stack can be shrunk after measuring.
+- **Font reserve:**  `ch_start` takes all free DOS memory for the swap arena, but the font loader at `v_opnwk` needs memory.  `CH.C` keeps 32 KB outside the arena (96 KB failed with "GEM 3.0 needs 512K").
+- **Unsigned long compares** in `SW.C` need casts (`ULONG` is signed in this tree).
+- Debug switches (all `ifdef`ed): `XMDBG=1` (logs opcode/escape/SS words to physical `9E00:0000`, read it with the QEMU monitor `xp /900xh 0x9e000`), `XMNOHOOK=1`, `XMNOSTART=1`;  AES `-DTRACE=1` writes markers to port 0xE9 (`-debugcon file:...`).
+
+**Open (2026-12-27):**  desk accessories.  The desktop shows no "Desk" menu:  `CALCLOCK.ACC` (`#A59` line is in `DESKTOP.INF`) is started by `sh_ldacc` (`prc_create`, `pr_run(SH_ACC)`) but the load path (escape 12, `sw_firstload`) fails;  with the TRACE AES the run ends with "Unable to free memory".  Not yet tested with the channel layer: a second GEM app, DOS app launch (12/13), cut and paste.
