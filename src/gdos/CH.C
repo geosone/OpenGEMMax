@@ -40,6 +40,15 @@ GLOBAL LONG	ad_timerint;	/* timer         int before AES    */
 GLOBAL WORD	gl_scrnsize = 4000;
 GLOBAL WORD	gl_init = 0;
 GLOBAL LONG	ad_rootarena;
+#ifdef XMDBG
+extern VOID dbgmark();
+extern VOID dbgw();
+#define MW(v,n) dbgw(v,n)
+#define MK(c,n) dbgmark(c,n)
+#else
+#define MK(c,n)
+#define MW(v,n)
+#endif
 GLOBAL LONG	ad_memstrt;
 GLOBAL LONG	ad_endofmem;
 GLOBAL BYTE	gl_aesint[INTSIZE];
@@ -195,6 +204,7 @@ ch_entry(kbescflg)		/* called by gdos interrupt escape */
 	      dbg("switching to system interrupts\r\n");
 	  }
 
+	MK('1',40);
 	do_paste = FALSE;
 
 	if (kbescflg)			/* true if user hit escape key	*/
@@ -242,7 +252,10 @@ ch_entry(kbescflg)		/* called by gdos interrupt escape */
 
 /* otherwise entry must be to do a switcher-swapper function */ 
 
+	MK('4',43);
 	function = LWGET(ad_contr + 10);
+	MK('5',44);
+	MK(function,45);
 	if(DBG)dbg("%d\r\n",function);
 
 	switch(function)
@@ -285,6 +298,7 @@ ch_entry(kbescflg)		/* called by gdos interrupt escape */
 			}
 			if (DBG)dbg("shrink ret = %x", ret);
 			LWSET(ad_intout+8L, ret);
+			MW(LWGET(ad_intout+0L),50);MW(LWGET(ad_intout+2L),51);MW(LWGET(ad_intout+4L),52);MW(LWGET(ad_intout+6L),53);MW(pid,54);
 			break;
 		case 12:  /* load */ 
 			sw_save();
@@ -384,6 +398,7 @@ return;
 			ch_setaesints();	/* set AES interrupts	  */
 			break; 
 		case 15:  /* get menu address and item count */
+			MK('2',41);
 			if(DBG)dbg("menu address\r\n");
 			ad_names  = LLGET(ad_intin+0L);
 			ad_dacnt  = LLGET(ad_intin+4L);
@@ -416,6 +431,7 @@ return;
 	}
 
     ch_entret:   
+	MK('3',42);
 	if (gl_pid != 1)
 	{
 	    if(DBG)dbg("loading interrupts on pid = %x\r\n", gl_pid);
@@ -524,9 +540,9 @@ ch_start()			/* called before the exec of the AES	*/
 
 	memsize      = dos_avail();
 	/* the GDOS font loader (v_opnwk) takes its memory from DOS later:
-	   leave it 96K (80K screen fonts + slack) outside the arena */
+	   leave it 32K (the font files are small, it takes what it gets) outside the arena */
 	if (memsize > 0x28000L)
-	  memsize -= 0x18000L;
+	  memsize -= 0x8000L;
 	MK('e',10);
 	ad_memstrt   = dos_alloc(memsize);
 

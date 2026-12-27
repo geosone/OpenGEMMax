@@ -74,7 +74,7 @@ if [ "$XM" = 1 ]; then
   mkdir -p xm && for f in "$ROOT"/src/gdos/*.[CH] "$ROOT"/src/aes/LARGE.C "$ROOT"/src/aes/CHASM.C; do cp "$f" xm/$(basename "$f" | tr A-Z a-z); done
   cp "$ROOT/src/gdos/XMCORE.ASM" xmcore.asm; cp equates.inc xm/
   jwasm -q -Zm ${XMDBG:+-DXMDBG=1} ${XMNOHOOK:+-DXMNOHOOK=1} ${XMNOSTART:+-DXMNOSTART=1} -I. -Fo../xmcore.obj xmcore.asm
-  XMFLAGS="-bt=dos -mc -zu -zq -s -os -j -fpc -D__GEMXM__ -DI8086=1 ${XMDBG:+-DXMDBG=1} -w0 -fi=$ROOT/src/aes/xmabi.h -I."
+  XMFLAGS="-bt=dos -mc -zu -nt=CODE -nc=CODE -zq -s -os -j -fpc -D__GEMXM__ -DI8086=1 ${XMDBG:+-DXMDBG=1} -w0 -fi=$ROOT/src/aes/xmabi.h -I."
   ( cd xm && for f in ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs; do
       if [ -f $f.c ]; then wcc $XMFLAGS -fo=../../$f.obj $f.c; fi; done )
   XMOBJS="ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs"; XMOBJS="xmcore $XMOBJS"

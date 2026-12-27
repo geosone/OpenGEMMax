@@ -676,6 +676,9 @@ dbgmark:
 		mov	es:[bx+3200], ax
 		pop	bx
 		pop	es
+		mov	ax, 4[bp]
+		mov	ah, 0a0h
+		call	xm_log
 		pop	bp
 		ret
 
@@ -792,6 +795,12 @@ x3_d:
 dbgw:
 		push	bp
 		mov	bp, sp
+		push	ax
+		mov	ax, 0d0d0h
+		call	xm_log
+		mov	ax, 4[bp]
+		call	xm_log
+		pop	ax
 		push	es
 		push	bx
 		push	cx
@@ -836,7 +845,7 @@ xm_log:
 		add	bx, 2
 		cmp	bx, 1000h
 		jb	xl_ok
-		xor	bx, bx
+		sub	bx, 2		; full:  keep the first 2048 words
 xl_ok:
 		mov	cs:logp, bx
 		pop	bx
@@ -1000,9 +1009,21 @@ xh_do:
 		mov	sp, ds:gtop
 		sti
 		mark	'E', 4
+	ifdef XMDBG
+		mov	ax, 0eeeeh
+		call	xm_log
+		mov	ax, ss
+		call	xm_log
+		mov	ax, sp
+		call	xm_log
+	endif
 		push	cs:kbescflg
 		call	ch_entry
 		mark	'e', 5
+	ifdef XMDBG
+		mov	ax, 0e0e0h
+		call	xm_log
+	endif
 		add	sp, 2
 		mov	ax, seg _gl_curss
 		mov	ds, ax
@@ -1010,6 +1031,17 @@ xh_do:
 		mov	ss, ds:_gl_curss	; possibly another channel's stack
 		mov	sp, ds:_gl_cursp
 		sti
+	ifdef XMDBG
+		mov	ax, ss
+		call	xm_log
+		mov	ax, sp
+		call	xm_log
+		mov	ax, 0f1f1h
+		call	xm_log
+		pushf
+		pop	ax
+		call	xm_log
+	endif
 		mov	cs:kbescflg, 0
 		mov	cs:in_gdos, 0
 		stc
