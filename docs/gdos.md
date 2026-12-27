@@ -84,3 +84,6 @@ the GDOS-core interface listed in `GDOSLOAD.EXP`:  `gd_cli`, `gd_exec`, `gdos_ds
 `ENTRY.ASM` calls `xm_hook` first (XM escapes 10..18/30 and the ESC key go to `ch_entry`, the stack is switched to `gl_curss:gl_cursp` after it, like XM's GDOS did),
 `LOADER.ASM` calls `xm_start` (`ch_start`, `chg_ints`) before and `xm_end` (`rest_ints`, `ch_end`) after the exec of the shell.  Lattice leftovers fixed:  6-character external names
 (`dos_pars` = `dos_parsefilename`, `ros_revv` ...), `ch_setgdint` = `ch_setgdints`.  Not tested in QEMU yet.
+
+First QEMU run of the XM=1 build hung before the desktop:  Open Watcom's compact model assumes SS = DGROUP, the loader runs on its own stack, so
+`ch_start` wrote its globals through `ss:`.  The XM C sources are now compiled with `-zu` (globals through `ds:`).
