@@ -5,7 +5,10 @@
 # it wants VIEWMAX.INI ([DRIVERS] CurrentDrv/DriverN/MouseType/MousePort/VidPatch) and scans for SD*.* drivers.
 set -e
 OUT=${1:?outdir}; GEM=${2:-TRUE}
-SRC=$(cd "$(dirname "$0")/.." && pwd)/reference/viewmax/gdos/SRC
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SRC=$ROOT/reference/viewmax/gdos/SRC
+XM=${XM:-0}     # XM=1: link the FreeGEM/XM channel layer (src/gdos) into the core
+[ "$XM" = 1 ] && XM_STUB=${XM_STUB:-0}
 WATCOM=${WATCOM:-/opt/watcom}; export WATCOM PATH=$WATCOM/binl64:$WATCOM/binl:$PATH
 mkdir -p "$OUT/src"
 for f in "$SRC"/*; do [ -f "$f" ] && cp "$f" "$OUT/src/$(basename "$f" | tr A-Z a-z)"; done  # includes are lower case
@@ -28,14 +31,47 @@ s=s.replace("end_gdos_escape:\n\t\tret\n","end_gdos_escape:\n\t\tret\n\nesc_xm_s
 open(p,'w',encoding='latin1').write(s)
 PY
 fi
+if [ "$XM" = 1 ]; then python3 - "$OUT/src" <<'PY'
+import sys
+d=sys.argv[1]
+def rd(n): return open(d+'/'+n,encoding='latin1').read()
+def wr(n,t): open(d+'/'+n,'w',encoding='latin1').write(t)
+e=rd('entry.asm')
+a="\t\tcld\t\t\t\t; clear direction flag\n"
+assert a in e
+e=e.replace(a,a+"\n; Open GEM Max:  XM channel escapes (10..18, 30) and the ESC key go to the channel layer\n\t\textrn\txm_hook:near\n\t\tcall\txm_hook\n\t\tjnc\txm_normal\n\t\tjmp\tgood_citizen\nxm_normal:\n",1)
+wr('entry.asm',e)
+l=rd('loader.asm')
+a="; Load and execute the application.\n"
+assert a in l
+l=l.replace(a,"\t\textrn\txm_start:near, xm_end:near\n\t\tcall\txm_start\t\t; Open GEM Max:  channel layer on\n"+a,1)
+b="\t\tmov\tss, ss_save\n\t\tsti\n"
+assert b in l
+l=l.replace(b,b+"\t\tcall\txm_end\t\t\t; channel layer off (keeps the flags)\n",1)
+wr('loader.asm',l)
+PY
+fi
 cd "$OUT/src"
 MODS="entry gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg"
 for f in $MODS; do jwasm -q -Zm -I. -Fo../$f.obj $f.asm; done
 # MS C names (_name, cdecl); the assembler symbols are lower case, so link case-insensitive
 wcc -bt=dos -mc -zq -s -zl -ecc -DBEZ -I. -fo=../bezier.obj bezier.c
+XMOBJS=""
+if [ "$XM" = 1 ]; then
+  # the FreeGEM/XM channel layer:  C sources of src/gdos (Open Watcom compact model, near code in _TEXT,
+  # arguments on the stack, names without underscore) and the JWasm glue XMCORE.ASM
+  mkdir -p xm && for f in "$ROOT"/src/gdos/*.[CH] "$ROOT"/src/aes/LARGE.C "$ROOT"/src/aes/CHASM.C; do cp "$f" xm/$(basename "$f" | tr A-Z a-z); done
+  cp "$ROOT/src/gdos/XMCORE.ASM" xmcore.asm; cp equates.inc xm/
+  jwasm -q -Zm -I. -Fo../xmcore.obj xmcore.asm
+  XMFLAGS="-bt=dos -mc -zq -s -os -j -fpc -D__GEMXM__ -DI8086=1 -w0 -fi=$ROOT/src/aes/xmabi.h -I."
+  ( cd xm && for f in ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs; do
+      if [ -f $f.c ]; then wcc $XMFLAGS -fo=../../$f.obj $f.c; fi; done )
+  XMOBJS="xmcore ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs"
+fi
 cd ..
 { echo "format dos"; echo "name vmgdos.exe"; echo "option map=vmgdos.map, quiet, nodefaultlibs, nocaseexact"
-  for f in entry bezier gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg; do echo "file $f.obj"; done; } > l.lnk
+  for f in entry bezier gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg $XMOBJS; do echo "file $f.obj"; done
+  if [ "$XM" = 1 ]; then echo "library ${WATCOM}/lib286/dos/clibc.lib"; fi; } > l.lnk
 wlink @l.lnk
 # like ViewMAX's "EXEMOD /max 256":  without it DOS gives the program all memory and its INT 21h/48h (INI file buffer) fails
 python3 - <<'PY'

@@ -75,3 +75,12 @@ Steps:  (1) fix the C compile errors;  (2) port the A86 files;  (3) export from 
 
 **Step 1 progress (2026-12-27):**  `src/gdos/GEMDOS.C` now has the AES-style `dos_func(ax, LONG dsdx)` / `dos_gcdir(drive, LONG)`.  With `-DI8086=1` (needed for `SIZEARENA` in `CH.H`) `GEMDOS`, `MN`, `DOSCUT`, `TBLPARSE` compile;  `SW.C` (ULLESS/ULGREQ/ULGRTR/ULLSEQ unsigned-long compares: asm helpers in the old `GDOS.OBJ`/`DOSASM`, to be recreated), `CH.C` (`ad_intout`, i.e. the core's `AD_*` pointers; the ViewMAX core calls them `contrl/intin/ptsin/intout/ptsout`) and `DOSPASTE.C` (`ad_rdbuff`) still need core symbols.
 Tried and dropped:  linking XM's prebuilt `obj-gdos/*.OBJ` (CH, SW, ...) with the ViewMAX objects:  wlink refuses (segment CODE in groups CGROUP and PGROUP, `CHASM.OBJ` invalid);  the C sources are the way.
+
+## XM channel layer linked into the source-built GDOS (2026-12-27)
+`XM=1 tools/build-vmgdos.sh OUTDIR` now links the whole FreeGEM/XM channel layer into the ViewMAX-source GDOS (38 KB `vmgdos.exe`):
+the C sources of `src/gdos` (`CH SW MN DOSCUT DOSPASTE TBLPARSE GEMDOS` + `src/aes/LARGE.C CHASM.C` + `XMSTUBS.C`, Open Watcom compact model,
+`-fi=src/aes/xmabi.h`) and `src/gdos/XMCORE.ASM` (JWasm, in the core's CODE segment:  `INTS`, `STEALKBD`, `CUTASM`, `DOSASM`, the CHASM BIOS helpers and
+the GDOS-core interface listed in `GDOSLOAD.EXP`:  `gd_cli`, `gd_exec`, `gdos_ds`, `ad_contr/intin/intout`).  Hooks patched into the core copies:
+`ENTRY.ASM` calls `xm_hook` first (XM escapes 10..18/30 and the ESC key go to `ch_entry`, the stack is switched to `gl_curss:gl_cursp` after it, like XM's GDOS did),
+`LOADER.ASM` calls `xm_start` (`ch_start`, `chg_ints`) before and `xm_end` (`rest_ints`, `ch_end`) after the exec of the shell.  Lattice leftovers fixed:  6-character external names
+(`dos_pars` = `dos_parsefilename`, `ros_revv` ...), `ch_setgdint` = `ch_setgdints`.  Not tested in QEMU yet.

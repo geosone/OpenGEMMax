@@ -356,7 +356,7 @@ return;
 			else  /* not first load of channel */
 			{
 			  if (! gl_isgem[pid])
-			    ch_setgdint();	/* if DOS app set gdos ints */ 
+			    ch_setgdints();	/* if DOS app set gdos ints */ 
 			  ret = sw_load(pid);
 			  if (ret)		/* if error, load AES and   */
 			  {			/* its interrupts	    */
