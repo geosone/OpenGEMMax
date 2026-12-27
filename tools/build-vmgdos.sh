@@ -13,6 +13,8 @@ cp "$SRC/MSG/GDOSMSG.DAS" "$OUT/src/gdosmsg.asm"
 sed -i "s/^GEM\\([[:space:]]*\\)equ\\([[:space:]]*\\)[A-Z]*/GEM\\1equ\\2$GEM/" "$OUT/src/equates.inc"
 # Open GEM Max: the loaded shell is GEM.EXE instead of the ViewMAX overlay (name field is 17 bytes)
 sed -i "s/^app_name\([[:space:]]*\)db\([[:space:]]*\)'VIEWMAX.OVL',0,0,0,0,0,0/app_name\1db\2'${SHELLNAME:-GEM.EXE}',0,0,0,0,0,0,0,0,0/" "$OUT/src/data.asm"
+# the INT EF entry signature: GEM.EXE (GEMSTART) checks for "GEMVDI" at offset 2 of the handler
+sed -i "s/db\([[:space:]]*\)'ViewMAX1',0/db\1'GEMVDI',0,0/" "$OUT/src/entry.asm"
 cd "$OUT/src"
 MODS="entry gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg"
 for f in $MODS; do jwasm -q -Zm -I. -Fo../$f.obj $f.asm; done
