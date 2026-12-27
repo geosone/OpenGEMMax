@@ -49,3 +49,5 @@ from `VIEWMAX.INI` (path = `%DRDOSCFG%` or the load directory) and scans `SD*.*`
 `find_section/find_item`, debug with the KVM+gdb method).  Next:  get it to load `IBMVGAP9.SYS`, then re-add the XM glue (see Plan).
 
 **Cause of "Bad or missing VIEWMAX.INI" found (2026-12-27):**  with per-call-site error codes the failing call was `allocate_memory` (INT 21h/48h for the INI buffer):  the linked EXE had max-alloc 0xFFFF, so DOS gave it all memory.  ViewMAX runs `EXEMOD /max 256`;  `tools/build-vmgdos.sh` now patches the EXE header the same way (max-alloc 256).  Not yet re-tested in QEMU (the host's single QEMU slot was needed by another job).
+
+**QEMU test with max-alloc 256 (2026-12-27):** the INI error is gone.  With `VIEWMAX.INI` in `C:\GEMSYS` and `SET DRDOSCFG=C:\GEMSYS` the source-built GDOS gets past INI parsing and driver selection and then prints "ViewMAX not found":  it is the ViewMAX loader and wants to exec `VIEWMAX.EXE` (the shell) after installing itself.  To use it for Open GEM Max the exec target has to become `GEMBOOT`/`GEM.EXE` and the XM glue symbols (see Plan) are still missing.
