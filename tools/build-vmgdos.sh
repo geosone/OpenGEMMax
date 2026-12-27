@@ -53,6 +53,12 @@ if os.environ.get('XMDBG'):
     c='\t\tint\tPCDOS\n\n; Restore the environment.\n'
     assert c in l
     l=l.replace(c,'\t\tint\tPCDOS\n\t\textrn\txm_dbgax:near\n\t\tcall\txm_dbgax\n\n; Restore the environment.\n',1)
+o=rd('overlay.asm')
+a='\t\tmov\tax, offset loader_code_start\n\t\tmov\tcl, 4\n\t\tshr\tax, cl\n\t\tadd\tax, seg loader_code_start\n\t\tinc\tax\n'
+assert a in o
+# the resident image now includes the XM code, the C code and DGROUP:  the overlay point is the end of the image
+if not os.environ.get('XMNOOV'): o=o.replace(a,'\t\textrn\txm_end_seg:word\n\t\tmov\tcl, 4\n\t\tmov\tax, xm_end_seg\n\t\tinc\tax\n',1)
+wr('overlay.asm',o)
 wr('loader.asm',l)
 PY
 fi
@@ -61,7 +67,7 @@ MODS="entry gextend escape control fonts decode headers driver utility dosutil d
 for f in $MODS; do jwasm -q -Zm -I. -Fo../$f.obj $f.asm; done
 # MS C names (_name, cdecl); the assembler symbols are lower case, so link case-insensitive
 wcc -bt=dos -mc -zq -s -zl -ecc -DBEZ -I. -fo=../bezier.obj bezier.c
-XMOBJS=""
+XMOBJS=""; XMFIRST=""
 if [ "$XM" = 1 ]; then
   # the FreeGEM/XM channel layer:  C sources of src/gdos (Open Watcom compact model, near code in _TEXT,
   # arguments on the stack, names without underscore) and the JWasm glue XMCORE.ASM
@@ -71,11 +77,11 @@ if [ "$XM" = 1 ]; then
   XMFLAGS="-bt=dos -mc -zu -zq -s -os -j -fpc -D__GEMXM__ -DI8086=1 ${XMDBG:+-DXMDBG=1} -w0 -fi=$ROOT/src/aes/xmabi.h -I."
   ( cd xm && for f in ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs; do
       if [ -f $f.c ]; then wcc $XMFLAGS -fo=../../$f.obj $f.c; fi; done )
-  XMOBJS="xmcore ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs"
+  XMOBJS="ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs"; XMOBJS="xmcore $XMOBJS"
 fi
 cd ..
 { echo "format dos"; echo "name vmgdos.exe"; echo "option map=vmgdos.map, quiet, nodefaultlibs, nocaseexact"
-  for f in entry bezier gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev overlay stack command inifile gdosmsg $XMOBJS; do echo "file $f.obj"; done
+  for f in entry bezier gextend escape control fonts decode headers driver utility dosutil data loader dbcs chev $XMFIRST overlay stack command inifile gdosmsg $XMOBJS; do echo "file $f.obj"; done
   if [ "$XM" = 1 ]; then echo "library ${WATCOM}/lib286/dos/clibc.lib"; fi; } > l.lnk
 wlink @l.lnk
 # like ViewMAX's "EXEMOD /max 256":  without it DOS gives the program all memory and its INT 21h/48h (INI file buffer) fails

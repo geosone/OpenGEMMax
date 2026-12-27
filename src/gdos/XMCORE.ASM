@@ -443,6 +443,9 @@ rest_ints:
 		ret
 
 gd_int16:
+	ifdef XMDBG
+		call	xm_dbg16
+	endif
 		cmp	cs:in_gdos, 0		; reentrancy
 		je	check_function
 		jmp	dword ptr cs:ad_int16
@@ -548,6 +551,9 @@ setescky:
 		ret
 
 gd_int21:
+	ifdef XMDBG
+		call	xm_dbg21
+	endif
 		cmp	cs:in_gdos, 1
 		je	jmp_to_int_21
 		cmp	ah, 0
@@ -699,6 +705,78 @@ xd_d:
 		add	bx, 2
 		pop	ax
 		loop	xd_l
+		pop	es
+		pop	cx
+		pop	bx
+		pop	ax
+		popf
+		ret
+
+; xm_dbg21:  (debug) AX and flags as hex on screen row 22, everything preserved
+		public	xm_dbg21
+xm_dbg21:
+		pushf
+		push	ax
+		push	bx
+		push	cx
+		push	es
+		mov	bx, 0b800h
+		mov	es, bx
+		mov	bx, 3520		; row 22
+		mov	cx, 4
+x2_l:
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		push	ax
+		and	al, 0fh
+		add	al, '0'
+		cmp	al, '9'
+		jbe	x2_d
+		add	al, 7
+x2_d:
+		mov	ah, 0fh
+		mov	es:[bx], ax
+		add	bx, 2
+		pop	ax
+		loop	x2_l
+		pop	es
+		pop	cx
+		pop	bx
+		pop	ax
+		popf
+		ret
+
+; xm_dbg16:  (debug) AX and flags as hex on screen row 23, everything preserved
+		public	xm_dbg16
+xm_dbg16:
+		pushf
+		push	ax
+		push	bx
+		push	cx
+		push	es
+		mov	bx, 0b800h
+		mov	es, bx
+		mov	bx, 3680		; row 23
+		mov	cx, 4
+x3_l:
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		push	ax
+		and	al, 0fh
+		add	al, '0'
+		cmp	al, '9'
+		jbe	x3_d
+		add	al, 7
+x3_d:
+		mov	ah, 0fh
+		mov	es:[bx], ax
+		add	bx, 2
+		pop	ax
+		loop	x3_l
 		pop	es
 		pop	cx
 		pop	bx
@@ -903,5 +981,14 @@ xh_do:
 		stc
 		ret
 
+		public	xm_end_seg
+xm_end_seg	dw	seg xm_end_marker
 CODE		ends
+; The GDOS loader keeps only the image up to its overlay point resident and loads the
+; drivers behind it.  xm_end_seg tells it (overlay.asm, patched by build-vmgdos.sh) that the
+; image, with the C code and DGROUP, extends up to the segment of xm_end_marker.
+ZZEND		segment	para public 'ZZEND'
+xm_end_marker	db	16 dup (0)
+ZZEND		ends
+
 		end
