@@ -456,6 +456,15 @@ ch_getvdrive()			/* returns highest letter active drive  */
 	return(0);
 }
 	VOID
+#ifdef XMDBG
+extern VOID dbgmark();
+extern VOID dbgw();
+#define MK(c,n) dbgmark(c,n)
+#define MW(v,n) dbgw(v,n)
+#else
+#define MK(c,n)
+#define MW(v,n)
+#endif
 ch_start()			/* called before the exec of the AES	*/
 {
 	WORD	i, fhndl, video_mode;
@@ -470,18 +479,24 @@ ch_start()			/* called before the exec of the AES	*/
 	  } 
 	if(DBG)dbg("----------------------------------------------\r\n");		
 
+	MK('a',6);
 	for(i=0; i<MAXCHNLS; i++) 
 		gl_fhndl[i] = -1;
 				/* initialize cut and paste module	*/
 	dc_init();	
 
+	MK('b',7);
 	gl_syspsp    = dos_gpsp();
+	MK('p',14);
 	gl_sysdta    = dos_gdta();
+	MK('q',15);
 	gl_syscurdsk = dos_gdrv();
+	MK('r',16);
 
 	gl_fnm2[0] = 'a' + gl_syscurdsk;	/* secondary swap drive	  */
 						/* set to gdos startup drv*/ 
 						
+	MK('c',8);
 	video_mode = vd_gmode() & 0x00ff;	/* deduce screen buffer addr */
 	switch(video_mode)
 	{
@@ -504,21 +519,36 @@ ch_start()			/* called before the exec of the AES	*/
 	}
 
 
+	MK('d',9);
 	gl_nmdisk    = dos_sdrv(gl_syscurdsk);	/* return number of disks */
 
 	memsize      = dos_avail();
+	MK('e',10);
 	ad_memstrt   = dos_alloc(memsize);
 
+	MK('f',11);
 	ad_endofmem  = ad_memstrt + sw_segoff(memsize);
 	ad_rootarena = ad_memstrt - SIZEARENA; 
 
 	gl_sysid = LWGET(ad_rootarena + OF_OWNER); 
+	MW((WORD)(ad_memstrt>>16),20);MW((WORD)(ad_endofmem>>16),25);MW((WORD)(memsize>>4),30);MW(gl_sysid,35);
 
 	sw_setfcb(-1, ad_memstrt, ad_endofmem); /* init all mem to null ch */
 
+	MK('g',12);
 	ch_getgdints();
+	MK('h',13);
 
-    return(sw_firstload(1, ad_memstrt, 0L, FALSE, TRUE));
+    i = sw_firstload(1, ad_memstrt, 0L, FALSE, TRUE);
+#ifdef XMDBG
+    { WORD m, n; m = (WORD)(ad_memstrt>>16) - 1;
+      for (n = 0; n < 4; n++) {
+	MW(m, 80*1+ n*20); MW(LWGET(((LONG)m<<16)), 80+n*20+5);MW(LWGET(((LONG)m<<16)+1L), 80+n*20+15);
+	MW(LWGET(((LONG)m<<16) + 3L), 80+n*20+10);
+	m = m + LWGET(((LONG)m<<16) + 3L) + 1; }
+    }
+#endif
+    return(i);
 					/* create channel for the AES	*/
 					/* give the AES all of mem and 	*/
 					/* it will shrink itself	*/

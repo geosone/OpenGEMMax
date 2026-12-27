@@ -46,27 +46,27 @@ EXTERN BYTE	gl_fnm2[] = "c:\\gemsys\\gem0.swp";
 /* unsigned long inequality routines */
 
 ULLESS(a,b)
-	ULONG	a,b;
+	LONG	a,b;
 {
-	return(a < b);
+	return((unsigned long)a < (unsigned long)b);
 }
 
 ULGRTR(a,b)
-	ULONG	a,b;
+	LONG	a,b;
 {
-	return(a > b);
+	return((unsigned long)a > (unsigned long)b);
 }
 
 ULLSEQ(a,b)
-	ULONG	a,b;
+	LONG	a,b;
 {
-	return(a <= b);
+	return((unsigned long)a <= (unsigned long)b);
 }
 
 ULGREQ(a,b)
-	ULONG	a,b;
+	LONG	a,b;
 {
-	return(a >= b);
+	return((unsigned long)a >= (unsigned long)b);
 }
 
 #if I8086

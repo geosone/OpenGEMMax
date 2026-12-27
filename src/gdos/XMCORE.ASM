@@ -22,13 +22,6 @@ GEM_INT		equ	0efh
 		extrn	ch_start:near
 		extrn	ch_end:near
 		extrn	dp_kbint:near
-; ---- C data
-		extrn	_gl_curss:word
-		extrn	_gl_cursp:word
-		extrn	_ad_scrn:dword
-		extrn	_DOS_AX:word, _DOS_BX:word, _DOS_CX:word, _DOS_DX:word
-		extrn	_DOS_DS:word, _DOS_ES:word, _DOS_SI:word, _DOS_DI:word
-		extrn	_DOS_ERR:word
 
 ; ---- seen by the C part
 		public	gd_cli, gd_exec, gdos_ds
@@ -42,11 +35,21 @@ GEM_INT		equ	0efh
 
 CODE		ends
 _DATA		segment
+; ---- C data (declared in _DATA so that the frame is DGROUP)
+		extrn	_gl_curss:word
+		extrn	_gl_cursp:word
+		extrn	_ad_scrn:dword
+		extrn	_DOS_AX:word, _DOS_BX:word, _DOS_CX:word, _DOS_DX:word
+		extrn	_DOS_DS:word, _DOS_ES:word, _DOS_SI:word, _DOS_DI:word
+		extrn	_DOS_ERR:word
 _ad_contr	dd	0		; the caller's contrl/intin/intout arrays,
 _ad_intin	dd	0		; copied by xm_hook from the parameter block
 _ad_intout	dd	0
 		dw	128 dup (0)
 kbstack_top	dw	0
+		dw	1536 dup(0)	; stack of the C code (SS = DGROUP, the pointers
+gstack_end	dw	0		; of the XM sources are DS relative)
+gtop		dw	offset DGROUP:gstack_end
 _DATA		ends
 
 CODE		segment
@@ -83,6 +86,9 @@ gd_exec:
 		push	ds
 		push	si
 		push	di
+		mov	ax, ds:gtop		; a nested channel call uses the stack below
+		push	ax
+		mov	ds:gtop, sp
 		mov	cs:sav_ds, ds
 		mov	cs:sav_ss, ss
 		mov	cs:sav_sp, sp
@@ -99,6 +105,8 @@ gd_exec:
 		sti
 		mov	ds, cs:sav_ds
 		mov	cs:in_gdos, 1
+		pop	ax
+		mov	ds:gtop, ax
 		jc	ge_err
 		xor	ax, ax
 ge_err:
@@ -630,6 +638,112 @@ fix_prompt:
 ; Hooks for the ViewMAX GDOS core (patched into ENTRY.ASM and LOADER.ASM)
 
 ; xm_start:  before the loader execs the shell:  set up the channel layer
+
+; debug markers (XMDBG=1): characters in row 20 of the text screen
+mark		macro	c, n
+	ifdef XMDBG
+		push	es
+		push	ax
+		mov	ax, 0b800h
+		mov	es, ax
+		mov	word ptr es:[3200+n*2], 0f00h+c
+		pop	ax
+		pop	es
+	endif
+		endm
+
+		public	dbgmark
+dbgmark:
+		push	bp
+		mov	bp, sp
+		push	es
+		push	bx
+		mov	ax, 0b800h
+		mov	es, ax
+		mov	bx, 6[bp]
+		shl	bx, 1
+		mov	ax, 4[bp]
+		mov	ah, 0fh
+		mov	es:[bx+3200], ax
+		pop	bx
+		pop	es
+		pop	bp
+		ret
+
+; xm_dbgax:  (debug) AX and flags as hex on screen row 21, everything preserved
+		public	xm_dbgax
+xm_dbgax:
+		pushf
+		push	ax
+		push	bx
+		push	cx
+		push	es
+		mov	bx, 0b800h
+		mov	es, bx
+		mov	bx, 3360		; row 21
+		mov	cx, 4
+xd_l:
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		push	ax
+		and	al, 0fh
+		add	al, '0'
+		cmp	al, '9'
+		jbe	xd_d
+		add	al, 7
+xd_d:
+		mov	ah, 0fh
+		mov	es:[bx], ax
+		add	bx, 2
+		pop	ax
+		loop	xd_l
+		pop	es
+		pop	cx
+		pop	bx
+		pop	ax
+		popf
+		ret
+
+; dbgw(value, cell):  (debug, C) 4 hex digits at text cell 'cell' of row 20
+		public	dbgw
+dbgw:
+		push	bp
+		mov	bp, sp
+		push	es
+		push	bx
+		push	cx
+		mov	bx, 0b800h
+		mov	es, bx
+		mov	bx, 6[bp]
+		shl	bx, 1
+		add	bx, 3200
+		mov	ax, 4[bp]
+		mov	cx, 4
+dw_l:
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		rol	ax, 1
+		push	ax
+		and	al, 0fh
+		add	al, '0'
+		cmp	al, '9'
+		jbe	dw_d
+		add	al, 7
+dw_d:
+		mov	ah, 0fh
+		mov	es:[bx], ax
+		add	bx, 2
+		pop	ax
+		loop	dw_l
+		pop	cx
+		pop	bx
+		pop	es
+		pop	bp
+		ret
+
 xm_start:
 		push	ax
 		push	bx
@@ -643,8 +757,25 @@ xm_start:
 		mov	cs:gdos_ds, ax
 		mov	cs:dseg_c, ax
 		mov	ds, ax
+		mark	'1', 0
+		mov	bx, sp
+		mov	dx, ss
+		cli
+		mov	ss, ax
+		mov	sp, ds:gtop
+		sti
+		push	dx
+		push	bx
 		call	ch_start
+		mark	'2', 1
 		call	chg_ints
+		pop	bx
+		pop	dx
+		cli
+		mov	ss, dx
+		mov	sp, bx
+		sti
+		mark	'3', 2
 		pop	es
 		pop	ds
 		pop	di
@@ -668,8 +799,22 @@ xm_end:
 		push	es
 		mov	ax, cs:dseg_c
 		mov	ds, ax
+		mov	bx, sp
+		mov	dx, ss
+		cli
+		mov	ss, ax
+		mov	sp, ds:gtop
+		sti
+		push	dx
+		push	bx
 		call	rest_ints
 		call	ch_end
+		pop	bx
+		pop	dx
+		cli
+		mov	ss, dx
+		mov	sp, bx
+		sti
 		pop	es
 		pop	ds
 		pop	di
@@ -687,6 +832,7 @@ xm_end:
 ;	gdos_entry then leaves through its normal exit with the (possibly
 ;	switched) stack.  CF = 0:  an ordinary VDI call.
 xm_hook:
+		mark	'H', 3
 		cmp	cs:kbescflg, 0
 		jne	xh_do			; keyboard escape:  no parameter block
 		push	ds
@@ -737,8 +883,14 @@ xh_do:
 		mov	ds, ax
 		mov	ds:_gl_curss, ss	; the switcher saves/loads these
 		mov	ds:_gl_cursp, sp
+		cli
+		mov	ss, ax
+		mov	sp, ds:gtop
+		sti
+		mark	'E', 4
 		push	cs:kbescflg
 		call	ch_entry
+		mark	'e', 5
 		add	sp, 2
 		mov	ax, seg _gl_curss
 		mov	ds, ax
