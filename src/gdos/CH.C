@@ -523,6 +523,10 @@ ch_start()			/* called before the exec of the AES	*/
 	gl_nmdisk    = dos_sdrv(gl_syscurdsk);	/* return number of disks */
 
 	memsize      = dos_avail();
+	/* the GDOS font loader (v_opnwk) takes its memory from DOS later:
+	   leave it 96K (80K screen fonts + slack) outside the arena */
+	if (memsize > 0x28000L)
+	  memsize -= 0x18000L;
 	MK('e',10);
 	ad_memstrt   = dos_alloc(memsize);
 

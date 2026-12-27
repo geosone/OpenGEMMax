@@ -57,7 +57,7 @@ o=rd('overlay.asm')
 a='\t\tmov\tax, offset loader_code_start\n\t\tmov\tcl, 4\n\t\tshr\tax, cl\n\t\tadd\tax, seg loader_code_start\n\t\tinc\tax\n'
 assert a in o
 # the resident image now includes the XM code, the C code and DGROUP:  the overlay point is the end of the image
-if not os.environ.get('XMNOOV'): o=o.replace(a,'\t\textrn\txm_end_seg:word\n\t\tmov\tcl, 4\n\t\tmov\tax, xm_end_seg\n\t\tinc\tax\n',1)
+if not os.environ.get('XMNOOV'): o=o.replace(a,'\t\textrn\txm_end_seg:word\n\t\textrn\txm_end_off:word\n\t\tmov\tcl, 4\n\t\tmov\tax, xm_end_off\n\t\tadd\tax, 15\n\t\tshr\tax, cl\n\t\tadd\tax, xm_end_seg\n\t\tinc\tax\n',1)
 wr('overlay.asm',o)
 wr('loader.asm',l)
 PY
@@ -73,7 +73,7 @@ if [ "$XM" = 1 ]; then
   # arguments on the stack, names without underscore) and the JWasm glue XMCORE.ASM
   mkdir -p xm && for f in "$ROOT"/src/gdos/*.[CH] "$ROOT"/src/aes/LARGE.C "$ROOT"/src/aes/CHASM.C; do cp "$f" xm/$(basename "$f" | tr A-Z a-z); done
   cp "$ROOT/src/gdos/XMCORE.ASM" xmcore.asm; cp equates.inc xm/
-  jwasm -q -Zm ${XMDBG:+-DXMDBG=1} -I. -Fo../xmcore.obj xmcore.asm
+  jwasm -q -Zm ${XMDBG:+-DXMDBG=1} ${XMNOHOOK:+-DXMNOHOOK=1} ${XMNOSTART:+-DXMNOSTART=1} -I. -Fo../xmcore.obj xmcore.asm
   XMFLAGS="-bt=dos -mc -zu -zq -s -os -j -fpc -D__GEMXM__ -DI8086=1 ${XMDBG:+-DXMDBG=1} -w0 -fi=$ROOT/src/aes/xmabi.h -I."
   ( cd xm && for f in ch sw mn doscut dospaste tblparse gemdos large chasm xmstubs; do
       if [ -f $f.c ]; then wcc $XMFLAGS -fo=../../$f.obj $f.c; fi; done )

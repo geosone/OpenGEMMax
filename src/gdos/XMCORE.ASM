@@ -413,6 +413,9 @@ callfar:
 ;*****************************************************************
 ; INTS:  int 16h (paste character, ESC key) and int 21h (trace) hooks
 chg_ints:
+	ifdef XMNOHOOK
+		ret
+	endif
 		xor	ax, ax
 		mov	es, ax
 		mov	ax, es:[58h]		; int 16h
@@ -822,6 +825,25 @@ dw_d:
 		pop	bp
 		ret
 
+; xm_log:  (debug) append AX to a log at 9E00:0000
+xm_log:
+		push	es
+		push	bx
+		mov	bx, 9e00h
+		mov	es, bx
+		mov	bx, cs:logp
+		mov	es:[bx], ax
+		add	bx, 2
+		cmp	bx, 1000h
+		jb	xl_ok
+		xor	bx, bx
+xl_ok:
+		mov	cs:logp, bx
+		pop	bx
+		pop	es
+		ret
+logp		dw	0
+
 xm_start:
 		push	ax
 		push	bx
@@ -844,7 +866,9 @@ xm_start:
 		sti
 		push	dx
 		push	bx
+	ifndef XMNOSTART
 		call	ch_start
+	endif
 		mark	'2', 1
 		call	chg_ints
 		pop	bx
@@ -919,6 +943,16 @@ xm_hook:
 		push	si
 		mov	si, dx
 		les	bx, ds:[si]		; contrl
+	ifdef XMDBG
+		push	ax
+		mov	ax, es:[bx]
+		call	xm_log
+		mov	ax, es:10[bx]
+		call	xm_log
+		mov	ax, ss
+		call	xm_log
+		pop	ax
+	endif
 		cmp	word ptr es:[bx], -1	; escape?
 		jne	xh_no
 		mov	ax, es:10[bx]		; escape function number
@@ -983,6 +1017,8 @@ xh_do:
 
 		public	xm_end_seg
 xm_end_seg	dw	seg xm_end_marker
+		public	xm_end_off
+xm_end_off	dw	offset xm_end_marker
 CODE		ends
 ; The GDOS loader keeps only the image up to its overlay point resident and loads the
 ; drivers behind it.  xm_end_seg tells it (overlay.asm, patched by build-vmgdos.sh) that the
