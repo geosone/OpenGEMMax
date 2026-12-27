@@ -62,3 +62,13 @@ Other findings:  the loader sets the DOS directory to `app_path` (default `\`) b
 **Stub for the XM channel escapes (2026-12-27):** `tools/build-vmgdos.sh` (default `XM_STUB=1`) patches the copy of `ESCAPE.ASM`:  escapes 10..18 and 30 return zeros with `intout[2]=intin[0]` (single-task fallback: "load OK, pid loaded").  Built (21766 bytes), not yet tested in QEMU (slot with pcgeos).  Expected: the AES starts the desktop;  no multitasking/swapping until `CH.C`/`SW.C` are linked in.
 
 **The desktop runs on the source-built GDOS (2026-12-27, QEMU):** with `XM_STUB=1` the AES starts `DESKTOP`:  menu bar, the `C:\` window with folders/files, the "Disk Drives" window (hard disk, floppy), icons, pointer all draw correctly on the ViewMAX-source GDOS + `IBMVGAP9.SYS` (640x480x16).  Still stubbed:  multitasking/swapper, cut and paste, desk accessories (channel layer).  Next:  mouse/keyboard checks, VDI test programs, then link `CH.C`/`SW.C`.
+
+## Plan:  link the XM channel layer into the source-built GDOS (2026-12-27)
+Compile test with Open Watcom (`wcc -bt=dos -mc -zq -s -os -j -fpc -D__GEMXM__ -fi=src/aes/xmabi.h -I.`, lower-case copies of the headers):
+`DOSCUT.C` and `TBLPARSE.C` compile cleanly;  `CH.C` (3 errors), `MN.C` (4), `DOSPASTE.C` (3), `GEMDOS.C` (8), `SW.C` (~16) fail only on
+Lattice-isms:  old-style declarations vs. calls (`dos_func(ax, lodsdx, hidsdx)` called with a LONG), undeclared core symbols
+(`ad_intout`, `ad_rdbuff`) and `SIZEARENA` (`CH.H` has two definitions under `#if`).  The 8 `.A86` files (`CHASM`, `CUTASM`, `DOSASM`,
+`INTS`, `LARGE`, `STEALKBD`, `CXC33`, about 1100 lines) need RASM-86 -> JWasm conversion (`cseg`, `rd`, `.380h` absolute operands).
+Steps:  (1) fix the C compile errors;  (2) port the A86 files;  (3) export from the ViewMAX core what the channel layer reads
+(`intin/intout/contrl` pointers as `ad_*`, `gsx_sav`, `GD_CLI`, `AD_*`) and call `ch_entry` from `gdos_entry` instead of the stubs;
+(4) hook INT 16h/21h (INTS) and the keyboard stealer;  (5) test (AES multitasking, DOS apps, cut and paste).
