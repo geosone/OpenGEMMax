@@ -60,3 +60,5 @@ from `VIEWMAX.INI` (path = `%DRDOSCFG%` or the load directory) and scans `SD*.*`
 Other findings:  the loader sets the DOS directory to `app_path` (default `\`) before the exec (harmless);  `SHELLNAME=COMMAND.COM tools/build-vmgdos.sh` gives a DOS prompt with the GDOS resident (for debugging).
 
 **Stub for the XM channel escapes (2026-12-27):** `tools/build-vmgdos.sh` (default `XM_STUB=1`) patches the copy of `ESCAPE.ASM`:  escapes 10..18 and 30 return zeros with `intout[2]=intin[0]` (single-task fallback: "load OK, pid loaded").  Built (21766 bytes), not yet tested in QEMU (slot with pcgeos).  Expected: the AES starts the desktop;  no multitasking/swapping until `CH.C`/`SW.C` are linked in.
+
+**The desktop runs on the source-built GDOS (2026-12-27, QEMU):** with `XM_STUB=1` the AES starts `DESKTOP`:  menu bar, the `C:\` window with folders/files, the "Disk Drives" window (hard disk, floppy), icons, pointer all draw correctly on the ViewMAX-source GDOS + `IBMVGAP9.SYS` (640x480x16).  Still stubbed:  multitasking/swapper, cut and paste, desk accessories (channel layer).  Next:  mouse/keyboard checks, VDI test programs, then link `CH.C`/`SW.C`.
