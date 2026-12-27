@@ -47,7 +47,7 @@ _ad_intin	dd	0		; copied by xm_hook from the parameter block
 _ad_intout	dd	0
 		dw	128 dup (0)
 kbstack_top	dw	0
-		dw	4096 dup(0)	; stack of the C code (SS = DGROUP, the pointers
+		dw	8192 dup(0)	; stack of the C code (SS = DGROUP, the pointers
 gstack_end	dw	0		; of the XM sources are DS relative)
 gtop		dw	offset DGROUP:gstack_end
 _DATA		ends
