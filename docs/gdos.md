@@ -103,3 +103,18 @@ First QEMU run of the XM=1 build hung before the desktop:  Open Watcom's compact
 - The ViewMAX screen driver (`IBMVGAP9.SYS`) has **mouse type 0 (none) by default**:  the pointer then only moves with the arrow keys.  The type is patched into the driver by the GDOS command line `GEMVDI /M=<port><type>` (`mouse_switch`/`mouse_patch`, the driver's `zyxg` marker; one decimal digit each, `:` = 10).  Type **2** = INT 33h mouse (functions 0, 0Ch with mask FFh, 7, 8, 0Fh, 4), type **10** = PS/2 BIOS (INT 15h C2xx), others serial (COM1/COM2).
 - `src/drivers/mouse/VMMOUSE.ASM` (`jwasm -bin`, 800 bytes):  INT 33h TSR for QEMU/VMware "vmmouse" (backdoor port 5658h, absolute pointer, polled from INT 08h).  The QEMU monitor `mouse_move` sends only relative events, which an absolute device drops;  use QMP `input-send-event` with `abs` axes (0..7FFF) and `btn`.  Checked:  the guest receives the packets and converts them to pixel positions (QMP 100,100 -> 99,99).  `-DVMDEBUG=1` writes status words to 9F00:0.
 - **Open:**  with a real mouse type (`/M=02`, also with CTMOUSE instead of VMMOUSE) the source-built GDOS + XM channel layer stops at an empty blue desktop (no menu bar, no windows, pointer drawn).  With type 0 the desktop comes up normally.  Analysis so far (QEMU monitor): the AES sits in its idle loop (`chkkbd`: VDI opcodes 128/33/31 repeated, no XM escape 10..18 ever follows `v_opnwk`);  `info registers` shows IF = 0 in AES code (CS = AES, DS = SS = GDOS), and `info pic` shows `pic0 isr=01 irr=11`:  IRQ0 is in service and never got its EOI, so the AES gets no ticks and no process becomes ready.  Hypothesis: a driver/GDOS path for the mouse types leaves interrupts disabled (or the timer chain ends inside the AES tick handler).  Type 10 (`/M=0:`, PS/2 BIOS) hangs the same way, so it is not the INT 33h path.  The BIOS sends the IRQ0 EOI only after the INT 1Ch chain, so a tick handler (VDI timer vector = AES tick code) is probably stuck;  two monitor samples had CS = AES at `ob_user+0x2a` and `fm_alert+8` (map of the normal build), DS = SS = GDOS stack.  To do: log entry/exit of the AES tick handler (`-DTRACE` marks) and check what it calls when a mouse type is set.
+
+### Mouse hang: it is a wild jump, not a loop (2026-12-28)
+
+With `GEMVDI /M=02` (or `/M=0:`) the CPU is not stuck in a loop. Repeated
+register samples (QEMU monitor and gdb) show CS=76FF with a different EIP each
+time and IF=0. The whole segment 76FF:0000 to FFFF is zero bytes (the code is
+`add [bx+si],al` running through empty memory). The stack is the AES interrupt
+stack (`_gintstk`) and is empty, so the jump came from an interrupt context
+(`iret`/`retf` with a bad frame, or a call through an unset far pointer).
+With mouse type 0 no vector is ever called by the driver, which is why the
+desktop is fine there.
+
+Next step: find which user vector (`vex_motv`, `vex_butv`, `vex_curv`) the driver
+calls with segment 76FF, for example by a gdb hardware breakpoint on the driver's
+`call dword ptr` sites, or by filling 76FF:0 with `int 3` earlier in the boot.
