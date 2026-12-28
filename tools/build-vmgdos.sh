@@ -16,6 +16,10 @@ cp "$SRC/MSG/GDOSMSG.DAS" "$OUT/src/gdosmsg.asm"
 sed -i "s/^GEM\\([[:space:]]*\\)equ\\([[:space:]]*\\)[A-Z]*/GEM\\1equ\\2$GEM/" "$OUT/src/equates.inc"
 # Open GEM Max: the loaded shell is GEM.EXE instead of the ViewMAX overlay (name field is 17 bytes)
 sed -i "s/^app_name\([[:space:]]*\)db\([[:space:]]*\)'VIEWMAX.OVL',0,0,0,0,0,0/app_name\1db\2'${SHELLNAME:-GEM.EXE}',0,0,0,0,0,0,0,0,0/" "$OUT/src/data.asm"
+# Open GEM Max: GEMVDI execs GEM.EXE with the command tail, and the AES takes the first word of the tail as the program to
+# run instead of the desktop.  Blank the GEMVDI switches (/M= and so on) after they are read (the lines are commented out
+# in the ViewMAX source, whose shell ignores the tail).
+sed -i 's/^;;;;;//' "$OUT/src/command.asm"
 # the INT EF entry signature: GEM.EXE (GEMSTART) checks for "GEMVDI" at offset 2 of the handler
 sed -i "s/db\([[:space:]]*\)'ViewMAX1',0/db\1'GEMVDI',0,0/" "$OUT/src/entry.asm"
 # Open GEM Max:  XM multitasking "channel" escapes (contrl[5] = 10..18, 30) as single-task stubs, so GEM.EXE's AES can
