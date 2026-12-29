@@ -129,3 +129,11 @@ More click tests (2026-12-29, same setup):
 - DOS app: double-click on COMMAND.COM opens the "OPEN APPLICATION" dialog (name, parameters).  Works.  After OK the
   screen switches to text mode (black, cursor top left) and the CPU is at CS=0000: the DOS launch path (escapes 12/13)
   crashes.  Next to debug.
+
+DOS app launch, XMDBG log (2026-12-29): after OK in the "OPEN APPLICATION" dialog the escape log ends with
+`0b` (create channel), then `10` (get channel info) and nothing more; the CPU is at CS=0000 (executing the interrupt
+table).  The expected `0d` (set DOS exec variables) and `0c` (load, which runs `gd_exec` -> `INT 21h/4B00h`) never
+appear, so the crash is before the exec, in or right after escape 16 (`ch_entry` case 16, or the AES code that
+uses its result `ad_intout+20` = address of `gl_gdint`).  The exec parameter block (`environ`, `tail`, `fcb1`, `fcb2`
+as static locals of `ch_entry`) is laid out contiguously by Open Watcom (checked with `wdis`), so that is not the
+problem.  Next: log inside `ch_entry` (cases 13, 16) and read the return path of escape 16.
