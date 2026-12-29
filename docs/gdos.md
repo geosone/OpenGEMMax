@@ -115,3 +115,10 @@ desktop; the failed start ended in a stale return address.  Any switch had the s
 Fix: `tools/build-vmgdos.sh` re-enables the blanking of the switch in the command tail (the lines are commented out in
 the ViewMAX source, whose shell ignores the tail).  With it `GEMVDI /M=02` shows the normal desktop, the
 CPU idles in the BIOS (CS=F000, IF=1).
+
+### Click test with the XM channel layer (2026-12-29)
+
+Setup: `GEMVDI /M=02`, `VMMOUSE.COM`, QEMU with QMP absolute input (`qmpmouse.py`).  Clicking the DESKTOP title opens the
+desk menu; Clock and Calculator both open and run at the same time (the clock shows the time and date, the calculator is
+usable).  So desk accessories under the XM layer work with the mouse.  Still to test by clicking: a second GEM app,
+DOS app launch (escapes 12/13), cut and paste.
