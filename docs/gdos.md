@@ -122,3 +122,10 @@ Setup: `GEMVDI /M=02`, `VMMOUSE.COM`, QEMU with QMP absolute input (`qmpmouse.py
 desk menu; Clock and Calculator both open and run at the same time (the clock shows the time and date, the calculator is
 usable).  So desk accessories under the XM layer work with the mouse.  Still to test by clicking: a second GEM app,
 DOS app launch (escapes 12/13), cut and paste.
+
+More click tests (2026-12-29, same setup):
+- Second GEM app: double-click on GEMAPPS opens the folder; double-click on FILTER.APP starts it (menu title
+  "FILTER" at the right, its dialog is drawn).  Works.
+- DOS app: double-click on COMMAND.COM opens the "OPEN APPLICATION" dialog (name, parameters).  Works.  After OK the
+  screen switches to text mode (black, cursor top left) and the CPU is at CS=0000: the DOS launch path (escapes 12/13)
+  crashes.  Next to debug.
