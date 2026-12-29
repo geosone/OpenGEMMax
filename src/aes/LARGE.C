@@ -51,11 +51,22 @@ WORD LSTRLEN(p)
 }
 
 					/* a near pointer as a long pointer into DS	*/
+#ifdef __COMPACT__
+					/* the GDOS is built in the compact model:  the argument is
+					   already a far pointer (a near ADDR() would use the DS of
+					   the caller, which is not always the data segment) */
+LONG ADDR(p)
+	BYTE __far	*p;
+{
+	return (LONG)p;
+}
+#else
 LONG ADDR(p)
 	WORD		p;
 {
 	return (((LONG)get_ds()) << 16) | (UWORD)p;
 }
+#endif
 
 LONG LLDS()
 {

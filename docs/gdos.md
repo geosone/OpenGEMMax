@@ -137,3 +137,17 @@ appear, so the crash is before the exec, in or right after escape 16 (`ch_entry`
 uses its result `ad_intout+20` = address of `gl_gdint`).  The exec parameter block (`environ`, `tail`, `fcb1`, `fcb2`
 as static locals of `ch_entry`) is laid out contiguously by Open Watcom (checked with `wdis`), so that is not the
 problem.  Next: log inside `ch_entry` (cases 13, 16) and read the return path of escape 16.
+
+## DOS app launch fixed: `ADDR()` used the wrong segment (2026-12-29)
+
+`ch_getgdints()` / `ch_setgdints()` copy the interrupt vector table to and
+from `gl_gdint` with `ADDR(far gl_gdint)`.  In the compact-model GDOS the
+AES helper `ADDR()` (`src/aes/LARGE.C`) built the address from the current
+`DS` and ignored the segment of the far pointer, so the copies went to the
+wrong segment: `gl_gdint` stayed empty, `ch_setgdints()` loaded zeros into the
+IVT, and `INT 21h` in `gd_exec` jumped to 0000:0000.
+
+Fix: for `__COMPACT__` `ADDR()` returns the far pointer itself (small AES
+build unchanged).  Test: double-click `COMMAND.COM`, OK, `VER` prints
+"MS-DOS Version 6.22"; the IVT now holds the real vectors (21h = 0019:4111).
+Not yet tested: `EXIT` back into GEM, cut and paste.
