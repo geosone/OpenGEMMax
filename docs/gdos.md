@@ -150,4 +150,4 @@ IVT, and `INT 21h` in `gd_exec` jumped to 0000:0000.
 Fix: for `__COMPACT__` `ADDR()` returns the far pointer itself (small AES
 build unchanged).  Test: double-click `COMMAND.COM`, OK, `VER` prints
 "MS-DOS Version 6.22"; the IVT now holds the real vectors (21h = 0019:4111).
-`EXIT` returns to the GEM desktop (tested).  Not yet tested: cut and paste.
+`EXIT` returns to the GEM desktop (tested, also with the non-debug build).  Not yet tested: cut and paste.
