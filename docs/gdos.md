@@ -172,3 +172,11 @@ Four bugs had to be fixed:
 
 Test notes: with `C:\GEMSCRAP` existing at boot and QMP active the QEMU run
 died early (not understood); creating the directory from the DOS prompt works.
+
+## CMake target (2026-12-30)
+
+`cmake --build build --target gdos_vm` builds the GDOS (ViewMAX GDOS + XM
+channel layer) with `tools/build-vmgdos.sh`; the result is
+`build/src/gdos/vmgdos/vmgdos.exe` (identical to the script's output).  Copy it
+as `GEMSYS/GEMVDI.EXE`.  `gdos_vm_debug` builds the XMDBG variant.  Neither is
+part of `all` (they need the ViewMAX GDOS source in `reference/`).
