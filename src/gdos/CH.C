@@ -131,12 +131,14 @@ ch_getgdints()			/* gets default interrupts for dos apps	*/
 	gd_cli();
 	LWCOPY(ADDR(gl_gdint), 0L, INTSIZE/2);
 }
+EXTERN	set_hooks();
 	VOID
 ch_setgdints()			/* sets default interrupts for dos apps */ 
 				/* upon startup				*/
 {
 	gd_cli();
 	LWCOPY(0L, ADDR(gl_gdint), INTSIZE/2);
+	set_hooks();			/* the snapshot predates the hooks */
 /*
 dbg("ch_setgdints, addr of ints = %lx\r\n", ADDR(gl_aesint));
 dbg("THE  ints, 10h=%lx, 16h=%lx, 21h=%lx\r\n", 

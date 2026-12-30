@@ -28,7 +28,7 @@ GEM_INT		equ	0efh
 		public	take_kbd, rest_kbd, setpchar, setescky
 		public	ros_scur, ros_gcur, ros_revvid, ros_gchar, ros_gmod, ros_smod
 		public	__DOS
-		public	chg_ints, rest_ints
+		public	chg_ints, rest_ints, set_hooks
 		public	_ad_contr, _ad_intin, _ad_intout
 ; ---- seen by the GDOS core (ENTRY.ASM / LOADER.ASM patches)
 		public	xm_hook, xm_start, xm_end, kbescflg, in_gdos, esckey, pastechar
@@ -432,6 +432,23 @@ chg_ints:
 		mov	word ptr es:[86h], cs
 		ret
 
+; set_hooks:  put our int 16h/21h vectors back into the IVT (without saving
+; the originals again).  Used after the IVT was loaded from a snapshot that
+; was taken before chg_ints.
+set_hooks:
+	ifdef XMNOHOOK
+		ret
+	endif
+		xor	ax, ax
+		mov	es, ax
+		cli
+		mov	word ptr es:[58h], offset gd_int16
+		mov	word ptr es:[5ah], cs
+		mov	word ptr es:[84h], offset gd_int21
+		mov	word ptr es:[86h], cs
+		sti
+		ret
+
 rest_ints:
 		mov	ax, 0			; mov, not xor: keep CF
 		mov	es, ax
@@ -455,6 +472,10 @@ gd_int16:
 check_function:
 		cmp	ah, 2
 		jb	chk_for_char_avail
+		cmp	ah, 10h			; enhanced keyboard read (DOS 6.x)
+		je	chk_for_char_avail
+		cmp	ah, 11h			; enhanced keyboard poll
+		je	chk_for_char_avail
 		jmp	dword ptr cs:ad_int16	; not ours:  on to the BIOS
 chk_for_char_avail:
 		push	bp			; restore the entry flags
@@ -466,7 +487,10 @@ chk_for_char_avail:
 		pop	ax
 		pop	bp
 		cmp	ah, 1
-		jne	chk_paste		; func 0
+		je	is_poll
+		cmp	ah, 11h
+		jne	chk_paste		; func 0 or 10h
+is_poll:
 		cmp	cs:pastechar, 0		; func 1, poll
 		je	chk_bios
 		mov	ax, cs:pastechar
