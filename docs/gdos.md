@@ -151,3 +151,24 @@ Fix: for `__COMPACT__` `ADDR()` returns the far pointer itself (small AES
 build unchanged).  Test: double-click `COMMAND.COM`, OK, `VER` prints
 "MS-DOS Version 6.22"; the IVT now holds the real vectors (21h = 0019:4111).
 `EXIT` returns to the GEM desktop (tested, also with the non-debug build).  Not yet tested: cut and paste.
+
+## Cut and paste in a DOS app works (2026-12-30)
+
+Hotkey: the keypad `+` key (scan code 4Eh) opens the menu COPY / PASTE /
+CANCEL (plus the accessories and DESKTOP).  COPY -> SELECT AREA, arrow keys
+move the cursor, `End` starts the mark, `Home` ends it, COPY MARKED AREA writes
+`C:\GEMSCRAP\SCRAP.TXT` (the directory must exist).  PASTE types it into the app.
+
+Four bugs had to be fixed:
+
+1. `ch_setgdints()` loaded the IVT from a snapshot taken before the hooks, so
+   a DOS app ran without the INT 16h/21h hooks (`set_hooks` puts them back).
+2. DOS 6.x reads the keyboard with INT 16h 10h/11h; the hook only knew 00h/01h.
+3. The same in `handl_kbd` (paste): 10h/11h/12h act like 00h/01h/02h now, else
+   the keyboard stayed dead during the paste.
+4. `dp_bufftst()` had no `return` on an empty table.  The old compiler left 0
+   in AX by luck; now it returned garbage, the end of the text was not
+   noticed and `dp_kbint` fed memory (read backwards) as keys.
+
+Test notes: with `C:\GEMSCRAP` existing at boot and QMP active the QEMU run
+died early (not understood); creating the directory from the DOS prompt works.

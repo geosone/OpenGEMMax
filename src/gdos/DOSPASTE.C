@@ -161,6 +161,7 @@ dp_bufftst(buff)
 	    dp_chnum++;
 	  return(dp_chnum);
 	}
+	return(0);			/* empty (a missing return gave random values) */
 }
 
 /************************************************************************/

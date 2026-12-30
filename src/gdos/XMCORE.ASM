@@ -308,6 +308,7 @@ h1:		sti
 		mov	ax, cs:ax_save
 		mov	al, ah
 		xor	ah, ah
+		and	al, 0fh			; 10h/11h/12h (enhanced) act like 00h/01h/02h
 		mov	bp, sp
 		push	ax
 		call	dp_kbint
