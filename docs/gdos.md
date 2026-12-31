@@ -180,3 +180,10 @@ channel layer) with `tools/build-vmgdos.sh`; the result is
 `build/src/gdos/vmgdos/vmgdos.exe` (identical to the script's output).  Copy it
 as `GEMSYS/GEMVDI.EXE`.  `gdos_vm_debug` builds the XMDBG variant.  Neither is
 part of `all` (they need the ViewMAX GDOS source in `reference/`).
+
+## Known gaps (2026-12-31)
+- **Exit to DOS:** "Unable to free memory" (INT 21h/4Ah shrink in `GEMSTART.ASM`) means an AES start happens a second time after `File > Exit to DOS` (`pro_exit` -> `shel_write(0,0,1,...)`).  Not yet checked with the channel layer;  a keyboard ^Q in the QEMU test did nothing, so the next test must use the menu (mouse through QMP) and dump the MCB chain afterwards.
+- `v_contourfill` (103) and `v_get_pixel` (105) are only bound in `src/drivers/video/VDIBIND.C`;  the Caldera screen drivers have no code for them (device data entry only).  Would need new driver code for the four video modes;  few apps use them.
+- The 16 KB C stack of the channel layer is not yet reduced.
+- The AES clipboard (`scrp_read/scrp_write`) between two GEM apps is untested.
+- QEMU dies at boot when `C:\GEMSCRAP` exists together with `-qmp` (workaround:  create the directory from the DOS prompt).
