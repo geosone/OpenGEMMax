@@ -751,6 +751,34 @@ xm_dbg21:
 		push	bx
 		push	cx
 		push	es
+		mov	bx, 9f30h		; ring of the INT 21h AX values at 9F300h
+		mov	es, bx
+		mov	bx, es:[1feh]
+		and	bx, 0feh
+		mov	es:[bx], ax
+		add	bx, 2
+		mov	es:[1feh], bx
+		cmp	ah, 4bh		; copy the file name of an EXEC to 9F500h
+		jne	x21_no4b
+		push	si
+		push	di
+		mov	si, dx
+		mov	bx, 9f50h
+		mov	es, bx
+		xor	di, di
+		mov	cx, 40
+		cld
+x21_cp:		lodsb
+		stosb
+		loop	x21_cp
+		mov	bx, sp		; caller cs:ip of the EXEC to 9F540h
+		mov	ax, ss:[bx+16]
+		mov	es:[40h], ax
+		mov	ax, ss:[bx+18]
+		mov	es:[42h], ax
+		pop	di
+		pop	si
+x21_no4b:
 		mov	bx, 0b800h
 		mov	es, bx
 		mov	bx, 3520		; row 22
