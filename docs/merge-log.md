@@ -73,3 +73,12 @@ Video "GEM: The Lost GUI That Almost Beat Windows" (Tech History Stories, youtub
 ## AES window page keys, code size
 - PgUp/PgDn/Ctrl-PgUp/Ctrl-PgDn page the top window when it has the matching slider (`win_pagekey` in `GEMCTRL.C`, forwarded by `chkkbd`, sent as `WM_ARROWED` with `WA_UPPAGE`..`WA_RTPAGE`).  Built and boots;  not visible in the QEMU test (the windows fit their content, and the arrow/page keys do not arrive there, see above).
 - **GEM.EXE hit the 64K code limit of the small model** (+109 bytes).  `GEMDBG.C` (debug output, ~1.8K) is now replaced by the stub `GEMDBGS.C` unless `-DXM_AES_DEBUG=ON`.  `_TEXT` is now 0xF98F = about 1.6K free.  Every further AES merge has to fit into that, or the AES must move to the medium model / have code moved out (the A86 modules to C/JWasm may help).
+
+## GDOS with the XM channel layer, DOS apps (2026-12-30)
+- `src/gdos` = ViewMAX GDOS source plus the XM channel layer, built by `tools/build-vmgdos.sh` or the CMake targets `gdos_vm` / `gdos_vm_debug`.  Details and all test results in `docs/gdos.md`.
+- **`ADDR()` in `src/aes/LARGE.C`** (compact model) returned the wrong segment, so `gd_exec` jumped to 0000:0000 and a DOS app could not be launched from GEM.  Fixed:  the far pointer is the address.  EXIT in the DOS app returns to the desktop.
+- `ch_setgdints()` now calls `set_hooks()` (the IVT snapshot predates our INT 16h/21h hooks).
+- `gd_int16`/`handl_kbd` also handle AH=10h/11h/12h (DOS 6.22 reads the keyboard that way).
+- `dp_bufftst()` (`DOSPASTE.C`) lacked a return value, so paste fed random memory.
+- Cut and paste in a DOS app works (keypad `+`, `C:\GEMSCRAP\SCRAP.TXT`).
+- Open:  "Unable to free memory" on Exit to DOS (message comes from the INT 21h/4Ah shrink in `GEMSTART.ASM`, so the AES is started a second time);  QEMU dies at boot when `C:\GEMSCRAP` exists together with `-qmp`;  AES clipboard `scrp_read/scrp_write` between two GEM apps untested.

@@ -55,3 +55,14 @@ DRI, Alcyon C and sample apps), GEM notes by Ken Mauro, the Cirrus Logic drivers
 icons, the German GEM system/driver/app archives (binaries and resources only - useful for the language packs, to be
 looked at), all application archives (Artline, GEM Draw, Paint, Publisher ... are commercial programs).  Still only
 linked in `gem-sources.md`.
+
+## Licence check of the driver sources (2026-12-31)
+
+| directory | licence found | verdict |
+|---|---|---|
+| `src/drivers/video` | `license.txt` = GPL-2 (Caldera, from the OpenGEM tree) | fits |
+| `src/drivers/printer` | `license.txt` = GPL-2 (Caldera) | fits |
+| `src/drivers/mouse/VMMOUSE.ASM` | own code of this project | fits |
+| `src/drivers/sound` (BDSB, BDSBPRO, BDSB16, BDCS4235 `.PAS`, `SND.TXT`) | **none**:  no licence text and no licence line in any file, only "written by Heinz Rath and Peter Sieg" in `SND.TXT` | **unclear**:  ask the authors (address in `SND.TXT`) for a GPL-compatible licence before a release;  until then do not rely on it for the Pascal rewrite, and keep it out of release archives |
+
+The licence files only cover what the tree they came from says;  single files with their own copyright headers (for example the DRI headers in `src/vdi`) were not checked one by one.
