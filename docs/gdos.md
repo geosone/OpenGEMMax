@@ -218,3 +218,12 @@ Result (boot without a click, and boot with the click on File / Exit to DOS):
   in `sh_ldapp`, run by pid 0 = `nulmgr`) executes `C:\GEMBOOT\GEM.EXE`.
 - Open: who sends `NP_RUNIT` to pid 0 after the desktop quits (`pr_run`) and why `ad_scmd` holds
   `GEM.EXE` then. Next trace: marker in `pr_run` and in `sh_ldapp` for pid 0 (AES `-DTRACE` build).
+
+## AES clipboard (`scrp_read`/`scrp_write`), review (2027-01-01)
+
+`src/aes/GEMSCLIB.C` is unchanged Digital Research code (only touched by the tree sort).
+It works on plain files `SCRAP.CSV/TXT/GEM/IMG/DCA/USR` in the directory set by the desktop
+(`scrp_write`, here `C:\GEMSCRAP`); it uses `dos_sfirst`/`dos_delete` of the AES, no channel
+layer call. It therefore does not depend on the XM changes. Not tested in QEMU between two
+GEM apps (needs two apps that use it, e.g. desktop + an editor); the GDOS cut/paste for
+DOS apps (`dc_cut`, `do_paste`) is a separate mechanism and is tested.
