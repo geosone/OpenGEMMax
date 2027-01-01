@@ -227,3 +227,16 @@ It works on plain files `SCRAP.CSV/TXT/GEM/IMG/DCA/USR` in the directory set by 
 layer call. It therefore does not depend on the XM changes. Not tested in QEMU between two
 GEM apps (needs two apps that use it, e.g. desktop + an editor); the GDOS cut/paste for
 DOS apps (`dc_cut`, `do_paste`) is a separate mechanism and is tested.
+
+## C stack high-water mark (2027-01-02)
+
+Method: the 16 KB stack in `XMCORE.ASM` is zero-filled in the image.  QEMU `pmemsave` of the
+first 640 KB after the desktop came up (`XMDBG` build, image located by its data bytes),
+then the lowest non-zero byte of the stack block.  `XMDBG` now also logs SS in the channel-call ring
+(`tr[3]`).
+
+Result at the desktop (start-up + idle, no DOS app run): **214 bytes** of the 16 KB were used.
+Not yet measured: first load of a DOS application, cut and paste, nested channel calls.
+Until those are measured the stack stays at 16 KB (an earlier 4 KB test failed, cause not
+separated from the SS = DS problem).  Next: same dump after running a DOS app and a paste; then
+try 4 KB.

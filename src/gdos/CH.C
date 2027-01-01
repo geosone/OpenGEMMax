@@ -41,6 +41,10 @@ GLOBAL WORD	gl_scrnsize = 4000;
 GLOBAL WORD	gl_init = 0;
 GLOBAL LONG	ad_rootarena;
 #ifdef XMDBG
+#pragma aux xm_getss = "mov ax,ss" value [ax];
+extern WORD xm_getss(void);
+#endif
+#ifdef XMDBG
 extern VOID dbgmark();
 extern VOID dbgw();
 #define MW(v,n) dbgw(v,n)
@@ -265,7 +269,7 @@ ch_entry(kbescflg)		/* called by gdos interrupt escape */
 	  WORD far *tr;
 	  tr = (WORD far *)(0x9F700000L + (LONG)((tri & 31) * 16));
 	  tr[0] = function;  tr[1] = LWGET(ad_intin+0L);
-	  tr[2] = created;   tr[3] = (WORD)(LHIWD(cmd) );
+	  tr[2] = created;   tr[3] = xm_getss();
 	  tr[4] = (WORD)(cmd & 0xFFFFL);
 	  tr[5] = gl_isgem[LWGET(ad_intin+0L) & 7];
 	  tr[6] = gl_pid;    tr[7] = ++tri;
