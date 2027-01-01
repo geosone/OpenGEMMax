@@ -259,6 +259,19 @@ ch_entry(kbescflg)		/* called by gdos interrupt escape */
 	MK('5',44);
 	MK(function,45);
 	if(DBG)dbg("%d\r\n",function);
+#ifdef XMDBG
+	{ /* trace ring: 8 words per channel call at 9F70:0, index at 9F70:0FE */
+	  static WORD tri;
+	  WORD far *tr;
+	  tr = (WORD far *)(0x9F700000L + (LONG)((tri & 31) * 16));
+	  tr[0] = function;  tr[1] = LWGET(ad_intin+0L);
+	  tr[2] = created;   tr[3] = (WORD)(LHIWD(cmd) );
+	  tr[4] = (WORD)(cmd & 0xFFFFL);
+	  tr[5] = gl_isgem[LWGET(ad_intin+0L) & 7];
+	  tr[6] = gl_pid;    tr[7] = ++tri;
+	  *(WORD far *)0x9F7000FEL = tri;
+	}
+#endif
 
 	switch(function)
 	{

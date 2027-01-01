@@ -201,3 +201,20 @@ Reproduced in QEMU with the menu (File > Exit to DOS by mouse through QMP):  "Un
 ### Exit to DOS, third trace (2026-12-31)
 - The AES `pr_exec` (escape 13, the only code that sets the channel layer's `cmd`) is **not** called at the exit (a `-DTRACE` marker that printed the command string never fired).  So the EXEC of `C:\GEMBOOT\GEM.EXE` is not a new `shel_write`/`pr_exec` request.  The caller `CS:IP` of the 4Bh is `0000:02B1` of the GDOS code segment, i.e. `gd_exec` in `XMCORE.ASM` (`CH.C` case 12, "first load of a DOS app");  `cmd` there is a stale far pointer from the last case 13, so the string it runs is whatever the AES has in that buffer.
 - Open:  why does a case-12 load with `created == pid` and `gl_isgem[pid] == 0` happen after the desktop quit, and what is in the buffer then.  Candidates:  `pr_create`/`pr_load(SCR_MGR)` in `GEMINIT.C` after `sh_main`, and the `sh_isgem = FALSE` set by `sh_write(0,0,1)` seen by a later `pr_load`.
+
+## Exit to DOS, fourth trace (2027-01-01)
+
+`XMDBG` builds now also log every channel call (function, intin[0], `created`, `gl_isgem[pid]`,
+current pid) into a ring at physical 0x9F700 (16 bytes per call, counter at 0x9F7FE).
+
+Result (boot without a click, and boot with the click on File / Exit to DOS):
+
+- Both runs show the same 12 calls at start-up: 15 (menu), 11/10/12/11/16 for the desktop (pid 2),
+  then create + first load + shrink + info of pid 0, info of pid 1, load of pid 2, and a load of pid 0.
+- The click adds exactly **one** call: a normal (not first-load, `created` = -1) `12` load of pid 0.
+  `gd_exec` is therefore **not** run by the channel layer at exit.
+- So the earlier reading "CH.C case 12 runs a stale `cmd`" was wrong. The caller 0F50:02B1 of the
+  INT 21h 4B00 is the common `__DOS` stub in the GDOS segment, i.e. the AES itself (`dos_exec`
+  in `sh_ldapp`, run by pid 0 = `nulmgr`) executes `C:\GEMBOOT\GEM.EXE`.
+- Open: who sends `NP_RUNIT` to pid 0 after the desktop quits (`pr_run`) and why `ad_scmd` holds
+  `GEM.EXE` then. Next trace: marker in `pr_run` and in `sh_ldapp` for pid 0 (AES `-DTRACE` build).
