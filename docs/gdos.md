@@ -240,3 +240,8 @@ Not yet measured: first load of a DOS application, cut and paste, nested channel
 Until those are measured the stack stays at 16 KB (an earlier 4 KB test failed, cause not
 separated from the SS = DS problem).  Next: same dump after running a DOS app and a paste; then
 try 4 KB.
+
+Second measurement (same method, image with the cut-and-paste GDOS build): after
+`Options -> Enter DOS commands` (first load of a DOS channel through `pr_exec`/`gd_exec`), `VER`,
+return, cut and paste: **274 bytes** used.  The stack can be cut from 16 KB to 2 KB (7x margin);
+to be proven with one more QEMU run of the same sequence.
