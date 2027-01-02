@@ -184,7 +184,7 @@ part of `all` (they need the ViewMAX GDOS source in `reference/`).
 ## Known gaps (2026-12-31)
 - **Exit to DOS:** "Unable to free memory" (INT 21h/4Ah shrink in `GEMSTART.ASM`) means an AES start happens a second time after `File > Exit to DOS` (`pro_exit` -> `shel_write(0,0,1,...)`).  Not yet checked with the channel layer;  a keyboard ^Q in the QEMU test did nothing, so the next test must use the menu (mouse through QMP) and dump the MCB chain afterwards.
 - `v_contourfill` (103) and `v_get_pixel` (105) are only bound in `src/drivers/video/VDIBIND.C`;  the Caldera screen drivers have no code for them (device data entry only).  Would need new driver code for the four video modes;  few apps use them.
-- The 16 KB C stack of the channel layer is not yet reduced.
+- The C stack of the channel layer is 2 KB now (measured use: 274 bytes).
 - The AES clipboard (`scrp_read/scrp_write`) between two GEM apps is untested.
 - QEMU dies at boot when `C:\GEMSCRAP` exists together with `-qmp` (workaround:  create the directory from the DOS prompt).
 
@@ -245,3 +245,7 @@ Second measurement (same method, image with the cut-and-paste GDOS build): after
 `Options -> Enter DOS commands` (first load of a DOS channel through `pr_exec`/`gd_exec`), `VER`,
 return, cut and paste: **274 bytes** used.  The stack can be cut from 16 KB to 2 KB (7x margin);
 to be proven with one more QEMU run of the same sequence.
+
+Result of the 2 KB run: the C stack in `XMCORE.ASM` is now 2 KB (`dw 1024 dup(0)`).  The same
+sequence in QEMU (Enter DOS commands, `VER`, copy and paste of a line) works as with 16 KB, and
+`GEMVDI.EXE` (XMDBG build) shrinks from 62 KB to 47 KB.
